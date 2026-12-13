@@ -223,7 +223,7 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = '25d03151b209';
+var BUILD = 'aeefdbbace31';
 document.querySelectorAll('nav button').forEach(function (b) {
   b.onclick = function () {
     document.querySelectorAll('nav button').forEach(function (x) { x.classList.toggle('on', x === b); });
@@ -454,7 +454,7 @@ function loadDevs() {
     el.innerHTML = r.list.map(function (x) {
       return '<div class="pend"><span><b>' + esc(x.dev) + '</b>' + (x.me ? ' <span class="chip ok">이 기기</span>' : '') + '</span>'
         + (x.me ? '<span></span>' : '<button class="btn" onclick="revokeDev(\'' + esc(x.h) + '\')">해제</button>')
-        + '<span class="s">마지막 사용 ' + (x.seen ? kst(x.seen, true) : '—') + ' · 만료 ' + kst(x.exp, true) + '</span></div>';
+        + '<span class="s">마지막 사용 ' + (x.seen ? kst(x.seen, true) : '이전 버전 로그인 (다음 사용 때 표시)') + ' · 만료 ' + kst(x.exp, true) + '</span></div>';
     }).join('') || '<div class="muted">없음</div>';
   }, function (e) { el.textContent = e.message; });
 }
