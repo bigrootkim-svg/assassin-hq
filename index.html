@@ -380,8 +380,24 @@ function renderCfg() {
     });
     h += '</div><div class="note">시드 = 계좌별 최대 사용액 (주문가능금액이 적으면 그만큼만). 예수금 전체를 쓰려면 크게(예: 100,000).</div></div>';
   });
+  if (!IN_GAS && conn()) {
+    h += '<div class="card"><h2>다른 기기 연결</h2>'
+       + '<div class="muted" style="font-size:13px">폰·태블릿에서 이 QR을 카메라로 찍으면 바로 연결됩니다. 연결 코드가 들어 있으니 남에게 보여주지 마세요.</div>'
+       + '<div id="qrBox" style="margin-top:10px"></div>'
+       + '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn pri" onclick="showQR()">QR 보기</button><button class="btn" onclick="hideQR()">숨기기</button><button class="btn" onclick="forgetConn()">이 기기 연결 해제</button></div></div>';
+  }
   document.getElementById('cfg').innerHTML = h;
 }
+function connLink() { var c = conn(); return location.href.replace(/#.*$/, '') + '#c=' + btoa(unescape(encodeURIComponent(JSON.stringify(c)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+function showQR() {
+  var box = document.getElementById('qrBox'); if (!box) return;
+  var draw = function () { box.innerHTML = '<div id="qrc" style="background:#fff;padding:12px;border-radius:10px;display:inline-block"></div>'; new QRCode(document.getElementById('qrc'), { text: connLink(), width: 220, height: 220, correctLevel: QRCode.CorrectLevel.M }); setTimeout(hideQR, 60000); };
+  if (window.QRCode) return draw();
+  var sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js';
+  sc.onload = draw; sc.onerror = function () { box.innerHTML = '<div class="muted">QR 도구를 불러오지 못했습니다</div>'; }; document.head.appendChild(sc);
+}
+function hideQR() { var b = document.getElementById('qrBox'); if (b) b.innerHTML = ''; }
+function forgetConn() { confirmAndRun('이 기기의 연결을 지울까요? (다시 연결하려면 연결 링크/QR 필요)', function () { lsSet('hq_conn', null); location.reload(); }); }
 
 
 /* ── 계좌별 설정 · 기록 ── */
