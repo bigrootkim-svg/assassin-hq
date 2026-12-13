@@ -1,6 +1,6 @@
 {
-  "name": "암살자 사령부",
-  "short_name": "사령부",
+  "name": "ASN 사령부",
+  "short_name": "ASN",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
