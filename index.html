@@ -134,6 +134,14 @@
   .btn { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 8px; padding: 7px 12px; font-size: 13px; font-weight: 600; cursor: pointer; }
   .btn.pri { background: var(--acc); border-color: var(--acc); color: #fff; }
   .lock { opacity: .6; }
+  .chk { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 2px 8px; align-items: baseline; padding: 6px 0; border-top: 1px solid var(--line); font-size: 13px; }
+  .chk:first-of-type { border-top: 0; }
+  .chk .r { text-align: right; color: var(--sub); font-size: 12px; white-space: nowrap; }
+  .banner { display: block; width: 100%; text-align: left; border: 1px solid var(--warn); background: var(--card); color: var(--ink); border-radius: var(--r); padding: 10px 14px; margin-bottom: var(--gap); font-size: 13px; cursor: pointer; }
+  .pend { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; padding: 8px 0; border-top: 1px solid var(--line); }
+  .pend:first-of-type { border-top: 0; }
+  .pend .s { color: var(--sub); font-size: 12px; grid-column: 1 / -1; }
+  .pend > .chip, .pend > .btn { align-self: start; }
   /* 6자리 입력창 */
   .codebox { position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,.5); display: flex; align-items: center; justify-content: center; padding: 16px; }
   .codebox .in { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; width: 100%; max-width: 340px; }
@@ -215,13 +223,14 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = '48e6090fb30c';
+var BUILD = '25d03151b209';
 document.querySelectorAll('nav button').forEach(function (b) {
   b.onclick = function () {
     document.querySelectorAll('nav button').forEach(function (x) { x.classList.toggle('on', x === b); });
     document.querySelectorAll('section').forEach(function (s) { s.classList.toggle('on', s.id === b.dataset.t); });
     window.scrollTo(0, 0);
     if (b.dataset.t === 'ana') drawCharts();
+    if (b.dataset.t === 'cfg' && !IN_GAS && D && D.totp) loadDevs();
   };
 });
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
@@ -259,7 +268,7 @@ function parseCode(t) {
 function call(fn, args, ok, fail) {
   if (IN_GAS) { var r = google.script.run.withSuccessHandler(ok).withFailureHandler(fail); r[fn].apply(r, args || []); return; }
   var c = conn(); if (!c) { showConnect(); return; }
-  fetch(c.u, { method: 'POST', body: JSON.stringify({ app: 'hq', token: c.k, sess: lsGet('hq_sess'), fn: fn, args: args || [] }) })
+  fetch(c.u, { method: 'POST', body: JSON.stringify({ app: 'hq', token: c.k, sess: lsGet('hq_sess'), dev: devLabel(), fn: fn, args: args || [] }) })
     .then(function (r) { return r.json(); })
     .then(function (d) {
       if (d && d.auth === false) { lsSet('hq_conn', null); showConnect(d.error); return; }
@@ -273,6 +282,13 @@ function call(fn, args, ok, fail) {
       ok(d);
     })
     .catch(function (e) { fail({ message: '연결 실패 (' + e.message + ')' }); });
+}
+function devLabel() {
+  var u = navigator.userAgent, os = /Android/.test(u) ? 'Android' : (/iPhone|iPad/.test(u) ? 'iOS' : (/Windows/.test(u) ? 'Windows' : (/Mac/.test(u) ? 'Mac' : '기타')));
+  var br = /SamsungBrowser/.test(u) ? '삼성인터넷' : (/Edg\//.test(u) ? 'Edge' : (/Chrome/.test(u) ? 'Chrome' : (/Safari/.test(u) ? 'Safari' : '브라우저')));
+  var app = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) ? ' · 앱' : '';
+  var fold = /Android/.test(u) && Math.min(screen.width, screen.height) >= 600 ? ' · 펼침' : '';
+  return os + ' · ' + br + app + fold;
 }
 function askCode(title, sub, cb) {
   var w = document.createElement('div'); w.className = 'codebox';
@@ -362,6 +378,92 @@ function render() {
   if (OPEN_ACCT) openAcct(OPEN_ACCT);
 }
 
+
+/* ── 시간 도우미 (ET/KST) ── */
+function etParts(ms) { var o = {}; new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', weekday: 'short' }).formatToParts(new Date(ms)).forEach(function (x) { o[x.type] = x.value; }); return o; }
+function etAt(dayStr, hm, refMs) { var p = etParts(refMs), off = Date.parse(p.year + '-' + p.month + '-' + p.day + 'T' + p.hour + ':' + p.minute + ':00Z') - Math.floor(refMs / 60000) * 60000; return Date.parse(dayStr + 'T' + hm + ':00Z') - off; }
+function kst(ms, withDay) { var d = new Date(ms); var f = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }); var o = {}; f.formatToParts(d).forEach(function (x) { o[x.type] = x.value; }); return (withDay ? o.month + '/' + o.day + '(' + o.weekday + ') ' : '') + o.hour + ':' + o.minute; }
+function nextSortie(now) {  // 다음 평일 04:07 ET (휴장일 미반영)
+  for (var i = 0; i < 8; i++) {
+    var p = etParts(now + i * 86400000), wd = p.weekday;
+    if (wd === 'Sat' || wd === 'Sun') continue;
+    var t = etAt(p.year + '-' + p.month + '-' + p.day, '04:07', now + i * 86400000);
+    if (t > now - 4.2 * 3600000) return t;  // 08:15 ET 전이면 오늘 출동
+  }
+  return null;
+}
+function dur(ms) { var m = Math.max(0, Math.round(ms / 60000)), h = Math.floor(m / 60); return (h ? h + '시간 ' : '') + (m % 60) + '분'; }
+function engW() { var lv = (D.hb || {}).live || {}, w = null; Object.keys(lv).forEach(function (k) { if (lv[k] && lv[k].engine) w = lv[k].w || {}; }); return w; }
+function pendOpen() { return (D.pending || []).filter(function (x) { return !x.done; }); }
+
+function readyCard(age) {
+  var st = D.settings || {}, hb = D.hb || {}, w = engW(), now = Date.now(), rows = [], worst = 0;
+  var add = function (lvl, txt, right) { worst = Math.max(worst, lvl); rows.push('<div class="chk"><span>' + ['✅', '⚠️', '❌'][lvl] + '</span><span>' + txt + '</span><span class="r">' + (right || '') + '</span></div>'); };
+  add(age == null ? 2 : (age <= 10 ? 0 : (age <= 20 ? 1 : 2)), 'VM 신호', age == null ? '없음' : age + '분 전');
+  var halt = String(st['신규진입 정지'] || 'OFF').toUpperCase() === 'ON';
+  add(halt ? 1 : 0, halt ? '신규진입 정지 중' : '신규진입 허용', '');
+  ['SOXL', 'TQQQ'].forEach(function (sym) {
+    var acc = (D.accounts || []).filter(function (a) { return String(a['종목']).toUpperCase() === sym; });
+    var on = acc.filter(function (a) { return String(a['켜기']).toUpperCase() === 'ON'; });
+    var seed = on.reduce(function (t, a) { return t + Number(a['시드$'] || 0); }, 0);
+    var x = w && w[sym], live = String(st['모드 ' + sym]) === '실전';
+    if (!on.length) { add(0, sym + ' 쉬는 중 (실전 계좌 없음)', ''); return; }
+    var lvl = !w ? 1 : (x && x.run ? 0 : 2);
+    add(lvl, sym + ' ' + (live ? '실전' : '모의') + ' · 계좌 ' + on.length + '개', !w ? 'VM 현황 대기' : (x && x.run ? '담당 가동' : '담당 멈춤'));
+  });
+  var po = pendOpen().length; add(po ? 1 : 0, po ? '반영 대기 ' + po + '건' : '반영 대기 없음', '');
+  var mem = Number(hb.mem || 0); add(mem >= 250 ? 0 : (mem >= 150 ? 1 : 2), 'VM 메모리 여유', mem ? mem + 'MB' : '—');
+  var ns = nextSortie(now), inSess = ns && ns <= now;
+  var head = inSess ? '출동 시간 중 (~08:15 ET)' : (ns ? '다음 출동 ' + kst(ns, true) + ' · ' + dur(ns - now) + ' 뒤' : '');
+  return '<div class="card"><h2>출동 준비<span class="chip ' + ['ok', 'warn', 'bad'][worst] + '">' + ['이상 없음', '확인 필요', '문제'][worst] + '</span></h2>'
+    + '<div style="font-weight:600;margin-bottom:4px">' + head + '</div>' + rows.join('')
+    + '<div class="note">계좌별 주문가능금액 점검은 17:40 텔레그램 "출동 전 점검" 카드에 있습니다. 휴장일은 반영 안 됨.</div></div>';
+}
+function settleCard() {
+  var rs = (D.results || []).filter(function (r) { return r['구분'] === '실전' || r['구분'] === '그림자'; });
+  if (!rs.length) return '';
+  var last = rs.map(function (r) { return String(r['날짜']); }).sort().pop();
+  var day = rs.filter(function (r) { return String(r['날짜']) === last; }), by = {};
+  day.forEach(function (r) { var k = String(r['종목']).toUpperCase() + (r['구분'] === '그림자' ? ' 그림자' : ''); by[k] = by[k] || { n: 0, p: 0, a: 0 }; by[k].n += Number(r['매매수'] || 0); by[k].p += Number(r['실현손익$'] || 0); by[k].a++; });
+  var sh = (D.shadow || []).filter(function (r) { return String(r['날짜']) === last; });
+  var h = '<div class="card"><h2>직전 결산<span class="chip">' + esc(last.slice(5).replace('-', '/')) + '</span></h2>';
+  Object.keys(by).sort().forEach(function (k) { var x = by[k]; h += row(esc(k) + ' <span class="muted" style="font-size:12px">' + x.a + '계좌</span>', (x.n ? x.n + '회 · ' : '무매매 · ') + '<span class="num">' + signed(x.p) + '</span>', pnlCls(x.p)); });
+  if (sh.length) h += row('엔진 vs 1호기', esc(sh.map(function (r) { return r['일치']; }).join(' · ')));
+  return h + '</div>';
+}
+function pendLine(x) {
+  var st = x.done ? (x.how === '추정' ? '<span class="chip ok">반영(추정)</span>' : '<span class="chip ok">반영됨</span>')
+                  : '<span class="chip warn">대기</span>';
+  var when = x.done ? (x.how === '추정' ? kst(x.done, true) + ' 동기화 · 🔄 텔레그램으로 확인' : kst(x.done, true) + (x.how === '확인' ? ' 엔진 모드 확인' : ' VM 동기화'))
+           : (x.kind === 'halt' ? '5분 안 반영' : (x.kind === 'mode' ? '' : '') + (x.eta && x.eta > Date.now() ? kst(x.eta, true) + ' 이후 · ' : '') + '장외·무보유일 때 엔진 반영');
+  return '<div class="pend"><span><b>' + esc(x.label) + '</b> <span class="muted">' + esc(x.from) + ' → ' + esc(x.to) + '</span></span>' + st + '<span class="s">' + kst(x.t, true) + ' 변경 · ' + when + '</span></div>';
+}
+function pendCard() {
+  var p = D.pending || []; if (!p.length) return '';
+  return '<div class="card" id="pendCard"><h2>반영 대기<span class="chip ' + (pendOpen().length ? 'warn' : 'ok') + '">' + pendOpen().length + '건 대기</span></h2>' + p.slice().sort(function (a, b) { return (!!a.done - !!b.done) || (b.t - a.t); }).map(pendLine).join('') + '</div>';
+}
+function devCard() {
+  return '<div class="card"><h2>로그인한 기기</h2><div id="devList" class="muted">불러오는 중…</div>'
+    + '<div style="margin-top:10px"><button class="btn" onclick="revokeDev(\'*\')">이 기기 빼고 모두 해제</button></div></div>';
+}
+function loadDevs() {
+  var el = document.getElementById('devList'); if (!el) return;
+  call('sessions', [], function (r) {
+    if (!r || !r.ok) { el.textContent = (r && r.error) || '불러오지 못함'; return; }
+    el.classList.remove('muted');
+    el.innerHTML = r.list.map(function (x) {
+      return '<div class="pend"><span><b>' + esc(x.dev) + '</b>' + (x.me ? ' <span class="chip ok">이 기기</span>' : '') + '</span>'
+        + (x.me ? '<span></span>' : '<button class="btn" onclick="revokeDev(\'' + esc(x.h) + '\')">해제</button>')
+        + '<span class="s">마지막 사용 ' + (x.seen ? kst(x.seen, true) : '—') + ' · 만료 ' + kst(x.exp, true) + '</span></div>';
+    }).join('') || '<div class="muted">없음</div>';
+  }, function (e) { el.textContent = e.message; });
+}
+function revokeDev(h) {
+  confirmAndRun(h === '*' ? '이 기기를 뺀 모든 기기의 로그인을 해제할까요?' : '이 기기의 로그인을 해제할까요?', function () {
+    call('sess_revoke', [h], function (r) { toast(r && r.ok ? '✅ ' + r.msg : '⚠️ ' + (r && r.error || '실패')); loadDevs(); }, fail);
+  });
+}
+
 function renderLive(age) {
   var hb = D.hb || {}, live = hb.live || {}, st = D.settings || {};
   var vmCls = age == null ? 'bad' : (age <= 10 ? 'ok' : (age <= 20 ? 'warn' : 'bad'));
@@ -372,6 +474,9 @@ function renderLive(age) {
     + kpi('VM 신호', age == null ? '없음' : age + '분 전', esc(hb.t || '—'), vmCls)
     + kpi('메모리 여유', (hb.mem != null ? hb.mem : '—') + '<span style="font-size:13px;font-weight:600"> MB</span>', live.swap != null ? '스왑 ' + live.swap + 'MB' : '')
     + '</div>';
+  var po = pendOpen().length;
+  if (po) h += '<button class="banner" onclick="document.querySelector(\'nav button[data-t=cfg]\').click()">⏳ 반영 대기 <b>' + po + '건</b> — 설정 탭에서 보기</button>';
+  h += '<div class="cols">' + readyCard(age) + (settleCard() || '<div class="card"><h2>직전 결산</h2><div class="muted">아직 기록 없음</div></div>') + '</div>';
 
   var eng = null; Object.keys(live).forEach(function (k) { if (live[k] && live[k].engine) eng = k; });
   h += '<div class="cols">';
@@ -426,7 +531,7 @@ function seg(name, opts, cur, onpick, dangerVal, shadowVal, offVal) {
 function setRow(label, note, ctl) { return '<div class="set"><div class="lab"><b>' + label + '</b>' + (note ? '<div class="note">' + note + '</div>' : '') + '</div>' + ctl + '</div>'; }
 
 function renderCfg() {
-  var st = D.settings || {}, h = '<div class="cols">';
+  var st = D.settings || {}, h = pendCard() + '<div class="cols">';
   h += '<div class="card"><h2>운용</h2>'
      + setRow('신규진입 정지', 'ON = 새 매수 중지 · 보유분 청산은 계속', seg('신규진입 정지', ['OFF', 'ON'], String(st['신규진입 정지'] || 'OFF').toUpperCase(), 'setSetting', 'ON'))
      + setRow('프로필', '출구 기준 묶음', seg('프로필', ['안전형', '균형형', '수익형'], st['프로필'], 'setSetting'))
@@ -458,12 +563,14 @@ function renderCfg() {
           : '<div class="muted" style="font-size:13px">켜면 연결 코드가 새어나가도 인증앱 없이는 설정을 바꿀 수 없습니다. 꼭 켜 두세요.</div>'
             + '<div id="totpBox" style="margin-top:10px"><button class="btn pri" onclick="totpEnroll()">2단계 인증 켜기</button></div>')
        + '</div>';
+    if (D.totp) h += devCard();
     h += '<div class="card"><h2>다른 기기 연결</h2>'
        + '<div class="muted" style="font-size:13px">폰·태블릿에서 이 QR을 카메라로 찍으면 연결됩니다' + (D.totp ? ' (그 기기에서 인증앱 6자리 한 번 더)' : '') + '. 남에게 보여주지 마세요.</div>'
        + '<div id="qrBox" style="margin-top:10px"></div>'
        + '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn pri" onclick="showQR()">QR 보기</button><button class="btn" onclick="hideQR()">숨기기</button><button class="btn" onclick="forgetConn()">이 기기 연결 해제</button></div></div>';
   }
   document.getElementById('cfg').innerHTML = h;
+  if (!IN_GAS && D.totp && document.getElementById('cfg').classList.contains('on')) loadDevs();
 }
 function connLink() { var c = conn(); return location.href.replace(/#.*$/, '') + '#c=' + btoa(unescape(encodeURIComponent(JSON.stringify(c)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
 function showQR() {
