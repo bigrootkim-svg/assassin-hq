@@ -234,7 +234,7 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = '649d7ce0468f';
+var BUILD = 'b559ba1d3b2b';
 document.querySelectorAll('nav button').forEach(function (b) {
   b.onclick = function () {
     document.querySelectorAll('nav button').forEach(function (x) { x.classList.toggle('on', x === b); });
@@ -602,25 +602,68 @@ function setRow(label, note, ctl) { return '<div class="set"><div class="lab"><b
 
 /* ── 프로필 설명 (엔진 assassin_plugin.py ASSASSIN_PROFILES 기준 · 5년 백테스트 2022-01~2026-12, 왕복 0.10%, 비관 체결) ── */
 var PROFILE_INFO = {
-  '안전형': { depth: '1.75배 깊이 빠진 날만', day: '1번', exit: '공통', m: 5.5, win: 90.5, ret: 417, mdd: -12.1,
-             one: '더 깊이 빠진 날에만 들어가고 하루 1번. 출동은 가장 적지만 손실폭도 가장 작습니다.' },
-  '균형형': { depth: '표준 깊이', day: '1번', exit: '공통', m: 8.9, win: 88.4, ret: 606, mdd: -14.3,
-             one: '표준 깊이에서 들어가고 하루 1번. 기회와 손실폭의 균형.' },
-  '수익형': { depth: '표준 깊이', day: '최대 3번', exit: '2·3번째 절반', m: 9.7, win: 88.3, ret: 640, mdd: -22.8, star: true,
-             one: '표준 깊이에서 들어가고 하루 최대 3번(청산 1분 뒤 재출동). 2·3번째는 익절 목표가 절반. 기회가 가장 많지만 손실폭도 가장 큽니다.' }
+  '안전형': { depth: '하락 기준 ×1.75 (75% 더 깊이)', day: '1번', exit: '공통', m: 5.5, win: 90.5, ret: 417, mdd: -12.1,
+             one: '급락 기준을 75% 더 깊게 잡아(×1.75) 더 많이 빠진 날에만 들어가고 하루 1번. 출동은 가장 적지만 손실폭도 가장 작습니다.' },
+  '균형형': { depth: '하락 기준 ×1.00', day: '1번', exit: '공통', m: 8.9, win: 88.4, ret: 606, mdd: -14.3,
+             one: '기본 급락 기준(×1.00)으로 들어가고 하루 1번. 기회와 손실폭의 균형.' },
+  '수익형': { depth: '하락 기준 ×1.00', day: '최대 3번', exit: '2·3번째 절반', m: 9.7, win: 88.3, ret: 640, mdd: -22.8, star: true,
+             one: '기본 급락 기준(×1.00)으로 들어가고 하루 최대 3번(청산 1분 뒤 재출동). 2·3번째는 익절 목표가 절반. 기회가 가장 많지만 손실폭도 가장 큽니다.' }
 };
+
+/* ── 진입 조건 (엔진 evaluate_10_truth_gates_signal 과 같은 값 · tests/test_web_gates.py 가 엔진 코드와 대조) ──
+   하락 기준 % 에 프로필 배율(k)을 곱하고, RSI 기준에 프로필 이동값(rsi)을 더한다. 10개 중 하나라도 맞으면 진입. */
+var PROFILE_K = /*PROFILE_K*/{"안전형": {"k": 1.75, "rsi": -7.0}, "균형형": {"k": 1.0, "rsi": -7.0}, "수익형": {"k": 1.0, "rsi": -7.0}}/*/PROFILE_K*/;
+var GATES = /*GATES*/[
+  {"g": "G1", "rsi": [null, 30.0], "d": [["프리장 시가", -1.50]], "x": "전일 종가 아래"},
+  {"g": "G2", "rsi": [null, 45.0], "d": [["VWAP", -2.00]], "x": ""},
+  {"g": "G3", "rsi": [null, 25.0], "d": [["VWAP", -1.00]], "x": "정찰병 익절 1회 이상"},
+  {"g": "G4", "rsi": [null, 32.0], "d": [["VWAP", -0.50], ["전일 종가", -1.00]], "x": "1분봉 양봉"},
+  {"g": "G5", "rsi": [null, 20.0], "d": [], "x": "전일 종가 이상"},
+  {"g": "BG1", "rsi": [30.0, 45.0], "d": [["VWAP", -1.00], ["전일 종가", -6.00], ["첫 정찰", -2.00]], "x": ""},
+  {"g": "BG2", "rsi": [null, 30.0], "d": [["VWAP", -1.00], ["전일 종가", -3.00], ["프리장 시가", -1.00]], "x": ""},
+  {"g": "BG3", "rsi": [null, 32.0], "d": [["프리장 시가", -2.50]], "x": ""},
+  {"g": "BG4", "rsi": [null, 25.0], "d": [["VWAP", -0.50]], "x": "1분봉 양봉"},
+  {"g": "BG5", "rsi": [null, 45.0], "d": [["VWAP", -1.50], ["전일 종가", -4.00]], "x": "정찰병 익절 1회 이상"}
+]/*/GATES*/;
+function pyRound(x, n) {  // 파이썬 round() 와 같게 (딱 절반이면 짝수 쪽) — 엔진 표기와 일치
+  var f = Math.pow(10, n), v = Math.abs(x) * f, fl = Math.floor(v + 1e-9), diff = v - fl;
+  var r = Math.abs(diff - 0.5) < 1e-9 ? (fl % 2 === 0 ? fl : fl + 1) : Math.round(v);
+  return (x < 0 ? -1 : 1) * r / f;
+}
+function gD(base, prof) { var k = (PROFILE_K[prof] || { k: 1 }).k; return pyRound(base * k, 2); }
+function gR(base, prof) { var r = (PROFILE_K[prof] || { rsi: 0 }).rsi; return pyRound(base + r, 1); }
+function fmtD(v) { return (v > 0 ? '+' : '−') + Math.abs(v).toFixed(2) + '%'; }
+function gateLine(g, prof) {
+  var rsi = g.rsi[0] == null ? 'RSI ≤ ' + gR(g.rsi[1], prof) : 'RSI ' + gR(g.rsi[0], prof) + '~' + gR(g.rsi[1], prof);
+  var ds = g.d.map(function (x) { return x[0] + ' 대비 ' + fmtD(gD(x[1], prof)); });
+  return [rsi].concat(ds).concat(g.x ? [g.x] : []).join(' · ');
+}
+function gateExamples(prof) {
+  var pick = ['G2', 'BG3'];
+  return GATES.filter(function (g) { return pick.indexOf(g.g) >= 0; }).map(function (g) { return '<div>· ' + esc(gateLine(g, prof)) + '</div>'; }).join('');
+}
+function gateDetails() {
+  var cols = [{ h: '조건', lead: true, f: function (g) { return '<b>' + g.g + '</b>'; } },
+              { h: '균형·수익 (×1.00)', wrap: true, f: function (g) { return esc(gateLine(g, '균형형')); } },
+              { h: '안전형 (×1.75)', wrap: true, f: function (g) { return esc(gateLine(g, '안전형')); } }];
+  return '<details class="pcmp"><summary>진입 조건 자세히 (10개) ▾</summary>'
+    + '<div class="note" style="margin-top:0">프리장 04:07~08:15 ET (한국 18:07~22:15) · 정찰병이 2번째로 나간 뒤부터 판단 · 아래 10개 중 <b>하나라도</b> 맞으면 진입.</div>'
+    + tbl(cols, GATES)
+    + '<div class="note">RSI = 과매도 정도(14분, 낮을수록 많이 빠짐) · VWAP = 오늘 평균 체결가 · 프리장 시가 = 04:00 첫 가격 · 첫 정찰 = 04:07 기준점. 하락 기준은 그만큼 <b>더</b> 빠져야 걸립니다.</div></details>';
+}
 var PROFILE_COMMON = '모든 프로필 공통 출구: 익절 점화 +1.25% · 단계 +1.70%→보존 +1.50% · 상한 +2% · 안전망(QQQ 급락 시) · 바닥 −12% · 15:00 VWAP 익절 · 장마감 청산(SOXL 15:56 · TQQQ 15:55).';
 function pct(v, sign) { return (sign && v > 0 ? '+' : '') + v + '%'; }
 function profileDesc(cur) {
   var p = PROFILE_INFO[cur]; if (!p) return '';
   return '<div class="pdesc"><b>' + esc(cur) + '</b> — ' + esc(p.one)
+    + '<div style="margin-top:6px"><span class="muted">대표 진입 조건 (10개 중):</span>' + gateExamples(cur) + '</div>'
     + '<div class="muted" style="margin-top:4px">5년 백테스트: 월 약 ' + p.m + '회 · 승률 ' + p.win + '% · 단리 ' + pct(p.ret, 1) + ' · 최대 낙폭 ' + pct(p.mdd) + (p.star ? ' *' : '') + '</div></div>';
 }
 function profileCompare() {
   var rows = ['안전형', '균형형', '수익형'].map(function (k) { var p = PROFILE_INFO[k]; return { k: k, p: p }; });
   return '<details class="pcmp"><summary>세 프로필 비교 ▾</summary>' + tbl([
     { h: '프로필', lead: true, f: function (r) { return '<b>' + r.k + '</b>'; } },
-    { h: '들어가는 때', wrap: true, f: function (r) { return esc(r.p.depth); } },
+    { h: '진입 기준', wrap: true, f: function (r) { return esc(r.p.depth); } },
     { h: '하루 출동', wrap: true, f: function (r) { return esc(r.p.day); } },
     { h: '익절 목표', wrap: true, f: function (r) { return esc(r.p.exit); } },
     { h: '월 횟수', r: true, f: function (r) { return '약 ' + r.p.m + (r.p.star ? '*' : ''); } },
@@ -636,7 +679,7 @@ function profileCompare() {
 function profileDiff(a, b) {
   var x = PROFILE_INFO[a], y = PROFILE_INFO[b]; if (!x || !y) return '';
   var out = [];
-  if (x.depth !== y.depth) out.push('들어가는 때: ' + x.depth + ' → ' + y.depth);
+  if (x.depth !== y.depth) out.push('진입 기준: ' + x.depth + ' → ' + y.depth + ' (예: ' + gateLine(GATES[1], a) + ' → ' + gateLine(GATES[1], b).replace(/^RSI ≤ [\d.]+ · /, '') + ')');
   if (x.day !== y.day) out.push('하루 출동: ' + x.day + ' → ' + y.day);
   if (x.exit !== y.exit) out.push('익절 목표: ' + x.exit + ' → ' + y.exit);
   out.push('월 횟수 약 ' + x.m + ' → ' + y.m + ' · 최대 낙폭 ' + x.mdd + '% → ' + y.mdd + '% (5년 백테스트)');
@@ -647,8 +690,8 @@ function renderCfg() {
   var st = D.settings || {}, h = pendCard() + '<div class="cols">';
   h += '<div class="card span2"><h2>운용</h2>'
      + setRow('신규진입 정지', 'ON = 새 매수 중지 · 보유분 청산은 계속', seg('신규진입 정지', ['OFF', 'ON'], String(st['신규진입 정지'] || 'OFF').toUpperCase(), 'setSetting', 'ON'))
-     + setRow('프로필', '들어가는 깊이 · 하루 출동 횟수 (출구는 공통)', seg('프로필', ['안전형', '균형형', '수익형'], st['프로필'], 'setSetting'))
-     + profileDesc(String(st['프로필'] || '')) + profileCompare()
+     + setRow('프로필', '진입 기준 배율 · 하루 출동 횟수 (출구는 공통)', seg('프로필', ['안전형', '균형형', '수익형'], st['프로필'], 'setSetting'))
+     + profileDesc(String(st['프로필'] || '')) + profileCompare() + gateDetails()
      + '</div>';
   h += '<div class="card span2"><h2>모드</h2>'
      + setRow('SOXL', '', seg('모드 SOXL', ['모의', '실전'], st['모드 SOXL'], 'setSetting', '실전'))
