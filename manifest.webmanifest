@@ -1,6 +1,6 @@
 {
-  "name": "ASN 사령부",
-  "short_name": "ASN",
+  "name": "ASN사령부",
+  "short_name": "ASN사령부",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
