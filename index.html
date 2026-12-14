@@ -244,7 +244,7 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = 'e34619b324cd';
+var BUILD = 'c480ebaa7927';
 document.querySelectorAll('nav button').forEach(function (b) {
   b.onclick = function () {
     document.querySelectorAll('nav button').forEach(function (x) { x.classList.toggle('on', x === b); });
@@ -1055,7 +1055,10 @@ if (!IN_GAS && BUILD.indexOf('__') !== 0) {
   }).catch(function () {});
 }
 if (!IN_GAS && !conn()) showConnect(); else load();
-setInterval(function () { if (IN_GAS || conn()) load(); }, 120000);
+setInterval(function () { if (!document.hidden && (IN_GAS || conn())) load(); }, 60000);   // [Case 208] 1분 (VM 실시간 반영도 1분)
+document.addEventListener('visibilitychange', function () {   // [Case 208] 앱을 다시 열면 바로 새로 불러옴
+  if (!document.hidden && (IN_GAS || conn()) && Date.now() - (window._lastVis || 0) > 15000) { window._lastVis = Date.now(); load(); }
+});
 </script>
 </body>
 </html>
