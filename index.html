@@ -244,7 +244,7 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = 'bad8afdece27';
+var BUILD = 'e34619b324cd';
 document.querySelectorAll('nav button').forEach(function (b) {
   b.onclick = function () {
     document.querySelectorAll('nav button').forEach(function (x) { x.classList.toggle('on', x === b); });
@@ -991,7 +991,12 @@ function renderAna() {
     { h: '일치', k: '일치' }
   ], sh) : '<div class="muted">아직 기록 없음</div>') + '</div>';
   var _lv = (D.hb || {}).live || {};   // [Case 206] 일시정지 봇(2호기 등) 줄은 숨김 — 그 계좌 손익은 엔진 줄·계좌별 성과에
-  var dl = (D.daily || []).filter(function (r) { var b = _lv[r['봇']]; return !(b && typeof b === 'object' && b.paused); });
+  var _hasLv = Object.keys(_lv).length > 1;   // VM 현황이 있으면: 엔진 줄 + 지금 함대에 있고 멈추지 않은 봇만 (2호기처럼 정지·제외된 봇은 숨김)
+  var dl = (D.daily || []).filter(function (r) {
+    var n = String(r['봇']); if (n.indexOf('/') >= 0) return true;
+    var b = _lv[n]; if (b && typeof b === 'object') return !b.paused;
+    return !_hasLv;
+  });
   /* [Case 198] E_ASN/종목 줄 = 엔진의 종목별 판단 기록(계좌 아님) → 이름·표시 구분. 1·2호기는 같은 계좌 표시 */
   var isEng = function (r) { return String(r['봇']).indexOf('E_ASN/') === 0; };
   var botName = function (r) {
