@@ -244,7 +244,7 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = '4aa014eb8661';
+var BUILD = 'ff1e41bc60e9';
 document.querySelectorAll('nav button').forEach(function (b) {
   b.onclick = function () {
     document.querySelectorAll('nav button').forEach(function (x) { x.classList.toggle('on', x === b); });
@@ -866,7 +866,7 @@ function botRows(kind) {
     var m = BOT_ACCT[r['봇']]; if (!m || String(r['사유']).indexOf('E_ASN 엔진') === 0) return null;   // 엔진 출동을 봇 줄에 옮겨 적은 것은 엔진 기록으로 이미 셈
     var k = String(r['모드']) === '실전' ? '실전' : '모의'; if (k !== kind) return null;
     if (eng[r['날짜'] + '|' + m.acct + '|' + k]) return null;            // 같은 날 엔진 기록이 있으면 엔진 것만 (이중 집계 방지)
-    var p = numv(k === '실전' ? r['당일 실전$'] : r['당일 단리$']), g = numv(r['수익률%']);
+    var p = numv(k === '실전' ? r['당일 실전$'] : (r['가상 단리$(시드 기준)'] != null ? r['가상 단리$(시드 기준)'] : r['당일 단리$'])), g = numv(r['수익률%']);
     return { '날짜': r['날짜'], '소유자': own[m.acct] || 'KDG', '계좌': m.acct, '종목': r['종목'], '구분': k, '매매수': numv(r['출동수']),
              '실현손익$': p, '투입금$': g ? Math.abs(p / (g / 100)) : '', _bot: m.tag, _botName: r['봇'] };   // 투입금 = 손익 ÷ 수익률
   }).filter(Boolean);
