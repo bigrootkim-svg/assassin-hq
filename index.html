@@ -244,7 +244,7 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = '0534a6d0d9d4';
+var BUILD = 'f625b94e35b5';
 document.querySelectorAll('nav button').forEach(function (b) {
   b.onclick = function () {
     document.querySelectorAll('nav button').forEach(function (x) { x.classList.toggle('on', x === b); });
@@ -841,8 +841,26 @@ function numv(v) { var n = Number(String(v == null ? '' : v).replace(/[$,\s]/g, 
 function pctS(v, d) { if (v == null || !isFinite(v)) return '—'; return (v > 0 ? '+' : (v < 0 ? '−' : '')) + Math.abs(v * 100).toFixed(d == null ? 1 : d) + '%'; }
 function todayKst() { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(new Date()); }
 function dayDiff(a, b) { return Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 86400000); }
+/* [Case 196] 계좌별 봇 = 같은 계좌로 봄 (봇 출동 기록을 계좌결과 모양으로 바꿔 합침) */
+var BOT_ACCT = { K_VR_ASS: { acct: 'K_VR', tag: '1호기' }, K_FUND_ASS: { acct: 'K_FUND', tag: '2호기' } };
+function botRows(kind) {
+  var own = {}; (D.accounts || []).forEach(function (a) { own[a['이름']] = a['소유자']; });
+  var eng = {}; (D.results || []).forEach(function (r) { if (numv(r['매매수']) > 0) eng[r['날짜'] + '|' + r['계좌'] + '|' + r['구분']] = 1; });
+  return (D.botDaily || []).map(function (r) {
+    var m = BOT_ACCT[r['봇']]; if (!m) return null;
+    var k = String(r['모드']) === '실전' ? '실전' : '모의'; if (k !== kind) return null;
+    if (eng[r['날짜'] + '|' + m.acct + '|' + k]) return null;            // 같은 날 엔진 기록이 있으면 엔진 것만 (이중 집계 방지)
+    var p = numv(k === '실전' ? r['당일 실전$'] : r['당일 단리$']), g = numv(r['수익률%']);
+    return { '날짜': r['날짜'], '소유자': own[m.acct] || 'KDG', '계좌': m.acct, '종목': r['종목'], '구분': k, '매매수': numv(r['출동수']),
+             '실현손익$': p, '투입금$': g ? Math.abs(p / (g / 100)) : '', _bot: m.tag, _botName: r['봇'] };   // 투입금 = 손익 ÷ 수익률
+  }).filter(Boolean);
+}
+function botSeed(acct) {
+  var nm = Object.keys(BOT_ACCT).filter(function (b) { return BOT_ACCT[b].acct === acct; })[0];
+  var s = (D.bots || []).filter(function (b) { return b['봇'] === nm; })[0]; return s ? numv(s['시드$']) : 0;
+}
 function acctStats(kind) {
-  var rows = (D.results || []).filter(function (r) { return r['구분'] === kind; }), cut = null;
+  var rows = (D.results || []).filter(function (r) { return r['구분'] === kind; }).concat(botRows(kind)), cut = null;
   if (AT_P === '30일') { var d = new Date(Date.now() - 30 * 86400000); cut = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(d); }
   rows = rows.filter(function (r) { return (!cut || String(r['날짜']) >= cut) && (AT_S === '전체' || String(r['종목']).toUpperCase() === AT_S); })
              .sort(function (x, y) { return String(x['날짜']).localeCompare(String(y['날짜'])); });
@@ -851,7 +869,7 @@ function acctStats(kind) {
   rows.forEach(function (r) {
     var k = r['계좌'], n = numv(r['매매수']), p = numv(r['실현손익$']), invRaw = r['투입금$'], inv = numv(invRaw), dd = String(r['날짜']);
     var x = by[k] = by[k] || { acct: k, owner: r['소유자'] || '', sym: String(r['종목'] || '').toUpperCase(), n: 0, w: 0, l: 0, pnl: 0, inv: 0, maxInv: 0, rs: [], first: null, last: null };
-    x.n += n; x.pnl += p;
+    x.n += n; x.pnl += p; if (r._bot) { x.bot = r._bot; x.botDays = (x.botDays || 0) + 1; } else x.engDays = (x.engDays || 0) + (n ? 1 : 0);
     if (n) {
       if (p > 0) x.w++; else if (p < 0) x.l++;
       if (!x.first || dd < x.first) x.first = dd; if (!x.last || dd > x.last) x.last = dd;
@@ -874,8 +892,8 @@ function acctStats(kind) {
     x.cagr = x.has && x.enough && 1 + x.compCum > 0 ? Math.pow(1 + x.compCum, 365 / x.days) - 1 : null;
     return x;
   };
-  var list = Object.keys(by).map(function (k) {
-    var x = finish(by[k], by[k].rs), seed = seedOf[k] || 0;
+  var x0, list = Object.keys(by).map(function (k) {
+    var x = finish(by[k], by[k].rs), seed = (x0 = by[k]).engDays ? (seedOf[k] || 0) : (botSeed(k) || seedOf[k] || 0);
     // 복리형 = 시드가 실제 투입보다 넉넉(예수금 전부를 쓰는 셈 → 이익이 다음 출동에 다시 들어감) · 고정형 = 시드만큼만
     x.type = x.maxInv ? (seed >= x.maxInv * 1.2 ? '복리형' : '고정형') : (seed >= 10000 ? '복리형' : '고정형');
     x.ret = x.type === '복리형' ? x.compCum : x.simpleCum;
@@ -897,7 +915,7 @@ function acctTable(kind) {
   var st = acctStats(kind); if (!st.act.length) return '<div class="muted">' + (kind === '실전' ? '아직 출동 기록 없음' : '기록 없음') + '</div>' + (st.idle.length ? '<div class="note">출동 없음: ' + st.idle.map(function (x) { return esc(x.acct); }).join(' · ') + '</div>' : '');
   var cols = [
     { h: '순위', f: function (x) { return x.rank ? '<b>' + x.rank + '</b>' : ''; } },
-    { h: '계좌', lead: true, f: function (x) { return '<b class="num">' + esc(x.acct) + '</b>' + (x.owner ? ' <span class="muted" style="font-size:12px">' + esc(x.owner) + (x.sym ? ' · ' + esc(x.sym) : '') + '</span>' : '') + (x.type ? ' <span class="chip' + (x.type === '복리형' ? ' ok' : '') + '" style="font-size:11px">' + x.type + '</span>' : ''); } },
+    { h: '계좌', lead: true, wrap: true, f: function (x) { return '<b class="num">' + esc(x.acct) + '</b>' + (x.bot ? ' <span class="chip" style="font-size:11px">' + (x.engDays ? '엔진+' : '') + x.bot + '</span>' : '') + (x.owner || x.type ? '<div style="font-size:12px;margin-top:2px"><span class="muted">' + esc(x.owner) + (x.sym ? ' · ' + esc(x.sym) : '') + '</span>' + (x.type ? ' <span class="chip' + (x.type === '복리형' ? ' ok' : '') + '" style="font-size:11px">' + x.type + '</span>' : '') + '</div>' : ''); } },
     { h: '출동', r: true, f: function (x) { return x.n + '회'; } },
     { h: '승·패', r: true, f: function (x) { return x.w + '·' + x.l; } },
     { h: '평균 투입금', r: true, f: function (x) { return x.avgInv == null ? '—' : '$' + Math.round(x.avgInv).toLocaleString('en-US'); } },
@@ -914,7 +932,7 @@ function acctTable(kind) {
   var mob = '<div class="only-narrow">' + rows.map(function (x) {
     var tot = !x.rank;
     return '<div class="arow' + (tot ? ' tot' : '') + '"><div class="a1"><span><b>' + (tot ? '합계' : x.rank + '. <span class="num">' + esc(x.acct) + '</span>') + '</b>'
-      + (x.owner ? ' <span class="muted">' + esc(x.owner) + ' · ' + esc(x.sym) + '</span>' : '') + (x.type ? ' <span class="chip' + (x.type === '복리형' ? ' ok' : '') + '" style="font-size:11px">' + x.type + '</span>' : '') + '</span><b class="num ' + pnlCls(x.pnl) + '">' + signed(x.pnl) + '</b></div>'
+      + (x.bot ? ' <span class="chip" style="font-size:11px" title="계좌별 봇 출동 포함">' + (x.engDays ? '엔진+' : '') + x.bot + '</span>' : '') + (x.owner ? ' <span class="muted">' + esc(x.owner) + ' · ' + esc(x.sym) + '</span>' : '') + (x.type ? ' <span class="chip' + (x.type === '복리형' ? ' ok' : '') + '" style="font-size:11px">' + x.type + '</span>' : '') + '</span><b class="num ' + pnlCls(x.pnl) + '">' + signed(x.pnl) + '</b></div>'
       + '<div class="a2">수익률 <b class="' + pnlCls(x.ret) + '">' + pctS(x.ret) + '</b> · ' + (x.type === '복리형' ? 'CAGR <b>' + ann(x, x.cagr) + '</b> · 연환산 ' + ann(x, x.simple) : '연환산 <b>' + ann(x, x.simple) + '</b> · CAGR ' + ann(x, x.cagr)) + '</div>'
       + '<div class="a3">' + x.n + '회 ' + x.w + '승' + x.l + '패 · 투입 ' + (x.avgInv == null ? '—' : '$' + Math.round(x.avgInv).toLocaleString('en-US')) + ' · 회당 ' + pctS(x.per, 2) + (x.last ? ' · ' + esc(x.last.slice(5).replace('-', '/')) : '') + (annCell(x) && x.has ? ' · ' + x.days + '일' : '') + '</div></div>';
   }).join('') + '</div>';
@@ -929,7 +947,7 @@ function acctTableCard() {
     + '<div class="fchips">' + ['전체', '30일'].map(function (v) { return chip('p', AT_P, v); }).join('') + '<span style="width:8px"></span>' + ['전체', 'SOXL', 'TQQQ'].map(function (v) { return chip('s', AT_S, v); }).join('') + '</div>'
     + acctTable('실전')
     + '<details class="pcmp"><summary>그림자 계좌 (가상) ▾</summary>' + acctTable('그림자') + '</details>'
-    + '<div class="note">출동 수익률 = 그날 손익 ÷ 그날 투입금. <b>고정형</b>(시드만큼만 사는 계좌) = 단리 누적(합) · <b>연환산(단리)</b>가 실제에 가까움 / <b>복리형</b>(시드를 크게 잡아 예수금을 쓰는 계좌 → 이익이 다음 출동에 다시 들어감) = 복리 누적(곱) · <b>CAGR</b>이 실제에 가까움. 굵은 숫자가 그 계좌에 맞는 값. 회당 평균 = 출동 수익률 평균. 합계 = 날마다 전체 손익 ÷ 전체 투입금을 이어 붙인 복리. 운용 30일·출동 5회 미만은 "기록 부족". 손익은 수수료 전 · "전체"는 최근 ' + (D.days || 60) + '일.</div>'
+    + '<div class="note">출동 수익률 = 그날 손익 ÷ 그날 투입금. <b>고정형</b>(시드만큼만 사는 계좌) = 단리 누적(합) · <b>연환산(단리)</b>가 실제에 가까움 / <b>복리형</b>(시드를 크게 잡아 예수금을 쓰는 계좌 → 이익이 다음 출동에 다시 들어감) = 복리 누적(곱) · <b>CAGR</b>이 실제에 가까움. 굵은 숫자가 그 계좌에 맞는 값. <b>1호기</b>(K_VR_ASS)·<b>2호기</b>(K_FUND_ASS) 출동은 같은 계좌(K_VR·K_FUND)로 합침 — 봇 투입금은 손익÷수익률로 계산, 같은 날 엔진 기록이 있으면 엔진 것만. 회당 평균 = 출동 수익률 평균. 합계 = 날마다 전체 손익 ÷ 전체 투입금을 이어 붙인 복리. 운용 30일·출동 5회 미만은 "기록 부족". 손익은 수수료 전 · "전체"는 최근 ' + (D.days || 60) + '일.</div>'
     + (anyInv ? '' : '<div class="note warn">투입금 기록은 VM 결산 업데이트 뒤부터 채워집니다 (그 전엔 평균 투입금·수익률 "—").</div>')
     + '</div>';
 }
