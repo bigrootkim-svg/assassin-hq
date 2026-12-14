@@ -244,7 +244,7 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = 'ff1e41bc60e9';
+var BUILD = 'e2246d8c09c9';
 document.querySelectorAll('nav button').forEach(function (b) {
   b.onclick = function () {
     document.querySelectorAll('nav button').forEach(function (x) { x.classList.toggle('on', x === b); });
@@ -980,7 +980,7 @@ function renderAna() {
     + kpi('계좌', Object.keys(acc).length + '개', '실전 기록 있는 계좌')
     + '</div>';
   h += acctTableCard();
-  h += '<div class="card"><h2>날짜별 손익 (계좌 합계)</h2><div class="chartbox"><canvas id="cDaily"></canvas></div></div>';
+  h += '<div class="card"><h2>날짜별 손익 (계좌 합계)</h2><div class="chartbox"><canvas id="cDaily"></canvas></div><div class="note">손익이 있는 날만 표시</div></div>';
   var sh = D.shadow || [];
   h += '<div class="card"><h2>그림자 비교 · 엔진 / 1호기</h2>' + (sh.length ? tbl([
     { h: '날짜', k: '날짜', lead: true },
@@ -1026,6 +1026,7 @@ function drawCharts() {
   var ax = { ticks: { color: sub, font: { size: 11 }, maxRotation: 0, autoSkip: true, maxTicksLimit: narrow ? 5 : 10 }, grid: { color: line } };
   var base = { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: sub, boxWidth: 10, font: { size: 11 } } } },
                scales: { x: ax, y: { ticks: { color: sub, font: { size: 11 } }, grid: { color: line } } } };
+  days = days.filter(function (d) { return Math.abs(byDay[d]) >= 0.005; });   // [Case 204] 손익이 있는 날만
   var labels = days.map(function (d) { return d.slice(5).replace('-', '/'); });
   var c1 = document.getElementById('cDaily'), c2 = document.getElementById('cCum');
   if (c1) charts.push(new Chart(c1, { type: 'bar', data: { labels: labels, datasets: [{ label: '손익$', data: days.map(function (d) { return +byDay[d].toFixed(2); }), backgroundColor: days.map(function (d) { return byDay[d] >= 0 ? ok : bad; }), borderRadius: 3 }] }, options: Object.assign({}, base, { plugins: { legend: { display: false } } }) }));
