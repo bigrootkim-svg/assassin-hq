@@ -244,7 +244,7 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = 'f625b94e35b5';
+var BUILD = 'a6f45d2eb95d';
 document.querySelectorAll('nav button').forEach(function (b) {
   b.onclick = function () {
     document.querySelectorAll('nav button').forEach(function (x) { x.classList.toggle('on', x === b); });
@@ -847,7 +847,7 @@ function botRows(kind) {
   var own = {}; (D.accounts || []).forEach(function (a) { own[a['이름']] = a['소유자']; });
   var eng = {}; (D.results || []).forEach(function (r) { if (numv(r['매매수']) > 0) eng[r['날짜'] + '|' + r['계좌'] + '|' + r['구분']] = 1; });
   return (D.botDaily || []).map(function (r) {
-    var m = BOT_ACCT[r['봇']]; if (!m) return null;
+    var m = BOT_ACCT[r['봇']]; if (!m || String(r['사유']).indexOf('E_ASN 엔진') === 0) return null;   // 엔진 출동을 봇 줄에 옮겨 적은 것은 엔진 기록으로 이미 셈
     var k = String(r['모드']) === '실전' ? '실전' : '모의'; if (k !== kind) return null;
     if (eng[r['날짜'] + '|' + m.acct + '|' + k]) return null;            // 같은 날 엔진 기록이 있으면 엔진 것만 (이중 집계 방지)
     var p = numv(k === '실전' ? r['당일 실전$'] : r['당일 단리$']), g = numv(r['수익률%']);
@@ -953,12 +953,12 @@ function acctTableCard() {
 }
 
 function renderAna() {
-  var res = (D.results || []).filter(function (r) { return r['구분'] === '실전'; });
+  var res = (D.results || []).filter(function (r) { return r['구분'] === '실전'; }).concat(botRows('실전'));   // [Case 197] 1·2호기 포함
   var tot = 0, trades = 0, wins = 0, losses = 0, acc = {};
   res.forEach(function (r) { var p = Number(r['실현손익$'] || 0), n = Number(r['매매수'] || 0); tot += p; trades += n; if (n) { if (p > 0) wins++; else if (p < 0) losses++; } acc[r['계좌']] = 1; });
   var wr = (wins + losses) ? Math.round(wins * 100 / (wins + losses)) + '%' : '—';
   var h = '<div class="kpis">'
-    + kpi('실전 손익', '<span class="num">' + signed(tot) + '</span>', '최근 ' + (D.days || 60) + '일 · 엔진 몫', pnlCls(tot))
+    + kpi('실전 손익', '<span class="num">' + signed(tot) + '</span>', '최근 ' + (D.days || 60) + '일 · 엔진 + 1·2호기', pnlCls(tot))
     + kpi('매매', trades + '회', '계좌×일 기준')
     + kpi('승률', wr, wins + '승 ' + losses + '패')
     + kpi('계좌', Object.keys(acc).length + '개', '실전 기록 있는 계좌')
@@ -990,7 +990,7 @@ function drawCharts() {
   if (!D) return;
   if (!window.Chart) { ['cDaily', 'cCum'].forEach(function (id) { var c = document.getElementById(id); if (c) c.parentNode.innerHTML = '<div class="muted" style="padding-top:90px;text-align:center">차트를 불러오지 못했습니다 (↻ 새로고침)</div>'; }); return; }
   charts.forEach(function (c) { c.destroy(); }); charts = [];
-  var res = (D.results || []).filter(function (r) { return r['구분'] === '실전'; }).sort(function (a, b) { return String(a['날짜']).localeCompare(String(b['날짜'])); });
+  var res = (D.results || []).filter(function (r) { return r['구분'] === '실전'; }).concat(botRows('실전')).sort(function (a, b) { return String(a['날짜']).localeCompare(String(b['날짜'])); });
   var days = [], byDay = {}, accts = {}, css = getComputedStyle(document.documentElement);
   res.forEach(function (r) { var d = String(r['날짜']); if (!(d in byDay)) { byDay[d] = 0; days.push(d); } byDay[d] += Number(r['실현손익$'] || 0); accts[r['계좌']] = 1; });
   var ok = css.getPropertyValue('--ok').trim(), bad = css.getPropertyValue('--bad').trim(), sub = css.getPropertyValue('--sub').trim(), line = css.getPropertyValue('--line').trim();
