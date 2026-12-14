@@ -244,7 +244,7 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = '81af73d99550';
+var BUILD = 'bad8afdece27';
 document.querySelectorAll('nav button').forEach(function (b) {
   b.onclick = function () {
     document.querySelectorAll('nav button').forEach(function (x) { x.classList.toggle('on', x === b); });
@@ -990,7 +990,8 @@ function renderAna() {
     { h: '청산', f: function (r) { return esc(r['청산(엔진)']) + ' / ' + esc(r['청산(봇)']); } },
     { h: '일치', k: '일치' }
   ], sh) : '<div class="muted">아직 기록 없음</div>') + '</div>';
-  var dl = D.daily || [];
+  var _lv = (D.hb || {}).live || {};   // [Case 206] 일시정지 봇(2호기 등) 줄은 숨김 — 그 계좌 손익은 엔진 줄·계좌별 성과에
+  var dl = (D.daily || []).filter(function (r) { var b = _lv[r['봇']]; return !(b && typeof b === 'object' && b.paused); });
   /* [Case 198] E_ASN/종목 줄 = 엔진의 종목별 판단 기록(계좌 아님) → 이름·표시 구분. 1·2호기는 같은 계좌 표시 */
   var isEng = function (r) { return String(r['봇']).indexOf('E_ASN/') === 0; };
   var botName = function (r) {
