@@ -244,7 +244,7 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = '42b3dd382db0';
+var BUILD = '4aa014eb8661';
 document.querySelectorAll('nav button').forEach(function (b) {
   b.onclick = function () {
     document.querySelectorAll('nav button').forEach(function (x) { x.classList.toggle('on', x === b); });
@@ -452,6 +452,20 @@ function v1State(now) {
   return null;
 }
 function dur(ms) { var m = Math.max(0, Math.round(ms / 60000)), h = Math.floor(m / 60); return (h ? h + '시간 ' : '') + (m % 60) + '분'; }
+/* [Case 200] 오늘(ET) 계좌별 실현 — VM 5분 신호의 today {계좌:[건수,손익,투입금,그림자]} */
+function todayRows(td) {
+  if (!td) return '';
+  var ks = Object.keys(td); if (!ks.length) return row('오늘 실현', '<span class="muted">아직 없음</span>');
+  var re = ks.filter(function (k) { return !td[k][3]; }), sh = ks.filter(function (k) { return td[k][3]; });
+  var sum = function (l, i) { return l.reduce(function (s, k) { return s + Number(td[k][i] || 0); }, 0); };
+  var pct = function (p, v) { return v ? ' <span class="muted">(' + (p >= 0 ? '+' : '−') + Math.abs(p / v * 100).toFixed(2) + '%)</span>' : ''; };
+  var h = '';
+  if (re.length) { var p = sum(re, 1), v = sum(re, 2); h += row('오늘 실현', '<span class="num">' + signed(p) + '</span>' + pct(p, v), pnlCls(p)); }
+  var lines = re.concat(sh).sort(function (a, b) { return td[b][1] - td[a][1]; }).map(function (k) {
+    var x = td[k]; return '<div class="num" style="font-size:12px"><span class="muted">' + esc(k) + (x[3] ? ' (그림자)' : '') + ' · ' + x[0] + '건</span> <span class="' + pnlCls(x[1]) + '">' + signed(x[1]) + '</span>' + pct(x[1], x[2]) + '</div>';
+  }).join('');
+  return h + '<div style="margin:2px 0 6px">' + lines + '</div>';
+}
 function engW() { var lv = (D.hb || {}).live || {}, w = null; Object.keys(lv).forEach(function (k) { if (lv[k] && lv[k].engine) w = lv[k].w || {}; }); return w; }
 function pendOpen() { return (D.pending || []).filter(function (x) { return !x.done; }); }
 
@@ -562,6 +576,7 @@ function renderLive(age) {
        + row('상태', stTxt)
        + row('계좌', '실전 ' + on + (sh ? ' · 그림자 ' + sh : ''))
        + row('오늘 출동', (x.sorties || 0) + '회' + (x.pos ? ' <span class="chip warn">보유 중</span>' : ''))
+       + todayRows(x.today)
        + row('실전 누적', '<span class="num">' + signed(x.cum) + '</span>', pnlCls(x.cum))
        + (function () {
            var v1on = accts.some(function (a) { return String(a['켜기']).toUpperCase() === 'ON' && String(a['V1 공유']).toUpperCase() === 'Y'; });
@@ -582,6 +597,7 @@ function renderLive(age) {
       { h: '모드', f: function (k) { return modeChip(live[k].mode); } },
       { h: '상태', f: function (k) { var b = live[k]; return (b.paused ? '일시정지' : (b.svc === 'active' ? '가동' : esc(b.svc))) + ' · ' + phaseLabel(b.phase); } },
       { h: '출동', r: true, f: function (k) { var b = live[k]; return (b.sorties || 0) + '회' + (b.pos ? ' <span class="chip warn">보유</span>' : ''); } },
+      { h: '오늘', r: true, f: function (k) { return live[k].tnet == null ? '—' : signed(live[k].tnet); }, cls: function (k) { return pnlCls(live[k].tnet); } },
       { h: '실전 누적', r: true, f: function (k) { return signed(live[k].cum); }, cls: function (k) { return pnlCls(live[k].cum); } }
     ], bots) + '</div>';
   }
