@@ -244,7 +244,7 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = 'a6f45d2eb95d';
+var BUILD = '42b3dd382db0';
 document.querySelectorAll('nav button').forEach(function (b) {
   b.onclick = function () {
     document.querySelectorAll('nav button').forEach(function (x) { x.classList.toggle('on', x === b); });
@@ -975,13 +975,25 @@ function renderAna() {
     { h: '일치', k: '일치' }
   ], sh) : '<div class="muted">아직 기록 없음</div>') + '</div>';
   var dl = D.daily || [];
+  /* [Case 198] E_ASN/종목 줄 = 엔진의 종목별 판단 기록(계좌 아님) → 이름·표시 구분. 1·2호기는 같은 계좌 표시 */
+  var isEng = function (r) { return String(r['봇']).indexOf('E_ASN/') === 0; };
+  var botName = function (r) {
+    var b = String(r['봇']);
+    if (isEng(r)) return '<span class="chip" style="font-size:11px">엔진 판단</span> ' + esc(b.split('/')[1]);
+    var m = BOT_ACCT[b]; return esc(b) + (m ? ' <span class="muted" style="font-size:12px">' + m.tag + ' · ' + m.acct + '</span>' : '');
+  };
+  var engRes = function (r) { var n = numv(r['출동수']); return n > 0 ? '출동 ' + n + '회' : esc(r['결과'] || '무매매'); };
+  var pctTxt = function (v) { return v === '' || v == null ? '' : (numv(v) >= 0 ? '+' : '−') + Math.abs(numv(v)).toFixed(2) + '%'; };
   h += '<div class="card"><h2>봇 일일 결과</h2>' + (dl.length ? tbl([
-    { h: '날짜', lead: true, f: function (r) { return esc(r['날짜']) + ' · ' + esc(r['봇']); } },
-    { h: '결과', k: '결과' },
+    { h: '날짜', lead: true, f: function (r) { return esc(r['날짜']) + ' · ' + botName(r); } },
+    { h: '결과', f: function (r) { return isEng(r) ? '<span class="muted">' + engRes(r) + '</span>' : esc(r['결과']); } },
     { h: '출동', r: true, f: function (r) { return esc(r['출동수'] != null ? r['출동수'] : ''); } },
-    { h: '당일', r: true, f: function (r) { return r['당일 실전$'] === '' || r['당일 실전$'] == null ? '' : signed(r['당일 실전$']); }, cls: function (r) { return pnlCls(r['당일 실전$']); } },
-    { h: '누적', r: true, f: function (r) { return r['실전 누적$'] === '' || r['실전 누적$'] == null ? '' : signed(r['실전 누적$']); } }
-  ], dl) : '<div class="muted">아직 기록 없음</div>') + '</div>';
+    { h: '당일', r: true, f: function (r) {
+        if (isEng(r)) return r['수익률%'] === '' || r['수익률%'] == null ? '<span class="muted">—</span>' : '<span class="muted">' + pctTxt(r['수익률%']) + '</span>';
+        return r['당일 실전$'] === '' || r['당일 실전$'] == null ? '' : signed(r['당일 실전$']); },
+      cls: function (r) { return isEng(r) ? '' : pnlCls(r['당일 실전$']); } },
+    { h: '누적', r: true, f: function (r) { return isEng(r) ? '<span class="muted">계좌별 성과</span>' : (r['실전 누적$'] === '' || r['실전 누적$'] == null ? '' : signed(r['실전 누적$'])); } }
+  ], dl) + '<div class="note"><b>엔진 판단</b> = 엔진(E_ASN)이 종목마다 하루 한 번 내린 판단 기록(계좌 아님) · 당일 칸은 판단 기준 수익률(%), 금액은 계좌마다 달라 위 계좌별 성과 표에. 1호기·2호기는 같은 계좌(K_VR·K_FUND)의 계좌별 봇.</div>' : '<div class="muted">아직 기록 없음</div>') + '</div>';
   document.getElementById('ana').innerHTML = h;
   if (document.getElementById('ana').classList.contains('on')) drawCharts();
 }
