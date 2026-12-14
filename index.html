@@ -151,6 +151,16 @@
   .offline span { flex: 1; min-width: 0; }
   .fchips { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 6px; }
   .fchips button { border: 1px solid var(--line); background: var(--card); color: var(--sub); border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .only-narrow { display: none; }
+  .arow { padding: 8px 0; border-top: 1px solid var(--line); font-size: 13px; }
+  .arow:first-child { border-top: 0; }
+  .arow.tot { border-top: 2px solid var(--line); }
+  .arow .a1 { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+  .arow .a1 .muted { font-size: 12px; }
+  .arow .a2 { margin-top: 2px; }
+  .arow .a3 { margin-top: 2px; color: var(--sub); font-size: 12px; }
+  @media (max-width: 599px) { .only-wide { display: none; } .only-narrow { display: block; } }
+  tr.totrow td { border-top: 2px solid var(--line); font-weight: 700; }
   .fchips button.on { background: var(--acc); border-color: var(--acc); color: #fff; }
   /* 6자리 입력창 */
   .codebox { position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,.5); display: flex; align-items: center; justify-content: center; padding: 16px; }
@@ -234,7 +244,7 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = 'b559ba1d3b2b';
+var BUILD = 'b49688dd6485';
 document.querySelectorAll('nav button').forEach(function (b) {
   b.onclick = function () {
     document.querySelectorAll('nav button').forEach(function (x) { x.classList.toggle('on', x === b); });
@@ -820,6 +830,98 @@ function setSeed(name, val) {
   });
 }
 
+
+/* ── 계좌별 성과 표 (누적 손익 큰 순) ──
+   평균 투입금 = Σ투입금$ ÷ Σ매매수 (엔진이 실제로 산 금액, 계좌결과 '투입금$' 칸)
+   수익률 = 누적 손익 ÷ 평균 투입금 · 회당 평균 = Σ손익 ÷ Σ투입금
+   연환산(단리) = 수익률 × 365 ÷ 운용일수 · CAGR = (1+수익률)^(365÷운용일수) − 1  (운용일수 = 첫 출동일~오늘)
+   운용 30일 미만 또는 출동 5회 미만이면 연환산·CAGR 은 "기록 부족" */
+var AT_P = '전체', AT_S = '전체';
+function numv(v) { var n = Number(String(v == null ? '' : v).replace(/[$,\s]/g, '')); return isFinite(n) ? n : 0; }
+function pctS(v, d) { if (v == null || !isFinite(v)) return '—'; return (v > 0 ? '+' : (v < 0 ? '−' : '')) + Math.abs(v * 100).toFixed(d == null ? 1 : d) + '%'; }
+function todayKst() { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(new Date()); }
+function dayDiff(a, b) { return Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 86400000); }
+function acctStats(kind) {
+  var rows = (D.results || []).filter(function (r) { return r['구분'] === kind; }), cut = null;
+  if (AT_P === '30일') { var d = new Date(Date.now() - 30 * 86400000); cut = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(d); }
+  rows = rows.filter(function (r) { return (!cut || String(r['날짜']) >= cut) && (AT_S === '전체' || String(r['종목']).toUpperCase() === AT_S); });
+  var by = {};
+  rows.forEach(function (r) {
+    var k = r['계좌'], n = numv(r['매매수']), p = numv(r['실현손익$']), inv = r['투입금$'];
+    var x = by[k] = by[k] || { acct: k, owner: r['소유자'] || '', sym: String(r['종목'] || '').toUpperCase(), n: 0, w: 0, l: 0, pnl: 0, inv: 0, hasInv: false, first: null, last: null };
+    x.n += n; x.pnl += p;
+    if (inv !== '' && inv != null) { x.inv += numv(inv); if (n) x.hasInv = true; }
+    if (n) { if (p > 0) x.w++; else if (p < 0) x.l++; var dd = String(r['날짜']); if (!x.first || dd < x.first) x.first = dd; if (!x.last || dd > x.last) x.last = dd; }
+  });
+  var today = todayKst();
+  var calc = function (x) {
+    x.avgInv = x.hasInv && x.n ? x.inv / x.n : null;
+    x.ret = x.avgInv ? x.pnl / x.avgInv : null;
+    x.per = x.hasInv && x.inv ? x.pnl / x.inv : null;
+    x.days = x.first ? Math.max(1, dayDiff(x.first, today) + 1) : 0;
+    x.enough = x.days >= 30 && x.n >= 5;
+    x.simple = x.ret != null && x.enough ? x.ret * 365 / x.days : null;
+    x.cagr = x.ret != null && x.enough && 1 + x.ret > 0 ? Math.pow(1 + x.ret, 365 / x.days) - 1 : null;
+    return x;
+  };
+  var list = Object.keys(by).map(function (k) { return calc(by[k]); });
+  var act = list.filter(function (x) { return x.n > 0; }).sort(function (a, b) { return b.pnl - a.pnl; });
+  var idle = list.filter(function (x) { return !x.n; });
+  var tot = { acct: '합계', owner: '', sym: '', n: 0, w: 0, l: 0, pnl: 0, inv: 0, hasInv: false, first: null, last: null };
+  act.forEach(function (x) { tot.n += x.n; tot.w += x.w; tot.l += x.l; tot.pnl += x.pnl; tot.inv += x.inv; tot.hasInv = tot.hasInv || x.hasInv; if (!tot.first || x.first < tot.first) tot.first = x.first; if (!tot.last || x.last > tot.last) tot.last = x.last; });
+  if (act.length) {
+    calc(tot);
+    var base = act.reduce(function (t, x) { return t + (x.avgInv || 0); }, 0), hasAll = act.every(function (x) { return x.avgInv != null; });
+    tot.avgInv = hasAll && base ? base : null;   // 합계 = 계좌별 평균 투입금의 합 (동시에 굴리는 돈)
+    tot.ret = tot.avgInv ? tot.pnl / tot.avgInv : null;
+    tot.simple = tot.ret != null && tot.enough ? tot.ret * 365 / tot.days : null;
+    tot.cagr = tot.ret != null && tot.enough && 1 + tot.ret > 0 ? Math.pow(1 + tot.ret, 365 / tot.days) - 1 : null;
+  }
+  return { act: act, idle: idle, tot: act.length ? tot : null };
+}
+function annCell(x) { return x.ret == null ? '—' : (x.enough ? null : '<span class="muted" style="font-size:12px">기록 부족<br>' + x.days + '일 · ' + x.n + '회</span>'); }
+function acctTable(kind) {
+  var st = acctStats(kind); if (!st.act.length) return '<div class="muted">' + (kind === '실전' ? '아직 출동 기록 없음' : '기록 없음') + '</div>' + (st.idle.length ? '<div class="note">출동 없음: ' + st.idle.map(function (x) { return esc(x.acct); }).join(' · ') + '</div>' : '');
+  var cols = [
+    { h: '순위', f: function (x) { return x.rank ? '<b>' + x.rank + '</b>' : ''; } },
+    { h: '계좌', lead: true, f: function (x) { return '<b class="num">' + esc(x.acct) + '</b>' + (x.owner ? ' <span class="muted" style="font-size:12px">' + esc(x.owner) + (x.sym ? ' · ' + esc(x.sym) : '') + '</span>' : ''); } },
+    { h: '출동', r: true, f: function (x) { return x.n + '회'; } },
+    { h: '승·패', r: true, f: function (x) { return x.w + '·' + x.l; } },
+    { h: '평균 투입금', r: true, f: function (x) { return x.avgInv == null ? '—' : '$' + Math.round(x.avgInv).toLocaleString('en-US'); } },
+    { h: '누적 손익', r: true, f: function (x) { return signed(x.pnl); }, cls: function (x) { return pnlCls(x.pnl); } },
+    { h: '수익률', r: true, f: function (x) { return pctS(x.ret); }, cls: function (x) { return pnlCls(x.ret); } },
+    { h: '회당 평균', r: true, f: function (x) { return pctS(x.per, 2); } },
+    { h: '연환산(단리)', r: true, f: function (x) { var a = annCell(x); return a != null ? a : pctS(x.simple, 0); } },
+    { h: 'CAGR', r: true, f: function (x) { var a = annCell(x); return a != null ? a : pctS(x.cagr, 0); } },
+    { h: '최근 출동', r: true, f: function (x) { return x.last ? esc(x.last.slice(5).replace('-', '/')) : '—'; } }
+  ];
+  st.act.forEach(function (x, i) { x.rank = i + 1; });
+  var rows = st.act.slice(); if (st.tot && st.act.length > 1) { st.tot.rank = 0; rows.push(st.tot); }
+  var ann = function (x, v) { var a = annCell(x); return a != null ? (x.ret == null ? '—' : '기록 부족') : pctS(v, 0); };
+  var mob = '<div class="only-narrow">' + rows.map(function (x) {
+    var tot = !x.rank;
+    return '<div class="arow' + (tot ? ' tot' : '') + '"><div class="a1"><span><b>' + (tot ? '합계' : x.rank + '. <span class="num">' + esc(x.acct) + '</span>') + '</b>'
+      + (x.owner ? ' <span class="muted">' + esc(x.owner) + ' · ' + esc(x.sym) + '</span>' : '') + '</span><b class="num ' + pnlCls(x.pnl) + '">' + signed(x.pnl) + '</b></div>'
+      + '<div class="a2">수익률 <b class="' + pnlCls(x.ret) + '">' + pctS(x.ret) + '</b> · 연환산 ' + ann(x, x.simple) + ' · CAGR ' + ann(x, x.cagr) + '</div>'
+      + '<div class="a3">' + x.n + '회 ' + x.w + '승' + x.l + '패 · 투입 ' + (x.avgInv == null ? '—' : '$' + Math.round(x.avgInv).toLocaleString('en-US')) + ' · 회당 ' + pctS(x.per, 2) + (x.last ? ' · ' + esc(x.last.slice(5).replace('-', '/')) : '') + (annCell(x) && x.ret != null ? ' · ' + x.days + '일' : '') + '</div></div>';
+  }).join('') + '</div>';
+  return '<div class="only-wide">' + tbl(cols, rows).replace(/<tr>(?=(?:(?!<tr>).)*<b class="num">합계<\/b>)/, '<tr class="totrow">') + '</div>' + mob
+    + (st.idle.length ? '<div class="note">출동 없음: ' + st.idle.map(function (x) { return esc(x.acct); }).join(' · ') + '</div>' : '');
+}
+function setAT(k, v) { if (k === 'p') AT_P = v; else AT_S = v; renderAna(); }
+function acctTableCard() {
+  var chip = function (k, cur, v) { return '<button class="' + (cur === v ? 'on' : '') + '" onclick="setAT(\'' + k + '\',\'' + v + '\')">' + v + '</button>'; };
+  var anyInv = (D.results || []).some(function (r) { return r['투입금$'] !== undefined && r['투입금$'] !== ''; });
+  return '<div class="card"><h2>계좌별 성과 · 누적 손익 순</h2>'
+    + '<div class="fchips">' + ['전체', '30일'].map(function (v) { return chip('p', AT_P, v); }).join('') + '<span style="width:8px"></span>' + ['전체', 'SOXL', 'TQQQ'].map(function (v) { return chip('s', AT_S, v); }).join('') + '</div>'
+    + acctTable('실전')
+    + '<details class="pcmp"><summary>그림자 계좌 (가상) ▾</summary>' + acctTable('그림자') + '</details>'
+    + '<div class="note">평균 투입금 = 엔진이 한 번 출동에 실제로 산 금액 평균 · 수익률 = 누적 손익 ÷ 평균 투입금 · 회당 평균 = 총손익 ÷ 총투입금 · 합계의 투입금 = 계좌별 평균 투입금의 합(동시에 굴리는 돈). '
+    + '연환산(단리) = 수익률 × 365 ÷ 운용일수 (엔진은 시드를 고정해 쓰므로 실제에 가까움) · CAGR = 다시 넣어 불렸다면의 참고값. 운용 30일·출동 5회 미만은 "기록 부족". 손익은 수수료 전 · "전체"는 최근 ' + (D.days || 60) + '일.</div>'
+    + (anyInv ? '' : '<div class="note warn">투입금 기록은 VM 결산 업데이트 뒤부터 채워집니다 (그 전엔 평균 투입금·수익률 "—").</div>')
+    + '</div>';
+}
+
 function renderAna() {
   var res = (D.results || []).filter(function (r) { return r['구분'] === '실전'; });
   var tot = 0, trades = 0, wins = 0, losses = 0, acc = {};
@@ -831,9 +933,8 @@ function renderAna() {
     + kpi('승률', wr, wins + '승 ' + losses + '패')
     + kpi('계좌', Object.keys(acc).length + '개', '실전 기록 있는 계좌')
     + '</div>';
-  h += '<div class="cols">'
-    + '<div class="card"><h2>날짜별 손익 (계좌 합계)</h2><div class="chartbox"><canvas id="cDaily"></canvas></div></div>'
-    + '<div class="card"><h2>계좌별 누적 손익</h2><div class="chartbox"><canvas id="cCum"></canvas></div></div></div>';
+  h += acctTableCard();
+  h += '<div class="card"><h2>날짜별 손익 (계좌 합계)</h2><div class="chartbox"><canvas id="cDaily"></canvas></div></div>';
   var sh = D.shadow || [];
   h += '<div class="card"><h2>그림자 비교 · 엔진 / 1호기</h2>' + (sh.length ? tbl([
     { h: '날짜', k: '날짜', lead: true },
