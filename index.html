@@ -35,6 +35,8 @@
   .top { display: flex; align-items: center; gap: 10px; }
   .top .ttl { flex: 1; min-width: 0; }
   h1 { font-size: 17px; margin: 0; letter-spacing: -.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ver { display: inline-block; margin-left: 7px; padding: 1px 7px; border-radius: 10px; font-size: 11px; font-weight: 600; vertical-align: 2px; background: rgba(127,127,127,.18); color: var(--sub); letter-spacing: 0; cursor: pointer; }
+  .ver.new { background: rgba(52,199,89,.18); color: #34c759; margin-left: 4px; }
   .stamp { color: var(--sub); font-size: 12px; font-family: var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .refresh { flex: none; width: 36px; height: 36px; border: 1px solid var(--line); background: var(--card); color: var(--ink);
              border-radius: 10px; font-size: 17px; line-height: 1; cursor: pointer; }
@@ -220,7 +222,7 @@
   <div class="wrap">
     <div class="top">
       <div class="ttl">
-        <h1>🗡️ ASN 사령부</h1>
+        <h1>🗡️ ASN 사령부<span class="ver" id="ver" title="버전 · 코드 지문"></span><span class="ver new" id="vnew" hidden>새 버전</span></h1>
         <div class="stamp" id="stamp">불러오는 중…</div>
       </div>
       <button class="refresh" onclick="load()" aria-label="새로고침">↻</button>
@@ -244,7 +246,20 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = 'c480ebaa7927';
+var BUILD = 'a76843ef443a';
+var VERSION = 'v12.15a';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
+(function () {
+  var v = VERSION.indexOf('__') === 0 ? 'dev' : VERSION, fp = BUILD.indexOf('__') === 0 ? '' : BUILD.slice(0, 4);
+  var el = document.getElementById('ver'); el.textContent = v + (fp ? ' · ' + fp : '');
+  var seen = null; try { seen = JSON.parse(localStorage.getItem('hq_ver') || 'null'); } catch (e) {}
+  var now = Date.now();
+  if (fp && (!seen || seen.b !== BUILD)) { seen = { b: BUILD, v: v, t: now, prev: seen ? seen.v : '' }; try { localStorage.setItem('hq_ver', JSON.stringify(seen)); } catch (e) {} }
+  if (seen && seen.prev && now - seen.t < 86400000) document.getElementById('vnew').hidden = false;   // 새 버전 받은 뒤 하루
+  el.onclick = function () {
+    var at = seen && seen.t ? new Date(seen.t).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+    toast('버전 ' + v + (fp ? ' · 지문 ' + BUILD.slice(0, 8) : '') + (at ? ' · 받은 시각 ' + at : '') + (seen && seen.prev ? ' · 이전 ' + seen.prev : ''));
+  };
+})();
 document.querySelectorAll('nav button').forEach(function (b) {
   b.onclick = function () {
     document.querySelectorAll('nav button').forEach(function (x) { x.classList.toggle('on', x === b); });
