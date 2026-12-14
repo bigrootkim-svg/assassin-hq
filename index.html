@@ -244,7 +244,7 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = '118477830060';
+var BUILD = '0534a6d0d9d4';
 document.querySelectorAll('nav button').forEach(function (b) {
   b.onclick = function () {
     document.querySelectorAll('nav button').forEach(function (x) { x.classList.toggle('on', x === b); });
@@ -863,7 +863,7 @@ function acctStats(kind) {
   });
   var today = todayKst();
   var finish = function (x, rs) {
-    x.avgInv = x.inv && x.n ? x.inv / x.n : null;
+    x.avgInv = x.inv && rs.length ? x.inv / rs.length : null;   // 출동한 날 하루 평균 투입금 (한 출동이 여러 번에 나눠 팔려도 1번)
     x.has = rs.length > 0;
     x.simpleCum = x.has ? rs.reduce(function (t, r) { return t + r; }, 0) : null;                 // 단리 누적 = Σr
     x.compCum = x.has ? rs.reduce(function (t, r) { return t * (1 + r); }, 1) - 1 : null;          // 복리 누적 = Π(1+r) − 1
