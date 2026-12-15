@@ -260,8 +260,8 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = '88c27b49bd54';
-var VERSION = 'v12.15j';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
+var BUILD = '71910453c864';
+var VERSION = 'v12.15k';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
 (function () {
   var v = VERSION.indexOf('__') === 0 ? 'dev' : VERSION, fp = BUILD.indexOf('__') === 0 ? '' : BUILD.slice(0, 4);
   var el = document.getElementById('ver'); el.textContent = v + (fp ? ' · ' + fp : '');
@@ -647,7 +647,7 @@ function renderLive(age) {
   var h = '<div class="kpis">'
     + kpi('신규진입', halt ? '⛔ 정지' : '허용', halt ? (tgH ? '텔레그램 /halt · /resume 로 해제' : '보유분 청산만') : '정상 운용', halt ? 'bad' : 'ok')
     + kpi('프로필', esc(st['프로필'] || '—'), 'SOXL ' + esc(st['모드 SOXL'] || '—') + ' · TQQQ ' + esc(st['모드 TQQQ'] || '—') + ' (출구 x0.8)')
-    + kpi('VM 신호', age == null ? '없음' : age + '분 전', esc(hb.t || '—'), vmCls)
+    + kpi('VM 신호', age == null ? '없음' : age + '분 전', 'meritz-vm · ' + esc(hb.t || '—'), vmCls)   // [Case 231b] E_ASNS 와 같은 모양
     + kpi('메모리 여유', (hb.mem != null ? hb.mem : '—') + '<span style="font-size:13px;font-weight:600"> MB</span>', live.swap != null ? '스왑 ' + live.swap + 'MB' : '')
     + '</div>';
   var po = pendOpen().length;
