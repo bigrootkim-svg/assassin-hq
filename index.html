@@ -260,8 +260,8 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = '90c1102a7bdd';
-var VERSION = 'v12.15h';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
+var BUILD = '84ab2d7dfc13';
+var VERSION = 'v12.15i';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
 (function () {
   var v = VERSION.indexOf('__') === 0 ? 'dev' : VERSION, fp = BUILD.indexOf('__') === 0 ? '' : BUILD.slice(0, 4);
   var el = document.getElementById('ver'); el.textContent = v + (fp ? ' · ' + fp : '');
@@ -287,7 +287,14 @@ function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function
 function signed(v) { var n = Number(v || 0); return (n >= 0 ? '+' : '−') + '$' + Math.abs(n).toFixed(2); }
 function pnlCls(v) { var n = Number(v || 0); return n > 0 ? 'ok' : (n < 0 ? 'bad' : ''); }
 function toast(t) { var e = document.getElementById('toast'); e.textContent = t; e.classList.add('show'); setTimeout(function () { e.classList.remove('show'); }, 2600); }
-var PHASE = { NO_TRADE_OFFWORK_0815: '무매매 퇴근', IDLE_WAIT_0407: '04:07 대기', GOLDEN: '골든타임', IN_POSITION: '보유 중' };
+var PHASE = { NO_TRADE_OFFWORK_0815: '무매매 퇴근', IDLE_WAIT_0407: '04:07 대기', GOLDEN: '골든타임', IN_POSITION: '보유 중',
+  SCOUTING_0407_0814: '정찰 중 (04:07~08:14 ET)', MAIN_FORCE_ACTIVE: '본대 출동', OFFWORK_DONE: '퇴근 (오늘 끝)', RESORTIE_WAIT_COOLDOWN: '재출동 대기' };  // [Case 230i]
+// [Case 230i] 실전 누적 = 계좌결과 '실전' 실현손익 합 (엔진 장부 누적은 그림자 계좌 가상손익이 섞여 부풀려짐 · 12/15 SOXL +$316 → 실제 +$7)
+function realCum(sym) {
+  var v = 0, a = {};
+  (D.results || []).forEach(function (r) { if (r['구분'] === '실전' && String(r['종목']).toUpperCase() === sym) { v += numv(r['실현손익$']); a[r['계좌']] = 1; } });
+  return { v: Math.round(v * 100) / 100, n: Object.keys(a).length };
+}
 function phaseLabel(p) { return PHASE[p] || (p && p !== '-' ? String(p).replace(/_/g, ' ') : '—'); }
 function modeChip(m) { m = String(m || '').toUpperCase(); return m === 'LIVE' ? '<span class="chip bad">실전</span>' : (m.indexOf('SIM') === 0 ? '<span class="chip warn">모의</span>' : '<span class="chip">' + esc(m || '—') + '</span>'); }
 function row(k, v, cls) { return '<div class="row"><span class="k">' + k + '</span><span class="v ' + (cls || '') + '">' + v + '</span></div>'; }
@@ -585,6 +592,23 @@ function revokeDev(h) {
   });
 }
 
+// [Case 230i] 이벤트 문구 정리 — 앞의 시트 반영 개수 JSON({...}) · '상태 변경' 잡음 제거
+function evText(e) {
+  var t = String(e['내용'] || '').replace(/^\s*\{[^}]*\}\s*(\|\s*)?/, '').replace(/^\s*상태 변경\s*$/, '').trim();
+  return t;
+}
+function evNoise(e) { return /^결과 반영|^연결 테스트/.test(String(e['종류'] || '')) && !evText(e); }
+function evKind(e) { var k = String(e['종류'] || '').trim(); return k === '결과 반영 실시간' ? '실시간 반영' : (k === '결과 반영' ? '결과 반영' : k); }
+// [Case 230i] 서비스 카드 — 'K_VR_ASS:active' → 점 + 가동/정지
+function svcHtml(s) {
+  var parts = String(s || '').split(/\s+/).filter(Boolean);
+  if (!parts.length) return '<div class="muted">—</div>';
+  return parts.map(function (p) {
+    var i = p.lastIndexOf(':'), n = i > 0 ? p.slice(0, i) : p, v = i > 0 ? p.slice(i + 1) : '';
+    var ok = v === 'active', lab = ok ? '가동' : (v === 'inactive' ? '정지' : (v === 'failed' ? '오류' : (v || '?')));
+    return row('<span class="dot ' + (ok ? 'ok' : (v === 'failed' ? 'bad' : 'off')) + '"></span>' + esc(n), lab, ok ? '' : (v === 'failed' ? 'neg' : 'muted'));
+  }).join('');
+}
 var EV_F = '전체', EV_SHOW = 12;
 function evMatch(e) {
   var k = String(e['종류'] || ''), t = k + ' ' + String(e['내용'] || '');
@@ -624,7 +648,7 @@ function renderLive(age) {
        + row('계좌', '실전 ' + on + (sh ? ' · 그림자 ' + sh : ''))
        + row('오늘 출동', (x.sorties || 0) + '회' + (x.pos ? ' <span class="chip warn">보유 중</span>' : ''))
        + todayRows(x.today)
-       + row('실전 누적', '<span class="num">' + signed(x.cum) + '</span>', pnlCls(x.cum))
+       + (function () { var c = realCum(sym); return row('실전 누적', '<span class="num">' + signed(c.v) + '</span> <span class="muted">' + c.n + '계좌·' + (D.days || 60) + '일</span>', pnlCls(c.v)); })()
        + (function () {
            var v1on = accts.some(function (a) { return String(a['켜기']).toUpperCase() === 'ON' && String(a['V1 공유']).toUpperCase() === 'Y'; });
            if (!v1on) return '';
@@ -649,16 +673,16 @@ function renderLive(age) {
     ], bots) + '</div>';
   }
 
-  var allEv = D.events || [], ev = allEv.filter(evMatch).slice(0, EV_SHOW);
+  var allEv = (D.events || []).filter(function (e) { return !evNoise(e); }), ev = allEv.filter(evMatch).slice(0, EV_SHOW);
   h += '<div class="card"><h2>최근 이벤트<span class="chip">' + allEv.filter(evMatch).length + '</span></h2>'
      + '<div class="fchips">' + ['전체', '웹앱', '결산', '오류'].map(function (f) { return '<button class="' + (EV_F === f ? 'on' : '') + '" onclick="setEvF(\'' + f + '\')">' + f + '</button>'; }).join('') + '</div>';
   if (ev.length) ev.forEach(function (e) {
     var t = String(e['시각(KST)'] || ''); t = t.length > 16 ? t.slice(5, 16) : t;
-    h += '<div class="evt"><span class="tm">' + esc(t) + '</span><span class="kd"><span class="chip" title="' + esc(e['종류'] || '') + '">' + esc(e['종류'] || '') + '</span></span><span class="tx">' + esc(String(e['내용'] || '').slice(0, 160)) + '</span></div>';
+    h += '<div class="evt"><span class="tm">' + esc(t) + '</span><span class="kd"><span class="chip" title="' + esc(e['종류'] || '') + '">' + esc(evKind(e)) + '</span></span><span class="tx">' + esc(evText(e).slice(0, 160)) + '</span></div>';
   }); else h += '<div class="muted">해당 기록 없음</div>';
   if (allEv.filter(evMatch).length > EV_SHOW) h += '<div style="margin-top:8px"><button class="btn" onclick="EV_SHOW += 20; renderLive(D.lastSeen ? Math.round((Date.now() - D.lastSeen) / 60000) : null)">더 보기</button></div>';
   h += '</div>';
-  h += '<div class="card"><h2>서비스</h2><div class="num" style="font-size:12px">' + esc(hb.bots || '—').replace(/ /g, '<br>') + '</div>'
+  h += '<div class="card"><h2>서비스</h2>' + svcHtml(hb.bots)
      + '<div class="note">현황은 VM이 5분마다 보내는 값입니다. 실시간은 텔레그램 /status.</div></div>';
   document.getElementById('live').innerHTML = h;
 }
@@ -1168,6 +1192,7 @@ function renderSwingLive(age) {
   h += '</div>';
   var swN = D.accounts.map(function (a) { return a['이름']; });   /* [Case 230c] 스윙 '모의' 반영 줄은 빼고 E_ASNS·스윙 계좌 일만 */
   var allEv = (D.events || []).filter(function (e) {
+    if (evNoise(e)) return false;
     var t = String(e['내용'] || '') + ' ' + String(e['종류'] || '');
     if (String(e['시각(KST)'] || '') < '2026-12-15 15:00') return false;   /* [Case 230d] E_ASNS 설치(12/15 KST 오후) 이전 기록 제외 */
     return /E_ASNS|SOXS|SQQQ|스윙실전/.test(t.replace(/SOXL스윙모의|TQQQ스윙모의/g, '')) || swN.some(function (n) { return n && t.indexOf(n) >= 0; });
@@ -1175,9 +1200,9 @@ function renderSwingLive(age) {
   h += '<div class="card"><h2>E_ASNS 이벤트<span class="chip">' + allEv.length + '</span></h2>'
      + (allEv.length ? allEv.slice(0, EV_SHOW).map(function (e) {
          var t = String(e['시각(KST)'] || ''); t = t.length > 16 ? t.slice(5, 16) : t;
-         return '<div class="evt"><span class="tm">' + esc(t) + '</span><span class="kd"><span class="chip">' + esc(e['종류'] || '') + '</span></span><span class="tx">' + esc(String(e['내용'] || '').slice(0, 300)) + '</span></div>';
+         return '<div class="evt"><span class="tm">' + esc(t) + '</span><span class="kd"><span class="chip">' + esc(evKind(e)) + '</span></span><span class="tx">' + esc(evText(e).slice(0, 300)) + '</span></div>';
        }).join('') : '<div class="muted">아직 없음</div>') + '</div>';
-  h += '<div class="card"><h2>서비스</h2><div class="num" style="font-size:12px">' + esc(hb.bots || '—').replace(/ /g, '<br>') + '</div>'
+  h += '<div class="card"><h2>서비스</h2>' + svcHtml(hb.bots)
      + '<div class="note">현황은 E_ASNS VM이 5분마다(체결은 1분 안에) 보내는 값입니다. 실시간은 E_ASNS 텔레그램 방 /status.</div></div>';
   document.getElementById('live').innerHTML = h;
 }
