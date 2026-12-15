@@ -260,8 +260,8 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = 'ef9548fc915d';
-var VERSION = 'v12.15f';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
+var BUILD = 'c15cd5739524';
+var VERSION = 'v12.15g';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
 (function () {
   var v = VERSION.indexOf('__') === 0 ? 'dev' : VERSION, fp = BUILD.indexOf('__') === 0 ? '' : BUILD.slice(0, 4);
   var el = document.getElementById('ver'); el.textContent = v + (fp ? ' · ' + fp : '');
@@ -1166,7 +1166,11 @@ function renderSwingLive(age) {
   });
   if (!shown) h += '<div class="card span2"><h2>계좌 없음</h2><div class="muted">시트 \'계좌\' 탭에서 <b>엔진 = E_ASNS</b>, <b>종목 = SOXL</b>(SOXL+SOXS 짝) 또는 TQQQ 로 계좌를 추가하세요. 한 계좌는 한 엔진만 씁니다.</div></div>';
   h += '</div>';
-  var allEv = (D.events || []).filter(function (e) { return /E_ASNS|SOXS|SQQQ|스윙/.test(String(e['내용'] || '') + String(e['종류'] || '')); });
+  var swN = D.accounts.map(function (a) { return a['이름']; });   /* [Case 230c] 스윙 '모의' 반영 줄은 빼고 E_ASNS·스윙 계좌 일만 */
+  var allEv = (D.events || []).filter(function (e) {
+    var t = String(e['내용'] || '') + ' ' + String(e['종류'] || '');
+    return /E_ASNS|SOXS|SQQQ|스윙실전/.test(t.replace(/SOXL스윙모의|TQQQ스윙모의/g, '')) || swN.some(function (n) { return n && t.indexOf(n) >= 0; });
+  });
   h += '<div class="card"><h2>E_ASNS 이벤트<span class="chip">' + allEv.length + '</span></h2>'
      + (allEv.length ? allEv.slice(0, EV_SHOW).map(function (e) {
          var t = String(e['시각(KST)'] || ''); t = t.length > 16 ? t.slice(5, 16) : t;
@@ -1251,7 +1255,11 @@ function renderSwingAna() {
   });
   h += acctTableCard();
   h += '<div class="card"><h2>날짜별 손익 (E_ASNS 계좌 합계)</h2><div class="chartbox"><canvas id="cDaily"></canvas></div><div class="note">손익이 있는 날만 표시</div></div>';
+  /* [Case 230c] 장후 모의(pair_sim)는 E_ASNS 실적이 아님 — 1호기·엔진 TQQQ 단타 기록으로 계산한 참고값이라 접어서 따로 표시 */
+  h += '<details class="pcmp"><summary>참고 · 장 끝난 뒤 모의 (E_ASNS 실전 아님 · 주문 없음) ▾</summary>'
+     + '<div class="note" style="margin:0 0 8px">메인 VM 이 E_ASNS 를 켜기 전부터 1호기(SOXL)·엔진 TQQQ 단타 기록으로 계산해 온 값입니다. 날짜·손익은 E_ASNS 계좌와 무관합니다.</div>';
   SW_PAIRS.forEach(function (P) { h += pairCard(P.mk, P.p, P.p + ' 균형형 + ' + P.i + ' 안전형', P.p === 'SOXL' ? '1호기' : '엔진 TQQQ'); });
+  h += '</details>';
   document.getElementById('ana').innerHTML = h;
   if (document.getElementById('ana').classList.contains('on')) drawCharts();
 }
