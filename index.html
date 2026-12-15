@@ -215,7 +215,7 @@
   @media (min-width: 1000px) {
     .accts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
-  /* [Case 230] 엔진 전환 (E_ASN 단타 / E_ASNS 스윙) */
+  /* [Case 230] 엔진 전환 (E_ASN 롱 / E_ASNS 롱/숏 · Case 231e 이름) */
   .engsw { display: flex; margin-top: 10px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
   .engsw button { flex: 1; border: 0; background: var(--card); color: var(--sub); padding: 8px 0; font-size: 14px; font-weight: 600; cursor: pointer; }
   .engsw button + button { border-left: 1px solid var(--line); }
@@ -238,8 +238,8 @@
       <button class="refresh" onclick="load()" aria-label="새로고침">↻</button>
     </div>
     <div class="engsw" id="engsw">
-      <button data-e="E_ASN" onclick="setEng('E_ASN')">E_ASN 단타</button>
-      <button data-e="E_ASNS" onclick="setEng('E_ASNS')">E_ASNS 스윙</button>
+      <button data-e="E_ASN" onclick="setEng('E_ASN')">E_ASN 롱</button>
+      <button data-e="E_ASNS" onclick="setEng('E_ASNS')">E_ASNS 롱/숏</button>
     </div>
     <nav>
       <button class="on" data-t="live">현황</button>
@@ -260,8 +260,8 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = 'd8ce4218e384';
-var VERSION = 'v12.16b';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
+var BUILD = 'd9259f832976';
+var VERSION = 'v12.16c';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
 (function () {
   var v = VERSION.indexOf('__') === 0 ? 'dev' : VERSION, fp = BUILD.indexOf('__') === 0 ? '' : BUILD.slice(0, 4);
   var el = document.getElementById('ver'); el.textContent = v + (fp ? ' · ' + fp : '');
@@ -891,7 +891,7 @@ function openAcct(name) {
      + '</div>';
   h += '<div class="card lock"><h2>고정 정보 <span class="chip">시트에서만 변경</span></h2>'
      + row('종목', esc(isSw ? swPair : (a['종목'] || '—')))
-     + (isSw ? row('엔진', 'E_ASNS (스윙)') : '')
+     + (isSw ? row('엔진', 'E_ASNS 롱/숏 (번갈아 · 동시 보유 없음)') : '')
      + row('앱키 항목', '<span class="num">' + esc(a['앱키 항목'] || a['이름']) + '</span>')
      + (function () { var dd = keyDays(a); return dd == null ? '' : row('앱키 만료', esc(String(a['앱키 만료']).slice(0, 10)) + ' <span class="' + (dd < 0 ? 'bad' : (dd <= 30 ? 'warn' : 'muted')) + '">' + keyTxt(dd) + '</span>'); })()   /* [Case 231] */
      + (isSw ? '' : row('V1 공유', v1 ? '<span class="warn">Y · V1 조용구간 보호</span>' : 'N'))
@@ -1254,7 +1254,7 @@ function renderSwingCfg() {
      + setRow('SOXL 스윙', 'SOXL 균형형 + SOXS 안전형', seg('E_ASNS 모드 SOXL', ['모의', '실전'], st['E_ASNS 모드 SOXL'] || '모의', 'setSettingS', '실전'))
      + setRow('TQQQ 스윙', 'TQQQ 균형형(x0.8) + SQQQ 안전형', seg('E_ASNS 모드 TQQQ', ['모의', '실전'], st['E_ASNS 모드 TQQQ'] || '모의', 'setSettingS', '실전'))
      + '<div class="note">모드·계좌 변경은 장외(한국 오전 10:30 이후)·무보유일 때 반영되고 E_ASNS 텔레그램 방에 🔄 카드가 옵니다.</div></div>';
-  h += '<div class="card span2"><h2>스윙 규칙</h2><div class="pdesc">'
+  h += '<div class="card span2"><h2>롱/숏 규칙 <span class="chip">번갈아 · 동시 보유 없음</span></h2><div class="pdesc">'
      + '<b>② 규칙</b> · 04:07~08:14 ET 사이 정방향·인버스 중 <b>먼저 급락 게이트가 걸린 쪽</b>만 진입 → 청산 뒤 반대편도 게이트가 걸리면 진입. 짝끼리 동시 보유 없음(짝 잠금).<br>'
      + '<b>정방향</b> (SOXL · TQQQ) · 균형형 진입 · 하루 1회 · 출구 점화 +1.25% → 캡 +2% (TQQQ 는 x0.8 = 캡 +1.6%)<br>'
      + '<b>인버스</b> (SOXS · SQQQ) · 안전형 진입(1.75배 깊이 · RSI −7) · 하루 1회 · SOXS 캡 +1% (x0.5) · SQQQ 캡 +2% · <b>−8% 즉시 손절</b> · 08:15~ 안전망은 QQQ <b>상승</b> +1% 때</div>'
