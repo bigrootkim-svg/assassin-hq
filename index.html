@@ -260,8 +260,8 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = 'e20e27492ba2';
-var VERSION = 'v12.16e';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
+var BUILD = '10c9d393f4cd';
+var VERSION = 'v12.16f';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
 (function () {
   var v = VERSION.indexOf('__') === 0 ? 'dev' : VERSION, fp = BUILD.indexOf('__') === 0 ? '' : BUILD.slice(0, 4);
   var el = document.getElementById('ver'); el.textContent = v + (fp ? ' · ' + fp : '');
@@ -1106,7 +1106,7 @@ function renderAna() {
     + '</div>';
   h += acctTableCard();
   h += '<div class="card"><h2>날짜별 손익 (계좌 합계)</h2><div class="chartbox"><canvas id="cDaily"></canvas></div><div class="note">손익이 있는 날만 표시</div></div>';
-  h += '<div class="card"><h2>누적 손익 추이 (계좌별)</h2><div class="chartbox"><canvas id="cCum"></canvas></div><div class="note">실전 계좌만 · 1호기는 K_VR 로 합침 · 손익이 있는 날만</div></div>';   // [Case 231]
+  h += '<div class="card"><h2>누적 손익 추이 (전체 합계)</h2><div class="chartbox"><canvas id="cCum"></canvas></div><div class="note">실전 계좌 전체 합계 한 줄 · 계좌별 비교는 위 계좌별 성과 표 · 손익이 있는 날만</div></div>';   // [Case 231]
   var sh = D.shadow || [];
   /* [Case 223] 화면 넘침 방지: 진입·청산은 시각·가격만 짧게, 엔진/1호기 두 줄로 */
   var shortIn = function (v) { var m = String(v || '').split(' · ')[0].match(/(\d\d:\d\d)(:\d\d)?\s+\$([\d.]+)/); return m ? m[1] + ' $' + m[3] : esc(v || '—'); };
@@ -1338,9 +1338,10 @@ function drawCharts() {
   var c1 = document.getElementById('cDaily'), c2 = document.getElementById('cCum');
   if (c1) charts.push(new Chart(c1, { type: 'bar', data: { labels: labels, datasets: [{ label: '손익$', data: days.map(function (d) { return +byDay[d].toFixed(2); }), backgroundColor: days.map(function (d) { return byDay[d] >= 0 ? ok : bad; }), borderRadius: 3 }] }, options: Object.assign({}, base, { plugins: { legend: { display: false } } }) }));
   var palette = ['#2457d6', '#e07b39', '#2a9d8f', '#9b5de5', '#d64f6b', '#7a8b2b', '#3a86ff', '#b5838d'];
-  var ds = Object.keys(accts).map(function (a, i) { var cum = 0; return { label: a, borderColor: palette[i % palette.length], backgroundColor: palette[i % palette.length], tension: .2, pointRadius: narrow ? 0 : 2, borderWidth: 2,
-    data: days.map(function (d) { res.forEach(function (r) { if (String(r['날짜']) === d && r['계좌'] === a) cum += Number(r['실현손익$'] || 0); }); return +cum.toFixed(2); }) }; });
-  if (c2) charts.push(new Chart(c2, { type: 'line', data: { labels: labels, datasets: ds }, options: base }));
+  /* [Case 231h] 계좌가 많아지면 선이 겹쳐 읽기 어려움 → 전체 합계 한 줄 */
+  var cumT = 0, ds = [{ label: '누적 손익$', borderColor: palette[0], backgroundColor: palette[0], tension: .2, pointRadius: narrow ? 2 : 3, borderWidth: 2, fill: false,
+    data: days.map(function (d) { cumT += byDay[d]; return +cumT.toFixed(2); }) }];
+  if (c2) charts.push(new Chart(c2, { type: 'line', data: { labels: labels, datasets: ds }, options: Object.assign({}, base, { plugins: { legend: { display: false } } }) }));
 }
 var _rw = window.innerWidth < 600;
 window.addEventListener('resize', function () { var n = window.innerWidth < 600; if (n !== _rw) { _rw = n; if (document.getElementById('ana').classList.contains('on')) drawCharts(); } });
