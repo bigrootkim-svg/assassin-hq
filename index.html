@@ -53,7 +53,7 @@
   .cols > .card, .kpis > .card { margin-bottom: 0; }
 
   /* 카드 */
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: var(--pad); margin-bottom: var(--gap); min-width: 0; }
+  .card { overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: var(--pad); margin-bottom: var(--gap); min-width: 0; }
   .card h2 { font-size: 13px; color: var(--sub); font-weight: 600; margin: 0 0 8px; letter-spacing: .2px;
              display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .card h2 .chip { font-weight: 600; }
@@ -246,8 +246,8 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = '815f20626b63';
-var VERSION = 'v12.15d';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
+var BUILD = '8ea23f8fd96f';
+var VERSION = 'v12.15e';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
 (function () {
   var v = VERSION.indexOf('__') === 0 ? 'dev' : VERSION, fp = BUILD.indexOf('__') === 0 ? '' : BUILD.slice(0, 4);
   var el = document.getElementById('ver'); el.textContent = v + (fp ? ' · ' + fp : '');
@@ -1020,14 +1020,18 @@ function renderAna() {
   h += acctTableCard();
   h += '<div class="card"><h2>날짜별 손익 (계좌 합계)</h2><div class="chartbox"><canvas id="cDaily"></canvas></div><div class="note">손익이 있는 날만 표시</div></div>';
   var sh = D.shadow || [];
+  /* [Case 223] 화면 넘침 방지: 진입·청산은 시각·가격만 짧게, 엔진/1호기 두 줄로 */
+  var shortIn = function (v) { var m = String(v || '').split(' · ')[0].match(/(\d\d:\d\d)(:\d\d)?\s+\$([\d.]+)/); return m ? m[1] + ' $' + m[3] : esc(v || '—'); };
+  var shortOut = function (v) { var t = String(v || ''); var m = t.match(/(\d\d:\d\d)(:\d\d)?\s+\$([\d.]+)\s*\(([-\d.]+)%\)/); return m ? m[1] + ' ' + (Number(m[4]) >= 0 ? '+' : '') + Number(m[4]).toFixed(2) + '%' : esc(t || '—'); };
+  var two = function (a, b) { return '<span class="muted" style="font-size:11px">엔진</span> ' + a + '<br><span class="muted" style="font-size:11px">1호기</span> ' + b; };
   h += '<div class="card"><h2>그림자 비교 · 엔진 / 1호기</h2>' + (sh.length ? tbl([
-    { h: '날짜', k: '날짜', lead: true },
+    { h: '날짜', lead: true, f: function (r) { return esc(r['날짜']) + ' · ' + esc(r['일치']); } },
     { h: '정찰', k: '정찰(엔진/봇)' },
-    { h: '게이트', k: '게이트(엔진/봇)' },
-    { h: '진입', f: function (r) { return esc(r['진입(엔진)']) + ' / ' + esc(r['진입(봇)']); } },
-    { h: '청산', f: function (r) { return esc(r['청산(엔진)']) + ' / ' + esc(r['청산(봇)']); } },
-    { h: '일치', k: '일치' }
-  ], sh) : '<div class="muted">아직 기록 없음</div>') + '</div>';
+    { h: '게이트', k: '게이트(엔진/봇)', wrap: true },
+    { h: '진입', f: function (r) { return two(shortIn(r['진입(엔진)']), shortIn(r['진입(봇)'])); } },
+    { h: '청산', f: function (r) { return two(shortOut(r['청산(엔진)']), shortOut(r['청산(봇)'])); } },
+    { h: '메모', f: function (r) { return esc(r['메모'] || ''); }, wrap: true }
+  ], sh) : '<div class="muted">아직 기록 없음</div>') + '<div class="note">정찰 수는 시세 틱 차이로 흔히 달라 참고만 · 일치 판정 = 게이트·진입·청산</div></div>';
   h += pairCard('pair', 'SOXL', 'SOXL 균형형 + SOXS 안전형', '1호기');   // [Case 221] SOXL 스윙 모의
   h += pairCard('pair_tq', 'TQQQ', 'TQQQ 균형형 + SQQQ 안전형', '엔진 TQQQ');   // [Case 222] TQQQ 스윙 모의
   var _lv = (D.hb || {}).live || {};   // [Case 206] 일시정지 봇(2호기 등) 줄은 숨김 — 그 계좌 손익은 엔진 줄·계좌별 성과에
