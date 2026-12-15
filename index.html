@@ -263,8 +263,8 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = 'aa5e17c4cf85';
-var VERSION = 'v12.16g';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
+var BUILD = '1f2d2f9afc8a';
+var VERSION = 'v12.16h';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
 (function () {
   var v = VERSION.indexOf('__') === 0 ? 'dev' : VERSION, fp = BUILD.indexOf('__') === 0 ? '' : BUILD.slice(0, 4);
   var el = document.getElementById('ver'); el.textContent = v + (fp ? ' · ' + fp : '');
@@ -1144,7 +1144,7 @@ function renderAna() {
   var engRes = function (r) { var n = numv(r['출동수']); return n > 0 && r['계좌 합계 실전$'] !== '' && r['계좌 합계 실전$'] != null ? esc(r['결과']) : (n > 0 ? '출동 ' + n + '회' : esc(r['결과'] || '무매매')); };
   var pctTxt = function (v) { return v === '' || v == null ? '' : (numv(v) >= 0 ? '+' : '−') + Math.abs(numv(v)).toFixed(2) + '%'; };
   h += '<div class="card"><h2>봇 일일 결과</h2>' + (dl.length ? tbl([
-    { h: '날짜', lead: true, f: function (r) { return esc(r['날짜']) + ' · ' + botName(r); } },
+    { h: '날짜', lead: true, wrap: true, f: function (r) { return esc(r['날짜']) + ' · ' + botName(r); } },   // [Case 231i] 600px 근처 5px 넘침
     { h: '결과', f: function (r) { return isEng(r) ? (r['계좌 합계 실전$'] !== '' && r['계좌 합계 실전$'] != null ? engRes(r) : '<span class="muted">' + engRes(r) + '</span>') : esc(r['결과']); } },
     { h: '출동', r: true, f: function (r) { return esc(r['출동수'] != null ? r['출동수'] : ''); } },
     { h: '당일', r: true, f: function (r) {
