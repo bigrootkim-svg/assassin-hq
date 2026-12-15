@@ -246,8 +246,8 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = 'a76843ef443a';
-var VERSION = 'v12.15a';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
+var BUILD = 'e4d248f323a9';
+var VERSION = 'v12.15b';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
 (function () {
   var v = VERSION.indexOf('__') === 0 ? 'dev' : VERSION, fp = BUILD.indexOf('__') === 0 ? '' : BUILD.slice(0, 4);
   var el = document.getElementById('ver'); el.textContent = v + (fp ? ' · ' + fp : '');
@@ -983,6 +983,29 @@ function acctTableCard() {
     + '</div>';
 }
 
+/* [Case 221] SOXL·SOXS 짝 모의 (② 방식 · 1호기 기준 · 장 끝난 뒤 계산 · 주문 없음) — VM 신호(hb.pair) */
+function pairCard() {
+  var p = (D.hb || {}).pair;
+  var h = '<div class="card"><h2>🧪 SOXS 짝 모의 <span class="chip warn">모의 · 주문 없음</span></h2>';
+  if (!p || !p.n) return h + '<div class="muted">아직 기록 없음 — 거래일 20:30 ET(한국 10:30) 결산 때부터 쌓입니다</div>'
+    + '<div class="note">② 방식: 04:07~08:14 ET 사이 SOXL(1호기)·SOXS 중 먼저 걸린 쪽 진입 → 청산 뒤 반대편. SOXS = 위험회피형 진입 · 1% 캡 · −8% 손절.</div></div>';
+  var pct = function (v) { var n = Number(v || 0); return (n >= 0 ? '+' : '−') + Math.abs(n).toFixed(2) + '%'; };
+  h += '<div class="kpis">'
+    + kpi('② 누적', '<span class="num">' + signed(p.cum) + '</span>', p.n + '일 · ' + pct(p.pp), pnlCls(p.cum))
+    + kpi('1호기 실제 누적', '<span class="num">' + signed(p.real) + '</span>', '같은 기간 · ' + pct(p.rp), pnlCls(p.real))
+    + kpi('차이 (② − 1호기)', '<span class="num">' + signed(p.diff) + '</span>', 'SOXS를 붙였다면', pnlCls(p.diff))
+    + kpi('규모', '<span class="num">$' + Number(p.budget || 0).toLocaleString('en-US') + '</span>', p.since + '부터')
+    + '</div>';
+  h += tbl([
+    { h: '날짜', lead: true, f: function (r) { return esc(r[0]) + ' · ' + esc(r[1]); } },
+    { h: '1차', f: function (r) { return esc(r[2]); }, wrap: true },
+    { h: '2차', f: function (r) { return esc(r[3]); }, wrap: true },
+    { h: '②', r: true, f: function (r) { return signed(r[6]) + ' <span class="muted" style="font-size:11px">(' + pct(r[4]) + ')</span>'; }, cls: function (r) { return pnlCls(r[6]); } },
+    { h: '1호기', r: true, f: function (r) { return signed(r[7]) + ' <span class="muted" style="font-size:11px">(' + pct(r[5]) + ')</span>'; }, cls: function (r) { return pnlCls(r[7]); } }
+  ], p.rows || []);
+  return h + '<div class="note">② 방식: 먼저 급락 게이트가 걸린 쪽 진입 → 청산 뒤 08:14 ET 안이면 반대편. SOXL = 1호기 실제 기록(SOXS가 먼저 걸린 날은 근사 모델로 다시 계산), SOXS = 위험회피형 · 1% 캡 · −8% 손절 · 근사 모델. (실제) 표시 = 1호기 실제 매매. 전체 기록은 시트 \'SOXS모의\' 탭.</div></div>';
+}
+
 function renderAna() {
   var res = (D.results || []).filter(function (r) { return r['구분'] === '실전'; }).concat(botRows('실전'));   // [Case 197] 1·2호기 포함
   var tot = 0, trades = 0, wins = 0, losses = 0, acc = {};
@@ -1005,6 +1028,7 @@ function renderAna() {
     { h: '청산', f: function (r) { return esc(r['청산(엔진)']) + ' / ' + esc(r['청산(봇)']); } },
     { h: '일치', k: '일치' }
   ], sh) : '<div class="muted">아직 기록 없음</div>') + '</div>';
+  h += pairCard();   // [Case 221] SOXS 짝 모의
   var _lv = (D.hb || {}).live || {};   // [Case 206] 일시정지 봇(2호기 등) 줄은 숨김 — 그 계좌 손익은 엔진 줄·계좌별 성과에
   var _hasLv = Object.keys(_lv).length > 1;   // VM 현황이 있으면: 엔진 줄 + 지금 함대에 있고 멈추지 않은 봇만 (2호기처럼 정지·제외된 봇은 숨김)
   var dl = (D.daily || []).filter(function (r) {
