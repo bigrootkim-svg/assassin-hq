@@ -260,8 +260,8 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = '012cc0f363b7';
-var VERSION = 'v12.16a';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
+var BUILD = 'd8ce4218e384';
+var VERSION = 'v12.16b';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
 (function () {
   var v = VERSION.indexOf('__') === 0 ? 'dev' : VERSION, fp = BUILD.indexOf('__') === 0 ? '' : BUILD.slice(0, 4);
   var el = document.getElementById('ver'); el.textContent = v + (fp ? ' · ' + fp : '');
@@ -874,28 +874,31 @@ function openAcct(name) {
   rows.forEach(function (r) { var p = Number(r['실현손익$'] || 0), k = Number(r['매매수'] || 0); tot += p; n += k; if (k) { if (p > 0) w++; else if (p < 0) l++; if (!last) last = r['날짜']; } });
   var hold = rows.length ? rows[0]['보유수량'] : '';
   var st2 = String(a['켜기']), v1 = String(a['V1 공유']).toUpperCase() === 'Y', shadow = st2 === '그림자';
-  var h = '<div class="shd"><div class="sp"><b>' + esc(name) + '</b> <span class="muted">' + esc(a['소유자'] || '') + ' · ' + esc(a['종목'] || '') + '</span></div><button class="xbtn" onclick="closeAcct()" aria-label="닫기">✕</button></div>';
+  var isSw = acctEng(a) === 'E_ASNS', swSym = String(a['종목'] || '').toUpperCase(), swPair = swSym === 'TQQQ' ? 'TQQQ 스윙 (TQQQ + SQQQ)' : 'SOXL 스윙 (SOXL + SOXS)';   // [Case 231d]
+  var h = '<div class="shd"><div class="sp"><b>' + esc(name) + '</b> <span class="muted">' + esc(a['소유자'] || '') + ' · ' + esc(isSw ? swPair : (a['종목'] || '')) + '</span></div><button class="xbtn" onclick="closeAcct()" aria-label="닫기">✕</button></div>';
   h += '<div class="kpis">'
      + kpi(shadow ? '가상 손익' : '실현 손익', '<span class="num">' + signed(tot) + '</span>', '최근 ' + (D.days || 60) + '일', pnlCls(tot))
      + kpi('매매', n + '회', (w + l) ? w + '승 ' + l + '패' : '기록 없음')
      + kpi('마지막 매매', last ? esc(String(last).slice(5)) : '—', '날짜')
      + kpi('보유', (hold === '' || hold == null ? '—' : esc(hold)) + (hold ? '주' : ''), '최근 결산 기준') + '</div>';
   h += '<div class="card"><h2>계좌 설정</h2>'
-     + setRow('켜기', st2 === 'ON' ? '실전 주문이 나갑니다 (모드가 실전일 때)' : (shadow ? '주문 없이 가상으로만 따라갑니다' : '이 계좌는 쉬고 있습니다'), seg(name, ['ON', '그림자', 'OFF'], st2, 'setOnOff', null, '그림자', 'OFF'))
+     + setRow('켜기', st2 === 'ON' ? '실전 주문이 나갑니다 (모드가 실전일 때)' : (shadow ? '주문 없이 가상으로만 따라갑니다' : '이 계좌는 쉬고 있습니다'),
+         isSw ? seg(name, ['ON', 'OFF'], st2.toUpperCase() === 'ON' ? 'ON' : 'OFF', 'setOnOff', null, null, 'OFF') : seg(name, ['ON', '그림자', 'OFF'], st2, 'setOnOff', null, '그림자', 'OFF'))
      + setRow('시드 $', '이 계좌가 쓰는 최대 금액 · 주문가능금액이 적으면 그만큼만',
          '<span class="seedbox">$<input class="seed" id="dSeed" inputmode="numeric" value="' + esc(Number(a['시드$'] || 0).toLocaleString('en-US')) + '" onchange="setSeed(\'' + esc(name) + '\', this.value)"></span>')
      + '<div class="set" style="display:block"><div class="lab"><b>메모</b></div><textarea class="memo" id="dMemo" maxlength="200">' + esc(a['메모'] || '') + '</textarea>'
      + '<div style="text-align:right;margin-top:6px"><button class="btn" onclick="setMemo(\'' + esc(name) + '\')">메모 저장</button></div></div>'
      + '</div>';
   h += '<div class="card lock"><h2>고정 정보 <span class="chip">시트에서만 변경</span></h2>'
-     + row('종목', esc(a['종목'] || '—'))
+     + row('종목', esc(isSw ? swPair : (a['종목'] || '—')))
+     + (isSw ? row('엔진', 'E_ASNS (스윙)') : '')
      + row('앱키 항목', '<span class="num">' + esc(a['앱키 항목'] || a['이름']) + '</span>')
      + (function () { var dd = keyDays(a); return dd == null ? '' : row('앱키 만료', esc(String(a['앱키 만료']).slice(0, 10)) + ' <span class="' + (dd < 0 ? 'bad' : (dd <= 30 ? 'warn' : 'muted')) + '">' + keyTxt(dd) + '</span>'); })()   /* [Case 231] */
-     + row('V1 공유', v1 ? '<span class="warn">Y · V1 조용구간 보호</span>' : 'N')
+     + (isSw ? '' : row('V1 공유', v1 ? '<span class="warn">Y · V1 조용구간 보호</span>' : 'N'))
      + '<div class="note">' + (v1 ? 'V1 과 같은 앱키를 쓰는 계좌라 보호 설정(V1 공유=Y)은 꼭 유지해야 합니다.' : '종목·앱키는 실수로 바뀌면 위험해 웹에서는 잠가 두었습니다.') + '</div></div>';
   h += '<div class="card"><h2>최근 기록</h2>' + (rows.length ? tbl([
     { h: '날짜', k: '날짜', lead: true },
-    { h: '구분', k: '구분' },
+    isSw ? { h: '종목', k: '종목' } : { h: '구분', k: '구분' },   // [Case 231d] 스윙은 SOXL·SOXS 어느 쪽인지
     { h: '매매', r: true, f: function (r) { return esc(r['매매수']); } },
     { h: '손익', r: true, f: function (r) { return signed(r['실현손익$']); }, cls: function (r) { return pnlCls(r['실현손익$']); } },
     { h: '보유', r: true, f: function (r) { return esc(r['보유수량']); } }
@@ -949,6 +952,8 @@ function setSeed(name, val) {
    연환산(단리) = 수익률 × 365 ÷ 운용일수 · CAGR = (1+수익률)^(365÷운용일수) − 1  (운용일수 = 첫 출동일~오늘)
    운용 30일 미만 또는 출동 5회 미만이면 연환산·CAGR 은 "기록 부족" */
 var AT_P = '전체', AT_S = '전체';
+/* [Case 231d] 스윙 화면은 짝 단위 — SOXS 는 SOXL 스윙, SQQQ 는 TQQQ 스윙으로 묶음 */
+function symKey(v) { var u = String(v || '').toUpperCase(); if (ENG === 'E_ASNS') { if (u === 'SOXS') return 'SOXL'; if (u === 'SQQQ') return 'TQQQ'; } return u; }
 function numv(v) { var n = Number(String(v == null ? '' : v).replace(/[$,\s]/g, '')); return isFinite(n) ? n : 0; }
 function pctS(v, d) { if (v == null || !isFinite(v)) return '—'; return (v > 0 ? '+' : (v < 0 ? '−' : '')) + Math.abs(v * 100).toFixed(d == null ? 1 : d) + '%'; }
 function todayKst() { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(new Date()); }
@@ -974,13 +979,13 @@ function botSeed(acct) {
 function acctStats(kind) {
   var rows = (D.results || []).filter(function (r) { return r['구분'] === kind; }).concat(botRows(kind)), cut = null;
   if (AT_P === '30일') { var d = new Date(Date.now() - 30 * 86400000); cut = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(d); }
-  rows = rows.filter(function (r) { return (!cut || String(r['날짜']) >= cut) && (AT_S === '전체' || String(r['종목']).toUpperCase() === AT_S); })
+  rows = rows.filter(function (r) { return (!cut || String(r['날짜']) >= cut) && (AT_S === '전체' || symKey(r['종목']) === AT_S); })
              .sort(function (x, y) { return String(x['날짜']).localeCompare(String(y['날짜'])); });
   var seedOf = {}; (D.accounts || []).forEach(function (a) { seedOf[a['이름']] = numv(a['시드$']); });
   var by = {}, byDay = {};
   rows.forEach(function (r) {
     var k = r['계좌'], n = numv(r['매매수']), p = numv(r['실현손익$']), invRaw = r['투입금$'], inv = numv(invRaw), dd = String(r['날짜']);
-    var x = by[k] = by[k] || { acct: k, owner: r['소유자'] || '', sym: String(r['종목'] || '').toUpperCase(), n: 0, w: 0, l: 0, pnl: 0, inv: 0, maxInv: 0, rs: [], first: null, last: null };
+    var x = by[k] = by[k] || { acct: k, owner: r['소유자'] || '', sym: symKey(r['종목']) + (ENG === 'E_ASNS' ? ' 스윙' : ''), n: 0, w: 0, l: 0, pnl: 0, inv: 0, maxInv: 0, rs: [], first: null, last: null };
     x.n += n; x.pnl += p; if (r._bot) { x.bot = r._bot; x.botDays = (x.botDays || 0) + 1; } else x.engDays = (x.engDays || 0) + (n ? 1 : 0);
     if (n) {
       if (p > 0) x.w++; else if (p < 0) x.l++;
@@ -1056,7 +1061,7 @@ function acctTableCard() {
   var chip = function (k, cur, v) { return '<button class="' + (cur === v ? 'on' : '') + '" onclick="setAT(\'' + k + '\',\'' + v + '\')">' + v + '</button>'; };
   var anyInv = (D.results || []).some(function (r) { return r['투입금$'] !== undefined && r['투입금$'] !== ''; });
   return '<div class="card"><h2>계좌별 성과 · 누적 손익 순</h2>'
-    + '<div class="fchips">' + ['전체', '30일'].map(function (v) { return chip('p', AT_P, v); }).join('') + '<span style="width:8px"></span>' + ['전체', 'SOXL', 'TQQQ'].map(function (v) { return chip('s', AT_S, v); }).join('') + '</div>'
+    + '<div class="fchips">' + ['전체', '30일'].map(function (v) { return chip('p', AT_P, v); }).join('') + '<span style="width:8px"></span>' + ['전체', 'SOXL', 'TQQQ'].map(function (v) { return chip('s', AT_S, v); }).join('') + (ENG === 'E_ASNS' ? '<span class="muted" style="font-size:12px;margin-left:6px">짝 단위 (SOXL = SOXL+SOXS · TQQQ = TQQQ+SQQQ)</span>' : '') + '</div>'
     + acctTable('실전')
     + (ENG === 'E_ASNS' ? '' : '<details class="pcmp"><summary>그림자 계좌 (가상) ▾</summary>' + acctTable('그림자') + '</details>')   // [Case 231c] 그림자는 E_ASN 단타에만
     + '<div class="note">출동 수익률 = 그날 손익 ÷ 그날 투입금. <b>고정형</b>(시드만큼만 사는 계좌) = 단리 누적(합) · <b>연환산(단리)</b>가 실제에 가까움 / <b>복리형</b>(시드를 크게 잡아 예수금을 쓰는 계좌 → 이익이 다음 출동에 다시 들어감) = 복리 누적(곱) · <b>CAGR</b>이 실제에 가까움. 굵은 숫자가 그 계좌에 맞는 값. ' + (ENG === 'E_ASNS' ? '' : '<b>1호기</b>(K_VR_ASS)·<b>2호기</b>(K_FUND_ASS) 출동은 같은 계좌(K_VR·K_FUND)로 합침 — 봇 투입금은 손익÷수익률로 계산, 같은 날 엔진 기록이 있으면 엔진 것만. ') + '회당 평균 = 출동 수익률 평균. 합계 = 날마다 전체 손익 ÷ 전체 투입금을 이어 붙인 복리. 운용 30일·출동 5회 미만은 "기록 부족". 손익은 수수료 전 · "전체"는 최근 ' + (D.days || 60) + '일.</div>'
@@ -1306,7 +1311,7 @@ function renderSwingAna() {
       { h: '모의', r: true, f: function (r) { return pct(byD[r['날짜']][4]); }, cls: function (r) { return pnlCls(byD[r['날짜']][4]); } },
       { h: '차이', r: true, f: function (r) { return numv(r['투입금$']) ? (function (d) { return (d >= 0 ? '+' : '−') + Math.abs(d).toFixed(2) + '%p'; })(numv(r['수익률%']) - numv(byD[r['날짜']][4])) : '—'; } }
     ], cmp) : '<div class="muted">겹치는 날짜 없음 (모의 요약은 최근 7일만 · 전체는 시트 \'' + P.p + '스윙모의\' 탭)</div>')
-      + '<div class="note">모의 = 메인 VM 이 장 끝난 뒤 같은 규칙으로 계산한 값(주문 없음). 차이 = 슬리피지 · 시세 차이 · 짝 잠금 타이밍.</div></div>';
+      + '<div class="note">모의 = 메인 VM 이 장 끝난 뒤 같은 ② 규칙으로 계산한 값(주문 없음 · 스윙 실적 아님). SOXL 쪽 모의는 같은 균형형인 1호기 기록을 정방향 몫으로 씀. 차이 = 슬리피지 · 시세 차이 · 짝 잠금 타이밍.</div></div>';
   });
   h += acctTableCard();
   h += '<div class="card"><h2>날짜별 손익 (E_ASNS 계좌 합계)</h2><div class="chartbox"><canvas id="cDaily"></canvas></div><div class="note">손익이 있는 날만 표시</div></div>';
