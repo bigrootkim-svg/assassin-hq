@@ -260,8 +260,8 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = 'c15cd5739524';
-var VERSION = 'v12.15g';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
+var BUILD = '90c1102a7bdd';
+var VERSION = 'v12.15h';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
 (function () {
   var v = VERSION.indexOf('__') === 0 ? 'dev' : VERSION, fp = BUILD.indexOf('__') === 0 ? '' : BUILD.slice(0, 4);
   var el = document.getElementById('ver'); el.textContent = v + (fp ? ' · ' + fp : '');
@@ -438,7 +438,7 @@ function engView() {
   A.accounts.forEach(function (a) { if (acctEng(a) === 'E_ASNS') sw[a['이름']] = 1; });
   var isS = ENG === 'E_ASNS';
   D.accounts = A.accounts.filter(function (a) { return (acctEng(a) === 'E_ASNS') === isS; });
-  D.results = A.results.filter(function (r) { return !!sw[r['계좌']] === isS; });
+  D.results = A.results.filter(function (r) { return !!sw[r['계좌']] === isS && (!isS || String(r['날짜']) >= SW_START); });
   D.daily = A.daily.filter(function (r) { return (String(r['봇']).indexOf('E_ASNS/') === 0) === isS; });
   D.botDaily = isS ? [] : A.botDaily;
 }
@@ -1169,6 +1169,7 @@ function renderSwingLive(age) {
   var swN = D.accounts.map(function (a) { return a['이름']; });   /* [Case 230c] 스윙 '모의' 반영 줄은 빼고 E_ASNS·스윙 계좌 일만 */
   var allEv = (D.events || []).filter(function (e) {
     var t = String(e['내용'] || '') + ' ' + String(e['종류'] || '');
+    if (String(e['시각(KST)'] || '') < '2026-12-15 15:00') return false;   /* [Case 230d] E_ASNS 설치(12/15 KST 오후) 이전 기록 제외 */
     return /E_ASNS|SOXS|SQQQ|스윙실전/.test(t.replace(/SOXL스윙모의|TQQQ스윙모의/g, '')) || swN.some(function (n) { return n && t.indexOf(n) >= 0; });
   });
   h += '<div class="card"><h2>E_ASNS 이벤트<span class="chip">' + allEv.length + '</span></h2>'
@@ -1218,13 +1219,14 @@ function renderSwingCfg() {
   h += '<div class="note">보안(2단계 인증·기기 연결) 설정은 E_ASN 화면 설정 탭 아래에 있습니다 (두 엔진 공통).</div>';
   document.getElementById('cfg').innerHTML = h;
 }
+var SW_START = '2026-12-15';   /* [Case 230d] E_ASNS 실전 시작일 (ET) — E_ASNS 화면은 이날부터만 */
 function renderSwingAna() {
-  var rows = (D.swingDaily || []).slice().sort(function (a, b) { return String(b['날짜']).localeCompare(String(a['날짜'])) || String(a['짝']).localeCompare(String(b['짝'])); });
+  var rows = (D.swingDaily || []).filter(function (r) { return String(r['날짜']) >= SW_START; }).slice().sort(function (a, b) { return String(b['날짜']).localeCompare(String(a['날짜'])) || String(a['짝']).localeCompare(String(b['짝'])); });
   var real = rows.filter(function (r) { return r['모드'] === '실전'; });
   var tot = 0, inv = 0, w = 0, l = 0;
   real.forEach(function (r) { var p = numv(r['실제 손익$']); tot += p; inv += numv(r['투입금$']); if (numv(r['투입금$'])) { if (p > 0) w++; else if (p < 0) l++; } });
   var h = '<div class="kpis">'
-    + kpi('실제 손익', '<span class="num">' + signed(tot) + '</span>', '최근 ' + (D.days || 60) + '일 · E_ASNS 실전', pnlCls(tot))
+    + kpi('실제 손익', '<span class="num">' + signed(tot) + '</span>', SW_START.slice(5).replace('-', '/') + ' 실전 시작부터', pnlCls(tot))
     + kpi('평균 수익률', inv ? pctS(tot / inv, 2) : '—', '손익 ÷ 투입금 (출동한 날)')
     + kpi('이긴 날', w + '승 ' + l + '패', (w + l) ? Math.round(w * 100 / (w + l)) + '%' : '—')
     + kpi('기록', rows.length + '줄', '짝 × 날짜 (모의 포함)')
@@ -1240,7 +1242,7 @@ function renderSwingAna() {
   ], rows.slice(0, 40)) : '<div class="muted">아직 기록 없음 — 거래일 결산(한국 06:05 · 10:30) 때부터 쌓입니다</div>') + '</div>';
   /* 실전 vs 장 끝난 뒤 모의(pair_sim · 메인 VM) — 같은 날짜끼리 */
   SW_PAIRS.forEach(function (P) {
-    var sim = ((D.hb || {})[P.mk] || {}).rows || [], mine = rows.filter(function (r) { return r['짝'] === P.p; });
+    var sim = (((D.hb || {})[P.mk] || {}).rows || []).filter(function (x) { return String(x[0]) >= SW_START; }), mine = rows.filter(function (r) { return r['짝'] === P.p; });
     if (!mine.length) return;
     var byD = {}; sim.forEach(function (x) { byD[x[0]] = x; });
     var cmp = mine.filter(function (r) { return byD[r['날짜']]; });
@@ -1255,11 +1257,7 @@ function renderSwingAna() {
   });
   h += acctTableCard();
   h += '<div class="card"><h2>날짜별 손익 (E_ASNS 계좌 합계)</h2><div class="chartbox"><canvas id="cDaily"></canvas></div><div class="note">손익이 있는 날만 표시</div></div>';
-  /* [Case 230c] 장후 모의(pair_sim)는 E_ASNS 실적이 아님 — 1호기·엔진 TQQQ 단타 기록으로 계산한 참고값이라 접어서 따로 표시 */
-  h += '<details class="pcmp"><summary>참고 · 장 끝난 뒤 모의 (E_ASNS 실전 아님 · 주문 없음) ▾</summary>'
-     + '<div class="note" style="margin:0 0 8px">메인 VM 이 E_ASNS 를 켜기 전부터 1호기(SOXL)·엔진 TQQQ 단타 기록으로 계산해 온 값입니다. 날짜·손익은 E_ASNS 계좌와 무관합니다.</div>';
-  SW_PAIRS.forEach(function (P) { h += pairCard(P.mk, P.p, P.p + ' 균형형 + ' + P.i + ' 안전형', P.p === 'SOXL' ? '1호기' : '엔진 TQQQ'); });
-  h += '</details>';
+  /* [Case 230d] 장후 모의 카드(1호기·엔진 TQQQ 단타 기록 기반)는 E_ASNS 화면에서 뺌 — E_ASN 분석 탭에 그대로 있음 */
   document.getElementById('ana').innerHTML = h;
   if (document.getElementById('ana').classList.contains('on')) drawCharts();
 }
