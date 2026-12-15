@@ -162,6 +162,9 @@
   .arow .a2 { margin-top: 2px; }
   .arow .a3 { margin-top: 2px; color: var(--sub); font-size: 12px; }
   @media (max-width: 599px) { .only-wide { display: none; } .only-narrow { display: block; } }
+  /* [Case 231i] 계좌별 성과 표는 칸이 11개라 1000px 아래에선 넘침 → 카드형으로 */
+  .only-narrowL { display: none; }
+  @media (max-width: 999px) { .only-wideL { display: none; } .only-narrowL { display: block; } }
   tr.totrow td { border-top: 2px solid var(--line); font-weight: 700; }
   .fchips button.on { background: var(--acc); border-color: var(--acc); color: #fff; }
   /* 6자리 입력창 */
@@ -260,8 +263,8 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = '10c9d393f4cd';
-var VERSION = 'v12.16f';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
+var BUILD = 'aa5e17c4cf85';
+var VERSION = 'v12.16g';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
 (function () {
   var v = VERSION.indexOf('__') === 0 ? 'dev' : VERSION, fp = BUILD.indexOf('__') === 0 ? '' : BUILD.slice(0, 4);
   var el = document.getElementById('ver'); el.textContent = v + (fp ? ' · ' + fp : '');
@@ -1047,14 +1050,14 @@ function acctTable(kind) {
   st.act.forEach(function (x, i) { x.rank = i + 1; });
   var rows = st.act.slice(); if (st.tot && st.act.length > 1) { st.tot.rank = 0; rows.push(st.tot); }
   var ann = function (x, v) { var a = annCell(x); return a != null ? (x.ret == null ? '—' : '기록 부족') : pctS(v, 0); };
-  var mob = '<div class="only-narrow">' + rows.map(function (x) {
+  var mob = '<div class="only-narrowL">' + rows.map(function (x) {
     var tot = !x.rank;
     return '<div class="arow' + (tot ? ' tot' : '') + '"><div class="a1"><span><b>' + (tot ? '합계' : x.rank + '. <span class="num">' + esc(x.acct) + '</span>') + '</b>'
       + (x.bot ? ' <span class="chip" style="font-size:11px" title="계좌별 봇 출동 포함">' + (x.engDays ? '엔진+' : '') + x.bot + '</span>' : '') + (x.owner ? ' <span class="muted">' + esc(x.owner) + ' · ' + esc(x.sym) + '</span>' : '') + (x.type ? ' <span class="chip' + (x.type === '복리형' ? ' ok' : '') + '" style="font-size:11px">' + x.type + '</span>' : '') + '</span><b class="num ' + pnlCls(x.pnl) + '">' + signed(x.pnl) + '</b></div>'
       + '<div class="a2">수익률 <b class="' + pnlCls(x.ret) + '">' + pctS(x.ret) + '</b> · ' + (x.type === '복리형' ? 'CAGR <b>' + ann(x, x.cagr) + '</b> · 연환산 ' + ann(x, x.simple) : '연환산 <b>' + ann(x, x.simple) + '</b> · CAGR ' + ann(x, x.cagr)) + '</div>'
       + '<div class="a3">' + x.n + '회 ' + x.w + '승' + x.l + '패 · 투입 ' + (x.avgInv == null ? '—' : '$' + Math.round(x.avgInv).toLocaleString('en-US')) + ' · 회당 ' + pctS(x.per, 2) + (x.last ? ' · ' + esc(x.last.slice(5).replace('-', '/')) : '') + (annCell(x) && x.has ? ' · ' + x.days + '일' : '') + '</div></div>';
   }).join('') + '</div>';
-  return '<div class="only-wide">' + tbl(cols, rows).replace(/<tr>(?=(?:(?!<tr>).)*<b class="num">합계<\/b>)/, '<tr class="totrow">') + '</div>' + mob
+  return '<div class="only-wideL">' + tbl(cols, rows).replace(/<tr>(?=(?:(?!<tr>).)*<b class="num">합계<\/b>)/, '<tr class="totrow">') + '</div>' + mob
     + (st.idle.length ? '<div class="note">출동 없음: ' + st.idle.map(function (x) { return esc(x.acct); }).join(' · ') + '</div>' : '');
 }
 function setAT(k, v) { if (k === 'p') AT_P = v; else AT_S = v; if (ENG === 'E_ASNS') renderSwingAna(); else renderAna(); }
