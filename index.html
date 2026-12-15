@@ -260,8 +260,8 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = '00ee0466109b';
-var VERSION = 'v12.16d';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
+var BUILD = 'e20e27492ba2';
+var VERSION = 'v12.16e';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
 (function () {
   var v = VERSION.indexOf('__') === 0 ? 'dev' : VERSION, fp = BUILD.indexOf('__') === 0 ? '' : BUILD.slice(0, 4);
   var el = document.getElementById('ver'); el.textContent = v + (fp ? ' · ' + fp : '');
@@ -454,7 +454,7 @@ function render() {
   document.querySelectorAll('#engsw button').forEach(function (b) { b.classList.toggle('on', b.dataset.e === ENG); });
   var seen = ENG === 'E_ASNS' ? swingS().lastSeen : D.lastSeen;
   var age = seen ? Math.round((Date.now() - seen) / 60000) : null;
-  document.getElementById('stamp').textContent = D.now + ' KST · ' + (ENG === 'E_ASNS' ? 'E_ASNS VM ' : 'VM ') + (age == null ? '신호 없음' : age + '분 전') + (document.getElementById('offline').classList.contains('on') ? ' · 연결 끊김' : '');
+  document.getElementById('stamp').textContent = D.now + ' KST · ' + ENG + ' VM ' + (age == null ? '신호 없음' : age + '분 전') + (document.getElementById('offline').classList.contains('on') ? ' · 연결 끊김' : '');
   if (ENG === 'E_ASNS') { renderSwingLive(age); renderSwingCfg(); renderSwingAna(); }
   else { renderLive(age); renderCfg(); renderAna(); }
   if (OPEN_ACCT) openAcct(OPEN_ACCT);
