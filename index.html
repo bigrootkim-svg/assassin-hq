@@ -165,6 +165,7 @@
   /* [Case 231i] 계좌별 성과 표는 칸이 11개라 1000px 아래에선 넘침 → 카드형으로 */
   .only-narrowL { display: none; }
   @media (max-width: 999px) { .only-wideL { display: none; } .only-narrowL { display: block; } }
+  .fitN .only-wideL { display: none !important; } .fitN .only-narrowL { display: block !important; }   /* [Case 231j] 실제 폭으로 판정 */
   tr.totrow td { border-top: 2px solid var(--line); font-weight: 700; }
   .fchips button.on { background: var(--acc); border-color: var(--acc); color: #fff; }
   /* 6자리 입력창 */
@@ -263,8 +264,8 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = '1f2d2f9afc8a';
-var VERSION = 'v12.16h';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
+var BUILD = 'a3cf3fdd5bcf';
+var VERSION = 'v12.16i';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
 (function () {
   var v = VERSION.indexOf('__') === 0 ? 'dev' : VERSION, fp = BUILD.indexOf('__') === 0 ? '' : BUILD.slice(0, 4);
   var el = document.getElementById('ver'); el.textContent = v + (fp ? ' · ' + fp : '');
@@ -284,6 +285,7 @@ document.querySelectorAll('nav button').forEach(function (b) {
     window.scrollTo(0, 0);
     if (b.dataset.t === 'ana') drawCharts();
     if (b.dataset.t === 'cfg' && !IN_GAS && D && D.totp) loadDevs();
+    fitTables();   // [Case 231j]
   };
 });
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
@@ -461,7 +463,18 @@ function render() {
   if (ENG === 'E_ASNS') { renderSwingLive(age); renderSwingCfg(); renderSwingAna(); }
   else { renderLive(age); renderCfg(); renderAna(); }
   if (OPEN_ACCT) openAcct(OPEN_ACCT);
+  fitTables();
 }
+/* [Case 231j] 화면 폭(px) 기준이 아니라 실제로 넘치는지로 판정 — 기기 확대·글자 크기 설정이 달라도 표가 카드 밖으로 안 나감 */
+function fitTables() {
+  document.querySelectorAll('.only-wideL').forEach(function (w) {
+    var card = w.closest('.card') || w.parentNode; if (!card) return;
+    card.classList.remove('fitN');
+    if (getComputedStyle(w).display === 'none') return;
+    if (w.scrollWidth > w.clientWidth + 1 || card.scrollWidth > card.clientWidth + 1) card.classList.add('fitN');
+  });
+}
+window.addEventListener('resize', function () { clearTimeout(window._fitT); window._fitT = setTimeout(fitTables, 150); });
 
 
 /* ── 시간 도우미 (ET/KST) ── */
