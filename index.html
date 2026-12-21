@@ -274,8 +274,8 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = 'b1066aba225c';
-var VERSION = 'v12.22a';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
+var BUILD = 'f9c80b923594';
+var VERSION = 'v12.22b';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
 (function () {
   var v = VERSION.indexOf('__') === 0 ? 'dev' : VERSION, fp = BUILD.indexOf('__') === 0 ? '' : BUILD.slice(0, 4);
   var el = document.getElementById('ver'); el.textContent = v + (fp ? ' · ' + fp : '');
@@ -464,9 +464,17 @@ function engView() {
   D.daily = A.daily.filter(function (r) { return (String(r['봇']).indexOf('E_ASNS/') === 0) === isS; });
   D.botDaily = isS ? [] : A.botDaily;
 }
+/* [Case 242] E_ASNS 정지 중 = E_ASNS 계좌가 모두 OFF (12/22 사용자 결정 · 다시 켜기: 시트 계좌 ON → vot-server1 start --bots 1) */
+function swStopped() {
+  var xs = ((D._all && D._all.accounts) || D.accounts || []).filter(function (a) { return acctEng(a) === 'E_ASNS'; });
+  return xs.length > 0 && xs.every(function (a) { return String(a['켜기'] || '').toUpperCase() === 'OFF'; });
+}
 function render() {
   engView();
-  document.querySelectorAll('#engsw button').forEach(function (b) { b.classList.toggle('on', b.dataset.e === ENG); });
+  document.querySelectorAll('#engsw button').forEach(function (b) {
+    b.classList.toggle('on', b.dataset.e === ENG);
+    if (b.dataset.e === 'E_ASNS') b.innerHTML = 'E_ASNS 롱/숏' + (swStopped() ? ' <span style="font-size:11px;opacity:.75">· 정지 중</span>' : '');
+  });
   var seen = ENG === 'E_ASNS' ? swingS().lastSeen : D.lastSeen;
   var age = seen ? Math.round((Date.now() - seen) / 60000) : null;
   document.getElementById('stamp').textContent = D.now + ' KST · ' + ENG + ' VM ' + (age == null ? '신호 없음' : age + '분 전') + (document.getElementById('offline').classList.contains('on') ? ' · 연결 끊김' : '');
@@ -1253,6 +1261,7 @@ function swFlow(pr, P) {
 }
 function renderSwingLive(age) {
   var st = D.settings || {}, hb = swingHb(), info = swingInfo(), w = swW();
+  var stopBanner = swStopped() ? '<div class="card" style="border-color:var(--warn)"><b>⏸ E_ASNS 정지 중</b><div class="note" style="margin-top:4px">계좌 모두 OFF · 새 매매 없음 · 아래는 지난 기록 · E_ASN 안정화 뒤 다시 검토 (다시 켜기: 시트 계좌 ON → vot-server1 <span class="num">meritz_fleet.py start --bots 1</span>)</div></div>' : '';
   var vmCls = age == null ? 'bad' : (age <= 10 ? 'ok' : (age <= 20 ? 'warn' : 'bad'));
   var halt = String(st['E_ASNS 신규진입 정지'] || 'OFF').toUpperCase() === 'ON' || !!(info && info.halt);
   var modeOf = function (p) { return String(st['E_ASNS 모드 ' + p] || '모의'); };
@@ -1304,7 +1313,7 @@ function renderSwingLive(age) {
        }).join('') : '<div class="muted">아직 없음</div>') + '</div>';
   h += '<div class="card"><h2>서비스</h2>' + svcHtml(hb.bots)
      + '<div class="note">현황은 E_ASNS VM이 5분마다(체결은 1분 안에) 보내는 값입니다. 실시간은 E_ASNS 텔레그램 방 /status.</div></div>';
-  document.getElementById('live').innerHTML = h;
+  document.getElementById('live').innerHTML = stopBanner + h;   // [Case 242]
 }
 function setSettingS(key, val) {
   var cur = String((D.settings || {})[key] || (key.indexOf('정지') > 0 ? 'OFF' : '모의'));
