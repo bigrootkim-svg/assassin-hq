@@ -274,8 +274,8 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = '49345bc4e708';
-var VERSION = 'v12.16j';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
+var BUILD = 'b1066aba225c';
+var VERSION = 'v12.22a';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
 (function () {
   var v = VERSION.indexOf('__') === 0 ? 'dev' : VERSION, fp = BUILD.indexOf('__') === 0 ? '' : BUILD.slice(0, 4);
   var el = document.getElementById('ver'); el.textContent = v + (fp ? ' · ' + fp : '');
@@ -789,6 +789,28 @@ function gateExamples(prof) {
   var pick = ['G2', 'BG3'];
   return GATES.filter(function (g) { return pick.indexOf(g.g) >= 0; }).map(function (g) { return '<div>· ' + esc(gateLine(g, prof)) + '</div>'; }).join('');
 }
+/* [Case 241] 진입·청산 규칙 (보기 전용) — VM 이 담당 .env·플러그인 값 그대로 시트 '전략규칙' 탭에 덮어씀 */
+function rulesCard(eng) {
+  var rs = (D.rules || []).filter(function (r) { return String(r['엔진']) === eng; });
+  if (!rs.length) return '<div class="card"><h2>진입·청산 조건 <span class="chip">보기 전용</span></h2><div class="muted">아직 없음 · 다음 결산(10:30 KST) 뒤 표시</div></div>';
+  var syms = []; rs.forEach(function (r) { if (syms.indexOf(r['종목']) < 0) syms.push(r['종목']); });
+  var h = '<div class="card"><h2>진입·청산 조건 <span class="chip">보기 전용</span></h2>';
+  syms.forEach(function (sym) {
+    var mine = rs.filter(function (r) { return r['종목'] === sym; });
+    var prof = mine.filter(function (r) { return r['구분'] === '프로필'; })[0];
+    var part = function (kind, title, open) {
+      var xs = mine.filter(function (r) { return kind.indexOf(r['구분']) >= 0; });
+      if (!xs.length) return '';
+      return '<details class="pcmp"' + (open ? ' open' : '') + '><summary>' + title + ' ▾</summary>'
+        + xs.map(function (r) { return '<div class="row"><span class="k">' + esc(r['항목']) + '</span><span class="v small">' + esc(r['값'])
+          + (r['설명'] ? '<div class="muted" style="font-weight:400">' + esc(r['설명']) + '</div>' : '') + '</span></div>'; }).join('') + '</details>';
+    };
+    h += '<div style="margin:10px 0 4px"><b>' + esc(sym) + '</b> <span class="muted">' + esc(prof ? prof['값'] + ' · ' + prof['설명'] : '') + '</span></div>'
+      + part(['청산', '손실', '시간'], '청산 · 손실 · 시간', true) + part(['진입'], '진입 게이트 10개', false);
+  });
+  var up = rs[0]['갱신(KST)'];
+  return h + '<div class="note">서버가 실제로 쓰는 값 · 앱에서 바꿀 수 없음 (바꾸려면 리플레이 확인 → 장외 반영)' + (up ? ' · 갱신 ' + esc(up) : '') + '</div></div>';
+}
 function gateDetails() {
   var cols = [{ h: '조건', lead: true, f: function (g) { return '<b>' + g.g + '</b>'; } },
               { h: '균형·수익 (×1.00)', wrap: true, f: function (g) { return esc(gateLine(g, '균형형')); } },
@@ -873,6 +895,7 @@ function renderCfg() {
        + '<div id="qrBox" style="margin-top:10px"></div>'
        + '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn pri" onclick="showQR()">QR 보기</button><button class="btn" onclick="hideQR()">숨기기</button><button class="btn" onclick="forgetConn()">이 기기 연결 해제</button></div></div>';
   }
+  h += rulesCard(engKey() || 'E_ASN');   // [Case 241]
   document.getElementById('cfg').innerHTML = h;
   if (!IN_GAS && D.totp && document.getElementById('cfg').classList.contains('on')) loadDevs();
 }
@@ -1164,7 +1187,7 @@ function renderAna() {
     { h: '메모', f: function (r) { return esc(r['메모'] || ''); }, wrap: true }
   ], sh) : '<div class="muted">아직 기록 없음</div>') + '<div class="note">정찰 수는 시세 틱 차이로 흔히 달라 참고만 · 일치 판정 = 게이트·진입·청산</div></div>';
   h += '<details class="pcmp" style="margin-bottom:12px"><summary>🧪 스윙 모의 (장 끝난 뒤 계산 · 참고 · 주문 없음) ▾</summary>'   // [Case 231] 접기
-     + pairCard('pair', 'SOXL', 'SOXL 균형형 + SOXS 안전형', '1호기')   // [Case 221] SOXL 스윙 모의
+     + pairCard('pair', 'SOXL', 'SOXL 균형형 + SOXS 안전형', 'K_VR')   // [Case 221] SOXL 스윙 모의
      + pairCard('pair_tq', 'TQQQ', 'TQQQ 균형형 + SQQQ 안전형', '엔진 TQQQ')   // [Case 222] TQQQ 스윙 모의
      + '</details>';
   var _lv = (D.hb || {}).live || {};   // [Case 206] 일시정지 봇(2호기 등) 줄은 숨김 — 그 계좌 손익은 엔진 줄·계좌별 성과에
@@ -1319,6 +1342,7 @@ function renderSwingCfg() {
   });
   if (!D.accounts.length) h += '<div class="card"><h2>계좌 추가</h2><div class="muted">시트 \'계좌\' 탭에 줄을 추가하고 <b>엔진 = E_ASNS</b>, <b>종목 = SOXL</b>(또는 TQQQ), 앱키 항목·시드·켜기를 넣으세요. E_ASN 이 쓰는 앱키는 쓸 수 없습니다.</div></div>';
   h += '<div class="note">보안(2단계 인증·기기 연결) 설정은 E_ASN 화면 설정 탭 아래에 있습니다 (두 엔진 공통).</div>';
+  h += rulesCard('E_ASNS');   // [Case 241]
   document.getElementById('cfg').innerHTML = h;
 }
 var SW_START = '2026-12-15';   /* [Case 230d] E_ASNS 실전 시작일 (ET) — E_ASNS 화면은 이날부터만 */
