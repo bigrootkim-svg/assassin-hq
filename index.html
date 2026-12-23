@@ -274,8 +274,8 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = '6d2b2d130a20';
-var VERSION = 'v12.23b';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
+var BUILD = 'ed1a5c3ae1d2';
+var VERSION = 'v12.23c';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
 (function () {
   var v = VERSION.indexOf('__') === 0 ? 'dev' : VERSION, fp = BUILD.indexOf('__') === 0 ? '' : BUILD.slice(0, 4);
   var el = document.getElementById('ver'); el.textContent = v + (fp ? ' · ' + fp : '');
@@ -1111,7 +1111,7 @@ function acctTable(kind) {
     { h: '승·패', r: true, f: function (x) { return x.w + '·' + x.l; } },
     { h: '평균 투입금', r: true, f: function (x) { return x.avgInv == null ? '—' : '$' + Math.round(x.avgInv).toLocaleString('en-US'); } },
     { h: '누적 손익', r: true, f: function (x) { return signed(x.pnl); }, cls: function (x) { return pnlCls(x.pnl); } },
-    { h: '누적 수익률', r: true, f: function (x) { return pctS(x.ret) + (x.type ? '<div class="muted" style="font-size:11px">' + (x.type === '복리형' ? '복리' : '단리') + '</div>' : (x.rank === 0 ? '<div class="muted" style="font-size:11px">복리</div>' : '')); }, cls: function (x) { return pnlCls(x.ret); } },
+    { h: '누적 수익률', r: true, f: function (x) { return pctS(x.ret) + ''; }, cls: function (x) { return pnlCls(x.ret); } },
     { h: '회당 평균', r: true, f: function (x) { return pctS(x.per, 2); } },
     { h: '연환산(단리)', r: true, f: function (x) { var a = annCell(x); if (a != null) return a; var v = pctS(x.simple, 0); return x.type === '고정형' ? '<b>' + v + '</b>' : v; } },
     { h: 'CAGR', r: true, f: function (x) { var a = annCell(x); if (a != null) return a; var v = pctS(x.cagr, 0); return x.type === '복리형' ? '<b>' + v + '</b>' : v; } },
@@ -1139,7 +1139,7 @@ function acctTableCard() {
     + '<div class="fchips">' + ['전체', '30일'].map(function (v) { return chip('p', AT_P, v); }).join('') + '<span style="width:8px"></span>' + ['전체', 'SOXL', 'TQQQ'].map(function (v) { return chip('s', AT_S, v); }).join('') + (ENG === 'E_ASNS' ? '<span class="muted" style="font-size:12px;margin-left:6px">짝 단위 (SOXL = SOXL+SOXS · TQQQ = TQQQ+SQQQ)</span>' : '') + '</div>'
     + acctTable('실전')
     + (ENG === 'E_ASNS' ? '' : '<details class="pcmp"><summary>그림자 계좌 (가상) ▾</summary>' + acctTable('그림자') + '</details>')   // [Case 231c] 그림자는 E_ASN 단타에만
-    + '<div class="note">출동 수익률 = 그날 손익 ÷ 그날 투입금. <b>고정형</b>(시드만큼만 사는 계좌) = 단리 누적(합) · <b>연환산(단리)</b>가 실제에 가까움 / <b>복리형</b>(시드를 크게 잡아 예수금을 쓰는 계좌 → 이익이 다음 출동에 다시 들어감) = 복리 누적(곱) · <b>CAGR</b>이 실제에 가까움. 굵은 숫자가 그 계좌에 맞는 값. ' + '회당 평균 = 출동 수익률 평균. 합계 = 날마다 전체 손익 ÷ 전체 투입금을 이어 붙인 복리. 운용 30일·출동 5회 미만은 "기록 부족". 손익은 수수료 전 · "전체"는 최근 ' + (D.days || 60) + '일.</div>'
+    + '<div class="note">출동 수익률 = 그날 손익 ÷ 그날 투입금. ' + '회당 평균 = 출동 수익률 평균. 합계 = 날마다 전체 손익 ÷ 전체 투입금을 이어 붙인 복리. 운용 30일·출동 5회 미만은 "기록 부족". 손익은 수수료 전 · "전체"는 최근 ' + (D.days || 60) + '일.</div>'
     + (anyInv ? '' : '<div class="note warn">투입금 기록은 VM 결산 업데이트 뒤부터 채워집니다 (그 전엔 평균 투입금·수익률 "—").</div>')
     + '</div>';
 }
