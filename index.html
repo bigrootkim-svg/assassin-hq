@@ -265,7 +265,8 @@
   .mini13 span { font-size: 11px; color: #b9b7ae; } .mini13 b { font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .kp13 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
   .kp13 div { background: var(--chip); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-  .kp13 span { font-size: 11px; color: var(--sub); } .kp13 b { font-size: 17px; }
+  .kp13 span { font-size: 11px; color: var(--sub); } .kp13 b { font-size: 17px; white-space: nowrap; }
+  .kp13.k4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } @media (max-width: 420px) { .kp13.k4 b { font-size: 14px; } .kp13.k4 div { padding: 8px; } }
   .tot13 { font-size: 30px; font-weight: 800; letter-spacing: -.5px; }
   .li13 { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 14px; padding: 8px 0; border-bottom: 1px solid var(--line); }
   .li13:last-child { border-bottom: 0; } .li13 b.p { font-weight: 700; } .li13.t { font-weight: 800; }
@@ -329,8 +330,8 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = '8cb03587701f';
-var VERSION = 'v12.23o';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
+var BUILD = '464f7b673d31';
+var VERSION = 'v12.23p';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
 (function () {
   var v = VERSION.indexOf('__') === 0 ? 'dev' : VERSION, fp = BUILD.indexOf('__') === 0 ? '' : BUILD.slice(0, 4);
   var el = document.getElementById('ver'); el.textContent = v + (fp ? ' · ' + fp : '');
@@ -1612,8 +1613,8 @@ function renderAna13() {
   var w = ds.filter(function (d) { return d.p > 0; }).length, l = ds.filter(function (d) { return d.p < 0; }).length;
   var worst = ds.reduce(function (m, d) { return d.p < m ? d.p : m; }, 0);
   var h = '<div class="g13">';
-  h += '<div class="c13 w2"><div class="mut13" style="font-size:12px">실전 누적 손익 · ' + esc(since13()) + '</div><div class="tot13 ' + cls13(tot) + '">' + signed(tot) + '</div>'
-     + '<div class="kp13"><div><span>매매한 날</span><b>' + ds.length + '일</b></div><div><span>승 · 패</span><b>' + w + ' · ' + l + '</b></div><div><span>최대 손실일</span><b class="' + cls13(worst) + '">' + (worst < 0 ? '−$' + Math.round(-worst) : '—') + '</b></div></div></div>';
+  h += '<div class="c13 w2"><div class="mut13" style="font-size:12px">실전 누적 손익</div><div class="tot13 ' + cls13(tot) + '">' + signed(tot) + '</div>'
+     + '<div class="kp13 k4"><div><span>시작일</span><b>' + (ds.length ? esc(ds[ds.length - 1].d.slice(2).replace(/-/g, '.')) : '—') + '</b></div><div><span>매매한 날</span><b>' + ds.length + '일</b></div><div><span>승 · 패</span><b>' + w + ' · ' + l + '</b></div><div><span>최대 손실일</span><b class="' + cls13(worst) + '">' + (worst < 0 ? '−$' + Math.round(-worst) : '—') + '</b></div></div></div>';
   var bd = ds.slice(0, 20).reverse(), mx = bd.reduce(function (m, d) { return Math.max(m, Math.abs(d.p)); }, 0) || 1;
   h += '<div class="c13"><h2>날짜별 손익</h2>' + (bd.length ? '<div class="bars13">' + bd.map(function (d) {
       var hh = Math.max(2, Math.round(Math.abs(d.p) / mx * 50));
