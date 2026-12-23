@@ -274,8 +274,8 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = '27d76c46684a';
-var VERSION = 'v12.23g';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
+var BUILD = '87958485aae2';
+var VERSION = 'v12.23h';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
 (function () {
   var v = VERSION.indexOf('__') === 0 ? 'dev' : VERSION, fp = BUILD.indexOf('__') === 0 ? '' : BUILD.slice(0, 4);
   var el = document.getElementById('ver'); el.textContent = v + (fp ? ' · ' + fp : '');
@@ -1202,6 +1202,7 @@ function renderAna() {
   var _lv = (D.hb || {}).live || {};   // [Case 206] 일시정지 봇(2호기 등) 줄은 숨김 — 그 계좌 손익은 엔진 줄·계좌별 성과에
   var _hasLv = Object.keys(_lv).length > 1;   // VM 현황이 있으면: 엔진 줄 + 지금 함대에 있고 멈추지 않은 봇만 (2호기처럼 정지·제외된 봇은 숨김)
   var dl = (D.daily || []).filter(function (r) {
+    if (String(r['결과']).indexOf('무매매') === 0) return false;   // [Case 252h] 무매매 퇴근 줄은 뺌 (매매한 날만)
     var n = String(r['봇']); if (n.indexOf('/') >= 0) return true;
     var b = _lv[n]; if (b && typeof b === 'object') return !b.paused;
     return !_hasLv;
