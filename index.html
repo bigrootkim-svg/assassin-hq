@@ -332,8 +332,8 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = '47238133b87f';
-var VERSION = 'v12.23q';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
+var BUILD = 'f4e2cc372682';
+var VERSION = 'v12.23r';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
 (function () {
   var v = VERSION.indexOf('__') === 0 ? 'dev' : VERSION, fp = BUILD.indexOf('__') === 0 ? '' : BUILD.slice(0, 4);
   var el = document.getElementById('ver'); el.textContent = v + (fp ? ' · ' + fp : '');
@@ -1574,6 +1574,7 @@ function devUnauth13() {   // [Case 257] 전에는 이 폰의 열쇠만 지우�
   call('sess_revoke', ['self'], done, done);
 }
 function setEntry13(v) { setSetting('신규진입 정지', v === '정지' ? 'ON' : 'OFF'); }
+var SHOW_SEC13 = false;
 function renderCfg13() {
   var st = D.settings || {}, prof = String(st['프로필'] || '균형형'), halt = String(st['신규진입 정지'] || 'OFF').toUpperCase() === 'ON', bk = soxl13().blocked || {};
   var h = pendCard() + '<div class="g13">';
@@ -1603,7 +1604,8 @@ function renderCfg13() {
      + (rs.length && rs[0]['갱신(KST)'] ? '<div class="note13">서버가 실제로 쓰는 값 · 갱신 ' + esc(rs[0]['갱신(KST)']) + '</div>' : '') + '</div></details>';
   h += '</div>';
   /* 보안·기기 (그대로, 아래에 접어 둠) */
-  if (!IN_GAS && conn()) {
+  // [Case 259] 12/23 사용자: 보안·기기 연결 칸 뺌 (2단계 인증 꺼짐 · 새 기기 연결은 요청하면 Claude가 QR 띄워 줌) · 다시 보이려면 SHOW_SEC13 = true
+  if (SHOW_SEC13 && !IN_GAS && conn()) {
     h += '<details class="c13 d13" style="margin-top:12px"><summary>보안 · 기기 연결 ▾</summary><div style="margin-top:10px">'
        + '<div class="card"><h2>2단계 인증 (인증앱)' + (D.totp ? '<span class="chip ok">켜짐</span>' : '<span class="chip warn">꺼짐</span>') + '</h2>'
        + (D.totp ? '<div class="muted" style="font-size:13px">설정 변경은 인증앱 6자리가 필요합니다(10분 유지).</div><div style="margin-top:10px"><button class="btn" onclick="devUnauth13()">이 기기 인증 해제</button></div>'
