@@ -239,14 +239,68 @@
   .flow .nd.on { border-color: var(--ok); color: var(--ok); font-weight: 700; }
   .flow .nd.done { color: var(--ink); }
   .flow .ar { color: var(--sub); flex: none; }
+  /* ── [Case 254] v13 새 배치 (12/23 미리보기 그대로) · 폴드6 펼침 = 2열 / 좁은 화면 = 1열 · 탭은 아래 고정 ── */
+  body.v13 { --bg: #f4f3ef; --card: #ffffff; --ink: #1b1b19; --sub: #6b6a64; --line: #e6e4de; --ok: #11795a; --bad: #b3261e; --chip: #f4f3ef; }
+  @media (prefers-color-scheme: dark) { body.v13 { --bg: #121211; --card: #1d1d1b; --ink: #f1efe8; --sub: #a9a79e; --line: #2e2d2a; --ok: #4cc38a; --bad: #ff6b5e; --chip: #2a2a27; } }
+  body.v13 nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; margin: 0; background: var(--card); border-top: 1px solid var(--line); border-bottom: 0;
+                 padding: 4px max(8px, env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom)); }
+  body.v13 nav button { border-bottom: 0; padding: 12px 0; font-size: 14px; font-weight: 500; }
+  body.v13 nav button.on { color: var(--ink); font-weight: 800; }
+  body.v13 main { padding-bottom: 90px; }
+  body.v13 header { padding-top: 14px; padding-bottom: 8px; }
+  body.v13 .sub13 { font-size: 12px; color: var(--sub); font-weight: 500; }
+  body.v13 h1 { font-size: 22px; font-weight: 800; }
+  .g13 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
+  @media (min-width: 600px) { .g13 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } .g13 .w2 { grid-column: span 2; } }
+  .c13 { background: var(--card); border-radius: 18px; padding: 16px; min-width: 0; }
+  .c13 h2 { margin: 0 0 8px; font-size: 15px; font-weight: 700; color: var(--ink); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .c13 h2 .r { font-size: 12px; font-weight: 500; color: var(--sub); }
+  .hero13 { background: #1b1b19; color: #f4f3ef; border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+  .hero13 .st { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; }
+  .hero13 .st i { width: 9px; height: 9px; border-radius: 50%; background: #4cc38a; flex: none; }
+  .hero13 .st i.w { background: #e2b04a; } .hero13 .st i.b { background: #ff6b5e; }
+  .hero13 .lb { font-size: 13px; color: #b9b7ae; } .hero13 .big { font-size: 26px; font-weight: 800; letter-spacing: -.4px; } .hero13 .sm { font-size: 14px; color: #d8d6cd; }
+  .mini13 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .mini13 div { background: #2a2a27; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .mini13 span { font-size: 11px; color: #b9b7ae; } .mini13 b { font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kp13 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+  .kp13 div { background: var(--chip); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .kp13 span { font-size: 11px; color: var(--sub); } .kp13 b { font-size: 17px; }
+  .tot13 { font-size: 30px; font-weight: 800; letter-spacing: -.5px; }
+  .li13 { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 14px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .li13:last-child { border-bottom: 0; } .li13 b.p { font-weight: 700; } .li13.t { font-weight: 800; }
+  .ok13 { color: var(--ok); } .bad13 { color: var(--bad); } .mut13 { color: var(--sub); }
+  .seg13 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: var(--chip); border-radius: 12px; padding: 4px; gap: 4px; }
+  .seg13 button, .oo13 button { border: 0; background: transparent; min-height: 40px; border-radius: 9px; font: inherit; font-size: 14px; color: var(--sub); cursor: pointer; }
+  .seg13 button.on { background: var(--ink); color: var(--bg); font-weight: 700; }
+  .oo13 { display: inline-flex; background: var(--chip); border-radius: 9px; padding: 3px; gap: 2px; flex: none; }
+  .oo13 button { min-height: 34px; min-width: 46px; font-size: 12px; font-weight: 700; }
+  .oo13 button.on { background: var(--ok); color: #fff; } .oo13 button.on.off { background: var(--ink); color: var(--bg); } .oo13 button.on.dg { background: var(--bad); color: #fff; }
+  .set13 { display: flex; justify-content: space-between; align-items: center; min-height: 48px; gap: 10px; font-size: 14px; }
+  .ac13 { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 54px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+  .ac13 .n { font-size: 14px; font-weight: 700; } .ac13 .tg { font-size: 11px; font-weight: 500; color: var(--sub); margin-left: 4px; } .ac13 .tg.w { color: var(--bad); }
+  .ac13 .sd { font-size: 12px; color: var(--sub); display: flex; align-items: center; gap: 2px; }
+  .ac13 .sd input { width: 84px; border: 1px solid var(--line); border-radius: 7px; background: var(--bg); color: var(--ink); font: inherit; font-size: 12px; font-weight: 700; padding: 3px 6px; }
+  .gt13 { display: flex; gap: 8px; font-size: 12px; line-height: 1.5; } .gt13 b { width: 34px; flex: none; }
+  details.d13 > summary { list-style: none; cursor: pointer; font-size: 15px; font-weight: 700; min-height: 24px; }
+  details.d13 > summary::-webkit-details-marker { display: none; }
+  .bars13 { height: 110px; display: flex; align-items: center; gap: 6px; position: relative; margin-top: 6px; }
+  .bars13::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--line); }
+  .bars13 .b { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: center; min-width: 6px; }
+  .bars13 .b i { display: block; border-radius: 3px; }
+  .bl13 { display: flex; gap: 6px; font-size: 10px; color: var(--sub); margin-top: 4px; } .bl13 span { flex: 1; text-align: center; min-width: 6px; overflow: hidden; white-space: nowrap; }
+  .at13 { width: 100%; border-collapse: collapse; font-size: 13px; } .at13 th { font-size: 11px; color: var(--sub); font-weight: 500; text-align: right; padding: 6px 0; border-bottom: 1px solid var(--line); }
+  .at13 td { text-align: right; padding: 7px 0; border-bottom: 1px solid var(--line); } .at13 th:first-child, .at13 td:first-child { text-align: left; } .at13 tr.t td { font-weight: 800; border-bottom: 0; }
+  .note13 { font-size: 12px; color: var(--sub); margin-top: 8px; }
 </style>
 </head>
-<body>
+<body class="v13">
 <header>
   <div class="wrap">
     <div class="top">
       <div class="ttl">
-        <h1>🗡️ ASN 사령부<span class="ver" id="ver" title="버전 · 코드 지문"></span><span class="ver new" id="vnew" hidden>새 버전</span></h1>
+        <div class="sub13">SOXL 암살자</div>
+        <h1>ASN 사령부<span class="ver" id="ver" title="버전 · 코드 지문"></span><span class="ver new" id="vnew" hidden>새 버전</span></h1>
         <div class="stamp" id="stamp">불러오는 중…</div>
       </div>
       <button class="refresh" onclick="load()" aria-label="새로고침">↻</button>
@@ -256,11 +310,6 @@
       <button data-e="E_ASN" onclick="setEng('E_ASN')">E_ASN 롱</button>
       <button data-e="E_ASNS" onclick="setEng('E_ASNS')">E_ASNS 롱/숏</button>
     </div>
-    <nav>
-      <button class="on" data-t="live">현황</button>
-      <button data-t="cfg">설정</button>
-      <button data-t="ana">분석</button>
-    </nav>
   </div>
 </header>
 <main class="wrap">
@@ -271,12 +320,17 @@
 </main>
 <div class="sheet-bg" id="sheetBg" onclick="closeAcct()"></div>
 <div class="sheet" id="sheet"></div>
+<nav>
+  <button class="on" data-t="live">현황</button>
+  <button data-t="cfg">설정</button>
+  <button data-t="ana">분석</button>
+</nav>
 <div class="toast" id="toast"></div>
 
 <script>
 var D = null, charts = [];
-var BUILD = 'b4784bc7f1cc';
-var VERSION = 'v12.23m';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
+var BUILD = 'a6bd67046bc3';
+var VERSION = 'v12.23n';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
 (function () {
   var v = VERSION.indexOf('__') === 0 ? 'dev' : VERSION, fp = BUILD.indexOf('__') === 0 ? '' : BUILD.slice(0, 4);
   var el = document.getElementById('ver'); el.textContent = v + (fp ? ' · ' + fp : '');
@@ -483,6 +537,7 @@ function render() {
   var age = seen ? Math.round((Date.now() - seen) / 60000) : null;
   document.getElementById('stamp').textContent = D.now + ' KST · ' + ENG + ' VM ' + (age == null ? '신호 없음' : age + '분 전') + (document.getElementById('offline').classList.contains('on') ? ' · 연결 끊김' : '');
   if (ENG === 'E_ASNS') { renderSwingLive(age); renderSwingCfg(); renderSwingAna(); }
+  else if (NEW_UI) { renderLive13(age); renderCfg13(); renderAna13(); }   // [Case 254]
   else { renderLive(age); renderCfg(); renderAna(); }
   if (OPEN_ACCT) openAcct(OPEN_ACCT);
   fitTables();
@@ -1430,6 +1485,157 @@ function renderSwingAna() {
   /* [Case 230d] 장후 모의 카드(1호기·엔진 TQQQ 단타 기록 기반)는 E_ASNS 화면에서 뺌 — E_ASN 분석 탭에 그대로 있음 */
   document.getElementById('ana').innerHTML = h;
   if (document.getElementById('ana').classList.contains('on')) drawCharts();
+}
+
+/* ── [Case 254] v13 새 배치 (12/23 사용자 확정 미리보기) ──────────────────────────────
+   현황 = 지금 상태 · 누적 · 최근 매매 · 알림(문제 있을 때만) · 점검 정보(접힘)
+   설정 = 운용(프로필·모드·신규진입) · 계좌(시드·ON/OFF) · 진입/청산 규칙(고른 프로필 기준)
+   분석 = 누적·일수·승패·최대 손실일 · 날짜별 막대 · 일일 결과(합계 맨 위) · 계좌별 성과
+   되돌리기: NEW_UI = false (예전 화면 함수는 그대로 남아 있음) */
+var NEW_UI = true;
+function cls13(v) { return v > 0 ? 'ok13' : (v < 0 ? 'bad13' : 'mut13'); }
+function go13(t) { var b = document.querySelector('nav button[data-t=' + t + ']'); if (b) b.click(); }
+/* 엔진 SOXL·TQQQ 일별 합계 + 1·2호기(일일결과 K_VR_ASS·K_FUND_ASS) 매매일을 같은 날 엔진 줄에 합침 */
+function engDays13() {
+  var by = {};
+  (D.daily || []).forEach(function (r) {
+    var b = String(r['봇']), d = String(r['날짜']);
+    var isE = b.indexOf('E_ASN/') === 0, isB = !!BOT_ACCT[b] && numv(r['출동수']) > 0 && String(r['사유']).indexOf('E_ASN 엔진') !== 0;
+    if (!isE && !isB) return;
+    var v = isE ? r['계좌 합계 실전$'] : r['당일 실전$'];
+    if (v === '' || v == null) return;
+    if (isE && numv(r['출동수']) <= 0) return;
+    var x = by[d] = by[d] || { d: d, p: 0, res: '', gate: '' };
+    x.p += numv(v);
+    if (!x.res || /무매매/.test(x.res)) x.res = String(r['결과'] || '');
+    if (!x.gate && r['게이트']) x.gate = String(r['게이트']);
+  });
+  return Object.keys(by).sort().reverse().map(function (d) { by[d].p = Math.round(by[d].p * 100) / 100; return by[d]; });
+}
+function realTot13() { return (D.results || []).filter(function (r) { return r['구분'] === '실전'; }).reduce(function (s, r) { return s + numv(r['실현손익$']); }, 0); }
+function soxl13() { var w = engW() || {}; return w.SOXL || {}; }
+function accts13() { return (D.accounts || []).filter(function (a) { return String(a['종목']).toUpperCase() === 'SOXL'; }); }
+
+function alerts13(age) {
+  var hb = D.hb || {}, x = soxl13(), out = [];
+  if (age == null || age > 10) out.push(['bad', 'VM 신호 ' + (age == null ? '없음' : age + '분 전') + ' — VM 확인 필요']);
+  if (engHalt()) out.push(['bad', '신규진입 정지 중 (보유분 청산만)']);
+  var bk = x.blocked || {}; Object.keys(bk).forEach(function (k) { out.push(['warn', k + ' 매수 막힘 — ' + bk[k]]); });
+  accts13().forEach(function (a) { var dd = keyDays(a); if (dd != null && dd <= 30 && String(a['켜기']).toUpperCase() === 'ON') out.push([dd < 0 ? 'bad' : 'warn', a['이름'] + ' 앱키 ' + keyTxt(dd)]); });
+  if (hb.mem != null && Number(hb.mem) < 200) out.push(['warn', 'VM 메모리 여유 ' + hb.mem + 'MB']);
+  var po = pendOpen().length; if (po) out.push(['warn', '설정 반영 대기 ' + po + '건 (장외·무보유 때 반영)']);
+  return out;
+}
+
+function renderLive13(age) {
+  var st = D.settings || {}, x = soxl13(), halt = engHalt(), now = Date.now();
+  var al = alerts13(age), bad = al.some(function (a) { return a[0] === 'bad'; });
+  var on = accts13().filter(function (a) { return String(a['켜기']).toUpperCase() === 'ON'; }).length;
+  var stage = x.pos ? '보유 중' : (x.run === false && engKey() ? '정지' : phaseLabel(x.phase));
+  var ns = nextSortie(now);
+  var sub = x.pos ? '오늘 ' + (x.sorties || 0) + '회 출동' : ((ns ? '다음 정찰 ' + kst(ns) : '다음 정찰 —') + ' · 보유 없음');
+  var h = '<div class="g13">';
+  h += '<div class="hero13 w2"><div class="st"><i class="' + (bad ? 'b' : (al.length ? 'w' : '')) + '"></i>' + (bad ? '점검 필요' : '가동 정상') + ' · VM 신호 ' + (age == null ? '없음' : age + '분 전') + '</div>'
+     + '<div style="display:flex;flex-direction:column;gap:4px"><div class="lb">지금 단계</div><div class="big">' + esc(stage) + '</div><div class="sm">' + esc(sub) + '</div>'
+     + (x.legs && x.legs.length ? '<div class="sm" style="opacity:.9">' + legRows(x.legs, x.pos).replace(/class="muted"/g, 'style="color:#b9b7ae"') + '</div>' : '') + '</div>'
+     + '<div class="mini13"><div><span>실전 계좌</span><b>' + on + '</b></div><div><span>프로필</span><b>' + esc(st['프로필'] || '—') + '</b></div><div><span>신규진입</span><b style="color:' + (halt ? '#ff8a80' : '#7fdcae') + '">' + (halt ? '정지' : '허용') + '</b></div></div></div>';
+  var tot = realTot13();
+  h += '<div class="c13" style="display:flex;justify-content:space-between;align-items:flex-end;gap:10px"><div><div class="mut13" style="font-size:12px">실전 누적 손익</div><div class="tot13 ' + cls13(tot) + '" style="font-size:28px">' + signed(tot) + '</div></div>'
+     + '<button class="btn" onclick="go13(\'ana\')" style="min-height:44px">분석 보기 →</button></div>';
+  var ds = engDays13().slice(0, 3);
+  h += '<div class="c13"><h2>최근 매매</h2>' + (ds.length ? ds.map(function (d) {
+    return '<div class="li13"><span>' + esc(d.d.slice(5).replace('-', '/')) + (d.gate ? ' · ' + esc(d.gate) : '') + ' · ' + esc(d.res || '') + '</span><b class="p ' + cls13(d.p) + '">' + signed(d.p) + '</b></div>';
+  }).join('') : '<div class="mut13">아직 기록 없음</div>') + '</div>';
+  h += '<div class="c13"><h2>알림</h2>' + (al.length ? al.map(function (a) { return '<div class="li13" style="font-size:13px"><span class="' + (a[0] === 'bad' ? 'bad13' : '') + '">' + esc(a[1]) + '</span></div>'; }).join('') : '<div class="mut13" style="font-size:13px">특이 사항 없음</div>') + '</div>';
+  /* 점검 정보 (평소엔 접어 둠 — 예전 현황의 출동 준비·직전 결산·서비스·이벤트) */
+  var allEv = (D.events || []).filter(function (e) { return !evNoise(e) && !isSwEv(e); }).slice(0, 15);
+  h += '<details class="c13 d13 w2"><summary>점검 정보 ▾</summary><div style="margin-top:10px">'
+     + '<div class="cols">' + readyCard(age) + (settleCard() || '') + '</div>'
+     + '<div class="card"><h2>최근 이벤트</h2>' + (allEv.length ? allEv.map(function (e) { var t = String(e['시각(KST)'] || ''); t = t.length > 16 ? t.slice(5, 16) : t; return '<div class="evt"><span class="tm">' + esc(t) + '</span><span class="kd"><span class="chip">' + esc(evKind(e)) + '</span></span><span class="tx">' + esc(evText(e).slice(0, 160)) + '</span></div>'; }).join('') : '<div class="muted">없음</div>') + '</div>'
+     + '<div class="card"><h2>서비스 · VM</h2>' + row('메모리 여유', ((D.hb || {}).mem != null ? D.hb.mem + 'MB' : '—')) + svcHtml((D.hb || {}).bots) + '</div>'
+     + '</div></details>';
+  h += '</div>';
+  document.getElementById('live').innerHTML = h;
+}
+
+function setEntry13(v) { setSetting('신규진입 정지', v === '정지' ? 'ON' : 'OFF'); }
+function renderCfg13() {
+  var st = D.settings || {}, prof = String(st['프로필'] || '균형형'), halt = String(st['신규진입 정지'] || 'OFF').toUpperCase() === 'ON', bk = soxl13().blocked || {};
+  var h = pendCard() + '<div class="g13">';
+  h += '<div class="c13"><h2>운용</h2>'
+     + '<div class="mut13" style="font-size:12px;margin-bottom:6px">프로필</div><div class="seg13">' + ['안전형', '균형형', '수익형'].map(function (p) { return '<button class="' + (p === prof ? 'on' : '') + '" onclick="setSetting(\'프로필\',\'' + p + '\')">' + p + '</button>'; }).join('') + '</div>'
+     + '<div class="set13"><span>모드</span><span class="oo13">' + ['모의', '실전'].map(function (m) { var o = String(st['모드 SOXL']) === m; return '<button class="' + (o ? 'on' + (m === '실전' ? ' dg' : ' off') : '') + '" onclick="setSetting(\'모드 SOXL\',\'' + m + '\')">' + m + '</button>'; }).join('') + '</span></div>'
+     + '<div class="set13"><span>신규진입</span><span class="oo13">' + ['허용', '정지'].map(function (m) { var o = (m === '정지') === halt; return '<button class="' + (o ? 'on' + (m === '정지' ? ' dg' : '') : '') + '" onclick="setEntry13(\'' + m + '\')">' + m + '</button>'; }).join('') + '</span></div>'
+     + '<div class="note13">바꾼 설정은 장 밖(10:30 KST 이후) · 무보유일 때 반영</div></div>';
+  var acs = accts13(), on = acs.filter(function (a) { return String(a['켜기']).toUpperCase() === 'ON'; }).length;
+  h += '<div class="c13"><h2>계좌<span class="r">ON ' + on + ' / ' + acs.length + '</span></h2>' + acs.map(function (a) {
+    var n = a['이름'], s = String(a['켜기']).toUpperCase(), isOn = s === 'ON', tags = '';
+    if (String(a['V1 공유']).toUpperCase() === 'Y') tags += '<span class="tg">V1 공유</span>';
+    if (bk[n]) tags += '<span class="tg w">' + esc(bk[n]) + '</span>';
+    return '<div class="ac13"><div style="display:flex;flex-direction:column;gap:3px;min-width:0"><span class="n">' + esc(n) + tags + '</span>'
+      + '<span class="sd">시드 $<input inputmode="numeric" value="' + esc(Number(numv(a['시드$'])).toLocaleString('en-US')) + '" onchange="setSeed(\'' + esc(n) + '\', this.value)"></span></div>'
+      + '<span class="oo13"><button class="' + (isOn ? 'on' : '') + '" onclick="setOnOff(\'' + esc(n) + '\',\'ON\')">ON</button><button class="' + (!isOn ? 'on off' : '') + '" onclick="setOnOff(\'' + esc(n) + '\',\'OFF\')">OFF</button></span></div>';
+  }).join('') + '<div class="note13">시드 = 한 번 출동에 쓰는 금액 (주문가능금액이 적으면 그만큼만) · V1 공유 계좌는 엔진이 산 수량만 팔고 15:55 ET에 먼저 나옴</div></div>';
+  h += '<details open class="c13 d13"><summary>진입 규칙 · <span class="ok13">' + esc(prof) + '</span> ▾</summary><div style="display:flex;flex-direction:column;gap:5px;margin-top:10px">'
+     + '<div style="font-size:13px">정찰 04:07 ET(18:07 KST)부터 · 10개 게이트 중 하나라도 맞으면 진입 · 하루 최대 ' + (prof === '수익형' ? '3' : '1') + '회 출동</div>'
+     + '<div class="mut13" style="font-size:12px;margin-bottom:4px">위에서 고른 프로필의 기준 (하락 기준 ×' + ((PROFILE_K[prof] || {}).k || 1).toFixed(2) + ')</div>'
+     + GATES.map(function (g) { return '<div class="gt13"><b>' + g.g + '</b><span>' + esc(gateLine(g, prof)) + '</span></div>'; }).join('') + '</div></details>';
+  var rs = (D.rules || []).filter(function (r) { return String(r['엔진']) === 'E_ASN' && String(r['종목']) === 'SOXL' && ['청산', '손실', '시간'].indexOf(r['구분']) >= 0; });
+  h += '<details open class="c13 d13"><summary>청산 규칙 · <span class="ok13">' + esc(prof) + '</span> ▾</summary><div style="margin-top:10px">'
+     + (rs.length ? rs.map(function (r) { return '<div class="li13" style="font-size:13px;align-items:flex-start"><span class="mut13" style="flex:none">' + esc(r['항목']) + '</span><span style="text-align:right">' + esc(r['값']) + (r['설명'] ? '<div class="mut13" style="font-size:11px">' + esc(r['설명']) + '</div>' : '') + '</span></div>'; }).join('')
+        : '<div style="font-size:13px">' + esc(PROFILE_COMMON) + '</div>')
+     + (prof === '수익형' ? '<div class="note13">수익형: 2·3차 출동은 출구 ×0.5</div>' : '')
+     + (rs.length && rs[0]['갱신(KST)'] ? '<div class="note13">서버가 실제로 쓰는 값 · 갱신 ' + esc(rs[0]['갱신(KST)']) + '</div>' : '') + '</div></details>';
+  h += '</div>';
+  /* 보안·기기 (그대로, 아래에 접어 둠) */
+  if (!IN_GAS && conn()) {
+    h += '<details class="c13 d13" style="margin-top:12px"><summary>보안 · 기기 연결 ▾</summary><div style="margin-top:10px">'
+       + '<div class="card"><h2>2단계 인증 (인증앱)' + (D.totp ? '<span class="chip ok">켜짐</span>' : '<span class="chip warn">꺼짐</span>') + '</h2>'
+       + (D.totp ? '<div class="muted" style="font-size:13px">설정 변경은 인증앱 6자리가 필요합니다(10분 유지).</div><div style="margin-top:10px"><button class="btn" onclick="lsSet(\'hq_sess\', null); location.reload()">이 기기 인증 해제</button></div>'
+                 : '<div class="muted" style="font-size:13px">켜면 연결 코드가 새어나가도 인증앱 없이는 설정을 바꿀 수 없습니다.</div><div id="totpBox" style="margin-top:10px"><button class="btn pri" onclick="totpEnroll()">2단계 인증 켜기</button></div>') + '</div>'
+       + (D.totp ? devCard() : '')
+       + '<div class="card"><h2>다른 기기 연결</h2><div class="muted" style="font-size:13px">폰·태블릿에서 QR을 찍으면 연결됩니다. 남에게 보여주지 마세요.</div><div id="qrBox" style="margin-top:10px"></div>'
+       + '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn pri" onclick="showQR()">QR 보기</button><button class="btn" onclick="hideQR()">숨기기</button><button class="btn" onclick="forgetConn()">이 기기 연결 해제</button></div></div>'
+       + '</div></details>';
+  }
+  document.getElementById('cfg').innerHTML = h;
+  if (!IN_GAS && D.totp && document.getElementById('cfg').classList.contains('on')) loadDevs();
+}
+
+function renderAna13() {
+  var ds = engDays13(), tot = realTot13();
+  var w = ds.filter(function (d) { return d.p > 0; }).length, l = ds.filter(function (d) { return d.p < 0; }).length;
+  var worst = ds.reduce(function (m, d) { return d.p < m ? d.p : m; }, 0);
+  var h = '<div class="g13">';
+  h += '<div class="c13 w2"><div class="mut13" style="font-size:12px">실전 누적 손익</div><div class="tot13 ' + cls13(tot) + '">' + signed(tot) + '</div>'
+     + '<div class="kp13"><div><span>매매한 날</span><b>' + ds.length + '일</b></div><div><span>승 · 패</span><b>' + w + ' · ' + l + '</b></div><div><span>최대 손실일</span><b class="' + cls13(worst) + '">' + (worst < 0 ? '−$' + Math.round(-worst) : '—') + '</b></div></div></div>';
+  var bd = ds.slice(0, 20).reverse(), mx = bd.reduce(function (m, d) { return Math.max(m, Math.abs(d.p)); }, 0) || 1;
+  h += '<div class="c13"><h2>날짜별 손익</h2>' + (bd.length ? '<div class="bars13">' + bd.map(function (d) {
+      var hh = Math.max(2, Math.round(Math.abs(d.p) / mx * 50));
+      return '<div class="b" title="' + esc(d.d) + ' ' + signed(d.p) + '" style="justify-content:' + (d.p >= 0 ? 'flex-end;padding-bottom:55px' : 'flex-start;padding-top:55px') + '"><i style="height:' + hh + 'px;background:' + (d.p >= 0 ? 'var(--ok)' : 'var(--bad)') + '"></i></div>';
+    }).join('') + '</div><div class="bl13">' + bd.map(function (d) { return '<span>' + esc(d.d.slice(5).replace('-', '/')) + '</span>'; }).join('') + '</div>' : '<div class="mut13">아직 기록 없음</div>') + '</div>';
+  h += '<div class="c13"><h2>일일 결과</h2>' + (ds.length ? '<div class="li13 t"><span>합계 · ' + ds.length + '일</span><b class="' + cls13(tot) + '">' + signed(tot) + '</b></div>'
+     + ds.map(function (d) { return '<div class="li13"><span>' + esc(d.d.slice(5).replace('-', '/')) + ' · ' + esc(d.res || '') + '</span><b class="p ' + cls13(d.p) + '">' + signed(d.p) + '</b></div>'; }).join('') : '<div class="mut13">아직 기록 없음</div>') + '</div>';
+  /* 계좌별 성과 (계좌결과 실전 · 1·2호기 실적 포함) */
+  var by = {};
+  (D.results || []).forEach(function (r) {
+    if (r['구분'] !== '실전' || numv(r['매매수']) <= 0) return;
+    var x = by[r['계좌']] = by[r['계좌']] || { a: r['계좌'], n: 0, w: 0, p: 0, inv: 0 };
+    var p = numv(r['실현손익$']); x.n++; if (p > 0) x.w++; x.p += p; x.inv += numv(r['투입금$']);
+  });
+  var rows = Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return b.p - a.p; });
+  accts13().forEach(function (a) { if (!by[a['이름']] && String(a['켜기']).toUpperCase() === 'ON') rows.push({ a: a['이름'], n: 0, w: 0, p: null, inv: 0 }); });
+  var tn = 0, tw = 0, tp = 0; rows.forEach(function (x) { tn += x.n; tw += x.w; tp += x.p || 0; });
+  h += '<details open class="c13 d13 w2"><summary>계좌별 성과 ▾</summary><div style="overflow-x:auto;margin-top:8px"><table class="at13"><tr><th>계좌</th><th>출동</th><th>승·패</th><th>손익</th><th>수익률</th></tr>'
+     + rows.map(function (x) {
+         if (x.p == null) return '<tr><td class="mut13"><b>' + esc(x.a) + '</b></td><td class="mut13">0</td><td class="mut13">—</td><td class="mut13">기록 없음</td><td class="mut13">—</td></tr>';
+         var r = x.inv ? x.p / x.inv * 100 : null;
+         return '<tr><td><b>' + esc(x.a) + '</b></td><td>' + x.n + '</td><td>' + x.w + '·' + (x.n - x.w) + '</td><td class="' + cls13(x.p) + '"><b>' + signed(x.p) + '</b></td><td class="' + cls13(r || 0) + '">' + (r == null ? '—' : (r >= 0 ? '+' : '−') + Math.abs(r).toFixed(2) + '%') + '</td></tr>';
+       }).join('')
+     + '<tr class="t"><td>합계</td><td>' + tn + '</td><td>' + tw + '·' + (tn - tw) + '</td><td class="' + cls13(tp) + '">' + signed(tp) + '</td><td></td></tr></table></div>'
+     + '<div class="note13">수익률 = 손익 ÷ 투입금 · 시드가 큰 계좌일수록 금액이 큼 · 최근 ' + (D.days || 60) + '일</div></details>';
+  h += '</div>';
+  document.getElementById('ana').innerHTML = h;
 }
 
 function drawCharts() {
