@@ -274,8 +274,8 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = '25200a73576d';
-var VERSION = 'v12.23e';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
+var BUILD = 'ea1192e967c4';
+var VERSION = 'v12.23f';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
 (function () {
   var v = VERSION.indexOf('__') === 0 ? 'dev' : VERSION, fp = BUILD.indexOf('__') === 0 ? '' : BUILD.slice(0, 4);
   var el = document.getElementById('ver'); el.textContent = v + (fp ? ' · ' + fp : '');
@@ -1139,7 +1139,7 @@ function acctTableCard() {
   return '<div class="card"><h2>계좌별 성과 · 누적 손익 순</h2>'
     + '<div class="fchips">' + ['전체', '30일'].map(function (v) { return chip('p', AT_P, v); }).join('') + '<span style="width:8px"></span>' + ['전체', 'SOXL', 'TQQQ'].map(function (v) { return chip('s', AT_S, v); }).join('') + (ENG === 'E_ASNS' ? '<span class="muted" style="font-size:12px;margin-left:6px">짝 단위 (SOXL = SOXL+SOXS · TQQQ = TQQQ+SQQQ)</span>' : '') + '</div>'
     + acctTable('실전')
-    + (ENG === 'E_ASNS' ? '' : '<details class="pcmp"><summary>그림자 계좌 (가상) ▾</summary>' + acctTable('그림자') + '</details>')   // [Case 231c] 그림자는 E_ASN 단타에만
+    + ''  /* [Case 252f] 그림자 계좌(가상) 숨김 */    // [Case 231c] 그림자는 E_ASN 단타에만
     + '<div class="note">출동 수익률 = 그날 손익 ÷ 그날 투입금. ' + '회당 평균 = 출동 수익률 평균. 합계 = 날마다 전체 손익 ÷ 전체 투입금을 이어 붙인 복리. 운용 30일·출동 5회 미만은 "기록 부족". 손익은 수수료 전 · "전체"는 최근 ' + (D.days || 60) + '일.</div>'
     + (anyInv ? '' : '<div class="note warn">투입금 기록은 VM 결산 업데이트 뒤부터 채워집니다 (그 전엔 평균 투입금·수익률 "—").</div>')
     + '</div>';
