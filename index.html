@@ -274,8 +274,8 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = '4598b6682817';
-var VERSION = 'v12.23d';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
+var BUILD = '25200a73576d';
+var VERSION = 'v12.23e';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
 (function () {
   var v = VERSION.indexOf('__') === 0 ? 'dev' : VERSION, fp = BUILD.indexOf('__') === 0 ? '' : BUILD.slice(0, 4);
   var el = document.getElementById('ver'); el.textContent = v + (fp ? ' · ' + fp : '');
@@ -1195,7 +1195,7 @@ function renderAna() {
     { h: '청산', f: function (r) { return two(shortOut(r['청산(엔진)']), shortOut(r['청산(봇)'])); } },
     { h: '메모', f: function (r) { return esc(r['메모'] || ''); }, wrap: true }
   ], sh) : '<div class="muted">아직 기록 없음</div>') + '<div class="note">정찰 수는 시세 틱 차이로 흔히 달라 참고만 · 일치 판정 = 게이트·진입·청산</div></div>';
-  h += '<details class="pcmp" style="margin-bottom:12px"><summary>🧪 스윙 모의 (장 끝난 뒤 계산 · 참고 · 주문 없음) ▾</summary>'   // [Case 231] 접기
+  if (false) h += '<details class="pcmp" style="margin-bottom:12px"><summary>🧪 스윙 모의 (장 끝난 뒤 계산 · 참고 · 주문 없음) ▾</summary>'   // [Case 231] 접기
      + pairCard('pair', 'SOXL', 'SOXL 균형형 + SOXS 안전형', 'K_VR')   // [Case 221] SOXL 스윙 모의
      + pairCard('pair_tq', 'TQQQ', 'TQQQ 균형형 + SQQQ 안전형', '엔진 TQQQ')   // [Case 222] TQQQ 스윙 모의
      + '</details>';
