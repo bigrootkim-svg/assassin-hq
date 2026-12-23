@@ -317,6 +317,32 @@
   .dl13.a { border-top: 1px dashed var(--line); } .dl13.a:first-of-type { border-top: 0; }
   .grp13 > summary { font-weight: 600; } .gi13 { padding-left: 12px; border-left: 2px solid var(--line); margin: 2px 0 6px 4px; }
   .more13 > summary { text-align: center; font-size: 13px; color: var(--sub); padding: 10px 0 2px; font-weight: 600; }
+  /* [Case 265] */
+  .tl13 { display: flex; flex-direction: column; gap: 6px; }
+  .tlbar { position: relative; height: 6px; border-radius: 3px; background: #34342f; }
+  .tlbar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: linear-gradient(90deg, #4cc38a, #7fdcae); }
+  .tlbar b { position: absolute; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px rgba(76,195,138,.35); }
+  .tlpts { position: relative; height: 30px; }
+  .tlpts span { position: absolute; transform: translateX(-50%); font-size: 10px; color: #b9b7ae; white-space: nowrap; text-align: center; line-height: 1.25; }
+  .tlpts span:first-child { transform: none; text-align: left; } .tlpts span:last-child { transform: translateX(-100%); text-align: right; }
+  .tlpts em { display: block; font-style: normal; font-size: 12px; font-weight: 700; color: #f4f3ef; }
+  .tlcap { font-size: 10px; color: #8d8b83; }
+  .tothd13 { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
+  .spk13 { width: 46%; max-width: 260px; height: 64px; flex: none; }
+  .acg13 { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+  .acg13 div { background: var(--chip); border-radius: 12px; padding: 10px 12px; display: grid; grid-template-columns: 1fr auto; row-gap: 2px; }
+  .acg13 b { font-size: 14px; } .acg13 span { font-size: 12px; color: var(--sub); grid-column: 1; } .acg13 i { font-style: normal; font-size: 13px; font-weight: 700; grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+  .acg13 div.off { opacity: .45; } .acg13 div.wb { box-shadow: inset 0 0 0 1.5px #e2b04a; }
+  .tb13 { width: 100%; border-collapse: collapse; font-size: 13px; } .tb13 th { text-align: left; font-weight: 500; color: var(--sub); font-size: 11px; padding: 4px 0; border-bottom: 1px solid var(--line); }
+  .tb13 td { padding: 7px 0; border-bottom: 1px solid var(--line); } .tb13 th:not(:first-child), .tb13 td:not(:first-child) { text-align: right; }
+  body.v13 .c13 h2 { font-size: 15px; letter-spacing: -.2px; }
+  .acr13 { display: grid; grid-template-columns: 1fr; column-gap: 24px; }
+  @media (min-width: 600px) { .acr13 { grid-template-columns: 1fr 1fr; } }
+  .pdesc13 { font-size: 12.5px; background: var(--chip); border-radius: 10px; padding: 8px 10px; margin-top: 10px; line-height: 1.45; }
+  .gt13 { align-items: flex-start; } .gy13 { margin-left: auto; flex: none; font-style: normal; font-weight: 700; font-size: 12px; text-align: right; min-width: 44px; color: var(--ink); }
+  .gy13 small { display: block; font-weight: 400; font-size: 10px; color: var(--sub); } .gy13.g { color: var(--ok); } .gy13.b { color: var(--bad); } .gy13.n { color: var(--sub); }
+
+
   .note13 { font-size: 12px; color: var(--sub); margin-top: 8px; }
 </style>
 </head>
@@ -355,8 +381,8 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = '9aa4ea203412';
-var VERSION = 'v12.23t';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
+var BUILD = '432dd8c4caa1';
+var VERSION = 'v12.23u';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
 (function () {
   var v = VERSION.indexOf('__') === 0 ? 'dev' : VERSION, fp = BUILD.indexOf('__') === 0 ? '' : BUILD.slice(0, 4);
   var el = document.getElementById('ver'); el.textContent = document.body.classList.contains('v13') ? v : v + (fp ? ' · ' + fp : '');   // [Case 260] v13: 버전만
@@ -1544,11 +1570,56 @@ function since13() {   // [Case 256] 실전 누적 기간 = 첫 매매일부터 
   var f = ds[ds.length - 1].d, n = dayDiff(f, todayKst()) + 1;
   return f.slice(0, 4) + '.' + f.slice(5, 7) + '.' + f.slice(8, 10) + '부터 · ' + n + '일째';
 }
+/* [Case 265] 보강: 오늘 일정 타임라인 · 누적 곡선 · 계좌 현황 · 게이트별 성과 */
+function etNow13() { return new Date(new Date().toLocaleString('en-US', { timeZone: 'America/New_York' })); }
+function sched13() {
+  var et = etNow13(), k = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Seoul' }));
+  var off = Math.round((k - et) / 3600000);
+  var mn = et.getHours() * 60 + et.getMinutes();
+  var lab = function (h, m) { var x = (h + off) % 24; return (x < 10 ? '0' : '') + x + ':' + (m < 10 ? '0' : '') + m; };
+  var pts = [[4, 7, '정찰 시작'], [8, 15, '거시 컷오프'], [9, 30, '본장 개장'], [15, 56, '강제 청산']];
+  var pos = Math.max(0, Math.min(100, (mn - 240) / 720 * 100)), live = mn >= 240 && mn < 960;
+  return '<div class="tl13"><div class="tlbar"><i style="width:' + pos.toFixed(1) + '%"></i>' + (live ? '<b style="left:' + pos.toFixed(1) + '%"></b>' : '') + '</div><div class="tlpts">'
+    + pts.map(function (q) { var x = ((q[0] * 60 + q[1]) - 240) / 720 * 100; return '<span style="left:' + x.toFixed(1) + '%"><em>' + lab(q[0], q[1]) + '</em>' + q[2] + '</span>'; }).join('')
+    + '</div><div class="tlcap">' + (live ? '지금 장중' : '지금 장 밖') + ' · 한국 시간' + (off === 13 ? ' (서머타임)' : '') + '</div></div>';
+}
+function spark13(ds, w, hgt) {
+  var a = ds.slice().reverse(), c = 0, pts = [[0, 0]];
+  a.forEach(function (d, i) { c += d.p; pts.push([i + 1, c]); });
+  if (pts.length < 2) return '';
+  var ys = pts.map(function (p) { return p[1]; }), mn = Math.min.apply(null, ys), mx = Math.max.apply(null, ys), rg = (mx - mn) || 1;
+  var X = function (i) { return (i / (pts.length - 1) * (w - 8) + 4).toFixed(1); }, Y = function (v) { return (hgt - 6 - (v - mn) / rg * (hgt - 12)).toFixed(1); };
+  var line = pts.map(function (p, i) { return (i ? 'L' : 'M') + X(p[0]) + ' ' + Y(p[1]); }).join(' ');
+  var last = pts[pts.length - 1][1], col = last >= 0 ? 'var(--ok)' : 'var(--bad)';
+  return '<svg class="spk13" viewBox="0 0 ' + w + ' ' + hgt + '" preserveAspectRatio="none"><line x1="0" x2="' + w + '" y1="' + Y(0) + '" y2="' + Y(0) + '" stroke="var(--line)" stroke-dasharray="3 3"/>'
+    + '<path d="' + line + ' L' + X(pts.length - 1) + ' ' + Y(0) + ' L' + X(0) + ' ' + Y(0) + ' Z" fill="' + col + '" opacity=".10"/><path d="' + line + '" fill="none" stroke="' + col + '" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>'
+    + '<circle cx="' + X(pts.length - 1) + '" cy="' + Y(last) + '" r="3.5" fill="' + col + '"/></svg>';
+}
+function acctCard13() {
+  var acs = accts13(), bk = soxl13().blocked || {}, on = acs.filter(function (a) { return String(a['켜기']).toUpperCase() === 'ON'; });
+  var seed = on.reduce(function (s, a) { return s + numv(a['시드$']); }, 0);
+  var pl = {}; (D.results || []).forEach(function (r) { if (r['구분'] === '실전') pl[r['계좌']] = (pl[r['계좌']] || 0) + numv(r['실현손익$']); });
+  return '<div class="c13 w2"><h2>계좌 현황<span class="r">ON ' + on.length + ' / ' + acs.length + ' · 시드 $' + Math.round(seed).toLocaleString() + '</span></h2><div class="acg13">'
+    + acs.map(function (a) {
+        var n = a['이름'], isOn = String(a['켜기']).toUpperCase() === 'ON', b = bk[n], p = pl[n];
+        return '<div class="' + (isOn ? (b ? 'wb' : '') : 'off') + '"><b>' + esc(n) + '</b><span>' + (isOn ? (b ? '⚠️ 매수 막힘' : '시드 $' + Math.round(numv(a['시드$'])).toLocaleString()) : 'OFF') + '</span>'
+          + (p != null && isOn ? '<i class="' + cls13(p) + '">' + signed(p) + '</i>' : '<i class="mut13">—</i>') + '</div>';
+      }).join('') + '</div></div>';
+}
+function gateCard13(ds) {
+  var g = {}; ds.forEach(function (d) { var m = String(d.gate || d.res || '').match(/BG\d|G\d/); var k = m ? m[0] : '기록 없음'; var x = g[k] = g[k] || { n: 0, w: 0, p: 0 }; x.n++; if (d.p > 0) x.w++; x.p += d.p; });
+  var ks = Object.keys(g).sort(function (a, b) { return g[b].n - g[a].n; });
+  return '<div class="c13"><h2>게이트별 성과<span class="r">어떤 진입이 벌었나</span></h2>' + (ks.length ? '<table class="tb13"><tr><th>게이트</th><th>진입</th><th>승률</th><th>손익</th></tr>'
+    + ks.map(function (k) { var x = g[k]; return '<tr><td><b>' + esc(k) + '</b></td><td>' + x.n + '</td><td>' + Math.round(x.w / x.n * 100) + '%</td><td class="' + cls13(x.p) + '">' + signed(x.p) + '</td></tr>'; }).join('') + '</table>' : '<div class="mut13">아직 기록 없음</div>')
+    + '<div class="note13">1년 리플레이에선 G2·G1·G3가 강하고 G4·BG5가 약함 — 보완 조건 시험 예정</div></div>';
+}
 function totCard13() {
   var ds = engDays13(), tot = realTot13(), h = '';
   var w = ds.filter(function (d) { return d.p > 0; }).length, l = ds.filter(function (d) { return d.p < 0; }).length;
   var worst = ds.reduce(function (m, d) { return d.p < m ? d.p : m; }, 0);
-  h += '<div class="c13 w2"><div class="mut13" style="font-size:12px">실전 누적 손익</div><div class="tot13 ' + cls13(tot) + '">' + signed(tot) + '</div>'
+  var wr = ds.length ? Math.round(w / ds.length * 100) : 0, avg = ds.length ? tot / ds.length : 0;
+  h += '<div class="c13 w2"><div class="tothd13"><div><div class="mut13" style="font-size:12px">실전 누적 손익</div><div class="tot13 ' + cls13(tot) + '">' + signed(tot) + '</div>'
+     + '<div class="mut13" style="font-size:12px">승률 ' + wr + '% · 매매한 날 평균 ' + signed(avg) + '</div></div>' + spark13(ds, 220, 64) + '</div>'
      + '<div class="kp13 k4"><div><span>시작일</span><b>' + (ds.length ? esc(ds[ds.length - 1].d.slice(2).replace(/-/g, '.')) : '—') + '</b></div><div><span>매매한 날</span><b>' + ds.length + '일</b></div><div><span>승 · 패</span><b>' + w + ' · ' + l + '</b></div><div><span>최대 손실일</span><b class="' + cls13(worst) + '">' + (worst < 0 ? '−$' + Math.round(-worst) : '—') + '</b></div></div></div>';
   return h;
 }
@@ -1578,9 +1649,11 @@ function renderLive13(age) {
   h += '<div class="hero13 w2"><div class="st"><i class="' + (bad ? 'b' : (al.length ? 'w' : '')) + '"></i>' + (bad ? '점검 필요' : '가동 정상') + ' · VM 신호 ' + (age == null ? '없음' : age + '분 전') + '</div>'
      + '<div style="display:flex;flex-direction:column;gap:4px"><div class="lb">지금 단계</div><div class="big">' + esc(stage) + '</div><div class="sm">' + esc(sub) + '</div>'
      + (x.legs && x.legs.length ? '<div class="sm" style="opacity:.9">' + legRows(x.legs, x.pos).replace(/class="muted"/g, 'style="color:#b9b7ae"') + '</div>' : '') + '</div>'
-     + '<div class="mini13"><div><span>실전 계좌</span><b>' + on + '</b></div><div><span>프로필</span><b>' + esc(st['프로필'] || '—') + '</b></div><div><span>신규진입</span><b style="color:' + (halt ? '#ff8a80' : '#7fdcae') + '">' + (halt ? '정지' : '허용') + '</b></div></div></div>';
+     + '<!--TL13--><div class="mini13"><div><span>실전 계좌</span><b>' + on + '</b></div><div><span>프로필</span><b>' + esc(st['프로필'] || '—') + '</b></div><div><span>신규진입</span><b style="color:' + (halt ? '#ff8a80' : '#7fdcae') + '">' + (halt ? '정지' : '허용') + '</b></div></div></div>';
+  h = h.replace('<!--TL13-->', sched13());
   h += totCard13();   // [Case 257] 분석의 실전 누적 카드를 현황으로 (최근 매매 칸은 뺌)
-  h += '<div class="c13' + (al.length ? (bad ? ' alb13 w2' : ' alw13 w2') : '') + '"><h2>' + (al.length ? (bad ? '⚠️ ' : '🔔 ') : '') + '알림' + (al.length ? '<span class="r">' + al.length + '건</span>' : '') + '</h2>' + (al.length ? al.map(function (a) { return '<div class="li13" style="font-size:13px"><span class="' + (a[0] === 'bad' ? 'bad13' : '') + '">' + esc(a[1]) + '</span></div>'; }).join('') : '<div class="mut13" style="font-size:13px">특이 사항 없음</div>') + '</div>';
+  h += '<div class="c13' + (al.length ? (bad ? ' alb13 w2' : ' alw13 w2') : ' w2') + '"><h2>' + (al.length ? (bad ? '⚠️ ' : '🔔 ') : '') + '알림' + (al.length ? '<span class="r">' + al.length + '건</span>' : '') + '</h2>' + (al.length ? al.map(function (a) { return '<div class="li13" style="font-size:13px"><span class="' + (a[0] === 'bad' ? 'bad13' : '') + '">' + esc(a[1]) + '</span></div>'; }).join('') : '<div class="mut13" style="font-size:13px">특이 사항 없음</div>') + '</div>';
+  h += acctCard13();   // [Case 265] 알림 다음
   /* 점검 정보 (평소엔 접어 둠 — 예전 현황의 출동 준비·직전 결산·서비스·이벤트) */
   var allEv = (D.events || []).filter(function (e) { return !evNoise(e) && !isSwEv(e); }).slice(0, 15);
   h += '<details class="c13 d13 w2"><summary>점검 정보 ▾</summary><div style="margin-top:10px">'
@@ -1599,31 +1672,36 @@ function devUnauth13() {   // [Case 257] 전에는 이 폰의 열쇠만 지우�
 }
 function setEntry13(v) { setSetting('신규진입 정지', v === '정지' ? 'ON' : 'OFF'); }
 var SHOW_SEC13 = false;
+var GATE_YR13 = { G1: [32, 94], G2: [32, 100], G3: [19, 95], G4: [30, 70], G5: [2, 100], BG1: [5, 100], BG2: [4, 100], BG3: [8, 100], BG4: [1, 0], BG5: [9, 78] };   // [Case 265] base_y 1년 리플레이
 function renderCfg13() {
   var st = D.settings || {}, prof = String(st['프로필'] || '균형형'), halt = String(st['신규진입 정지'] || 'OFF').toUpperCase() === 'ON', bk = soxl13().blocked || {};
   var h = pendCard() + '<div class="g13">';
-  h += '<div class="c13"><h2>운용</h2>'
+  h += '<div class="c13 w2"><h2>운용</h2>'
      + '<div class="mut13" style="font-size:12px;margin-bottom:6px">프로필</div><div class="seg13">' + ['안전형', '균형형', '수익형'].map(function (p) { return '<button class="' + (p === prof ? 'on' : '') + '" onclick="setSetting(\'프로필\',\'' + p + '\')">' + p + '</button>'; }).join('') + '</div>'
      + '<div class="set13"><span>모드</span><span class="oo13">' + ['모의', '실전'].map(function (m) { var o = String(st['모드 SOXL']) === m; return '<button class="' + (o ? 'on' + (m === '실전' ? ' dg' : ' off') : '') + '" onclick="setSetting(\'모드 SOXL\',\'' + m + '\')">' + m + '</button>'; }).join('') + '</span></div>'
      + '<div class="set13"><span>신규진입</span><span class="oo13">' + ['허용', '정지'].map(function (m) { var o = (m === '정지') === halt; return '<button class="' + (o ? 'on' + (m === '정지' ? ' dg' : '') : '') + '" onclick="setEntry13(\'' + m + '\')">' + m + '</button>'; }).join('') + '</span></div>'
+     + '<div class="pdesc13">' + ({ '안전형': '🛡️ 안전형 — 더 깊이 빠졌을 때만(하락 기준 ×1.75) · 하루 1회', '균형형': '⚖️ 균형형 — 기본 기준 · 하루 1회 출동', '수익형': '🚀 수익형 — 균형형과 같은 첫 출동 + 2·3차 추가 출동(목표 절반) · 하루 최대 3회' }[prof] || '') + '</div>'
      + '<div class="note13">바꾼 설정은 장 밖(10:30 KST 이후) · 무보유일 때 반영</div></div>';
   var acs = accts13(), on = acs.filter(function (a) { return String(a['켜기']).toUpperCase() === 'ON'; }).length;
-  h += '<div class="c13"><h2>계좌<span class="r">ON ' + on + ' / ' + acs.length + '</span></h2>' + acs.map(function (a) {
+  var seedOn = acs.filter(function (a) { return String(a['켜기']).toUpperCase() === 'ON'; }).reduce(function (t, a) { return t + numv(a['시드$']); }, 0);
+  h += '<div class="c13 w2"><h2>계좌<span class="r">ON ' + on + ' / ' + acs.length + ' · 시드 합계 $' + Math.round(seedOn).toLocaleString() + '</span></h2><div class="acr13">' + acs.map(function (a) {
     var n = a['이름'], s = String(a['켜기']).toUpperCase(), isOn = s === 'ON', tags = '';
     if (String(a['V1 공유']).toUpperCase() === 'Y') tags += '<span class="tg">V1 공유</span>';
     if (bk[n]) tags += '<span class="tg w">' + esc(bk[n]) + '</span>';
     return '<div class="ac13"><div style="display:flex;flex-direction:column;gap:3px;min-width:0"><span class="n">' + esc(n) + tags + '</span>'
       + '<span class="sd">시드 $<input inputmode="numeric" value="' + esc(Number(numv(a['시드$'])).toLocaleString('en-US')) + '" onchange="setSeed(\'' + esc(n) + '\', this.value)"></span></div>'
       + '<span class="oo13"><button class="' + (isOn ? 'on' : '') + '" onclick="setOnOff(\'' + esc(n) + '\',\'ON\')">ON</button><button class="' + (!isOn ? 'on off' : '') + '" onclick="setOnOff(\'' + esc(n) + '\',\'OFF\')">OFF</button></span></div>';
-  }).join('') + '<div class="note13">시드 = 한 번 출동에 쓰는 금액 (주문가능금액이 적으면 그만큼만) · V1 공유 계좌는 엔진이 산 수량만 팔고 15:55 ET에 먼저 나옴</div></div>';
+  }).join('') + '</div><div class="note13">시드 = 한 번 출동에 쓰는 금액 (주문가능금액이 적으면 그만큼만) · V1 공유 계좌는 엔진이 산 수량만 팔고 15:55 ET에 먼저 나옴</div></div>';
   h += '<details open class="c13 d13"><summary>진입 규칙 · <span class="ok13">' + esc(prof) + '</span> ▾</summary><div style="display:flex;flex-direction:column;gap:5px;margin-top:10px">'
      + '<div style="font-size:13px">정찰 04:07 ET(18:07 KST)부터 · 10개 게이트 중 하나라도 맞으면 진입 · 하루 최대 ' + (prof === '수익형' ? '3' : '1') + '회 출동</div>'
      + '<div class="mut13" style="font-size:12px;margin-bottom:4px">위에서 고른 프로필의 기준 (하락 기준 ×' + ((PROFILE_K[prof] || {}).k || 1).toFixed(2) + ')</div>'
-     + GATES.map(function (g) { return '<div class="gt13"><b>' + g.g + '</b><span>' + esc(gateLine(g, prof)) + '</span></div>'; }).join('') + '</div></details>';
+     + GATES.map(function (g) { var y = GATE_YR13[g.g]; return '<div class="gt13"><b>' + g.g + '</b><span>' + esc(gateLine(g, prof)) + '</span>' + (y ? '<em class="gy13 ' + (y[1] >= 90 ? 'g' : (y[1] >= 80 ? '' : 'b')) + '">' + y[1] + '%<small>' + y[0] + '회</small></em>' : '<em class="gy13 n">—</em>') + '</div>'; }).join('')
+     + '<div class="note13">오른쪽 = 1년 리플레이(균형형) 게이트별 승률 · 진입 횟수</div></div></details>';
   var rs = (D.rules || []).filter(function (r) { return String(r['엔진']) === 'E_ASN' && String(r['종목']) === 'SOXL' && ['청산', '손실', '시간'].indexOf(r['구분']) >= 0; });
   h += '<details open class="c13 d13"><summary>청산 규칙 · <span class="ok13">' + esc(prof) + '</span> ▾</summary><div style="margin-top:10px">'
      + (rs.length ? rs.map(function (r) { return '<div class="li13" style="font-size:13px;align-items:flex-start"><span class="mut13" style="flex:none">' + esc(r['항목']) + '</span><span style="text-align:right">' + esc(r['값']) + (r['설명'] ? '<div class="mut13" style="font-size:11px">' + esc(r['설명']) + '</div>' : '') + '</span></div>'; }).join('')
-        : '<div style="font-size:13px">' + esc(PROFILE_COMMON) + '</div>')
+        : [['🔥 익절 점화', '+1.25% 닿으면 보존선 잠금'], ['📈 단계 올림', '+1.70% 닿으면 보존선 +1.50%'], ['🎯 상한', '+2% 즉시 익절'], ['🛡️ 안전망', 'QQQ 급락 시 (08:15 ET 이후)'],
+           ['🧱 바닥', '−12% 손절'], ['🕒 15:00 ET', 'VWAP 위면 익절'], ['🔔 장마감', '15:56 ET (05:56 KST) 무조건 청산']].map(function (x) { return '<div class="li13" style="font-size:13px"><span class="mut13">' + x[0] + '</span><span>' + x[1] + '</span></div>'; }).join(''))   // [Case 265] 문단 → 항목
      + (prof === '수익형' ? '<div class="note13">수익형: 2·3차 출동은 출구 ×0.5</div>' : '')
      + (rs.length && rs[0]['갱신(KST)'] ? '<div class="note13">서버가 실제로 쓰는 값 · 갱신 ' + esc(rs[0]['갱신(KST)']) + '</div>' : '') + '</div></details>';
   h += '</div>';
@@ -1727,7 +1805,7 @@ function renderAna13() {
        }).join('')
      + '<tr class="t"><td>합계</td><td>' + tn + '</td><td>' + tw + '·' + (tn - tw) + '</td><td class="' + cls13(tp) + '">' + signed(tp) + '</td><td></td></tr></table></div>'
      + '<div class="note13">수익률 = 손익 ÷ 투입금 · 시드가 큰 계좌일수록 금액이 큼 · 첫 매매일부터 전체</div></details>';
-  h += daily + chart;   // [Case 260] 계좌별 성과 맨 위 → 일일 결과 → 날짜별 손익
+  h += daily + chart + gateCard13(ds);   // [Case 265] 게이트별 성과 추가
   h += '</div>';
   document.getElementById('ana').innerHTML = h;
 }
