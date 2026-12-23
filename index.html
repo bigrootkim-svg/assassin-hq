@@ -251,7 +251,8 @@
       </div>
       <button class="refresh" onclick="load()" aria-label="새로고침">↻</button>
     </div>
-    <div class="engsw" id="engsw">
+    <!-- [Case 253] E_ASNS 정지(12/23) → 엔진 고르기 숨김 · 다시 보이려면 SHOW_ASNS = true -->
+    <div class="engsw" id="engsw" style="display:none">
       <button data-e="E_ASN" onclick="setEng('E_ASN')">E_ASN 롱</button>
       <button data-e="E_ASNS" onclick="setEng('E_ASNS')">E_ASNS 롱/숏</button>
     </div>
@@ -274,8 +275,8 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = '72eb06053573';
-var VERSION = 'v12.23k';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
+var BUILD = 'ae927714c57f';
+var VERSION = 'v12.23l';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
 (function () {
   var v = VERSION.indexOf('__') === 0 ? 'dev' : VERSION, fp = BUILD.indexOf('__') === 0 ? '' : BUILD.slice(0, 4);
   var el = document.getElementById('ver'); el.textContent = v + (fp ? ' · ' + fp : '');
@@ -451,7 +452,8 @@ function load() {
 }
 
 /* [Case 230] 엔진 전환 — 같은 앱·같은 시트, 계좌 탭 '엔진' 칸(빈칸 = E_ASN)으로 나눠 봄. 마지막 선택은 이 기기에 기억 */
-var ENG = lsGet('hq_eng') === 'E_ASNS' ? 'E_ASNS' : 'E_ASN';
+var SHOW_ASNS = false;   // [Case 253] E_ASNS 숨김 (정지 중)
+var ENG = SHOW_ASNS && lsGet('hq_eng') === 'E_ASNS' ? 'E_ASNS' : 'E_ASN';
 function setEng(e) { if (e === ENG) return; ENG = e; lsSet('hq_eng', e); AT_S = '전체'; if (D) render(); window.scrollTo(0, 0); }
 function acctEng(a) { return String(a['엔진'] || '').trim().toUpperCase() === 'E_ASNS' ? 'E_ASNS' : 'E_ASN'; }
 function engView() {
