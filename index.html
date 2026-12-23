@@ -274,8 +274,8 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = 'ca3ecefe3452';
-var VERSION = 'v12.23j';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
+var BUILD = '72eb06053573';
+var VERSION = 'v12.23k';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
 (function () {
   var v = VERSION.indexOf('__') === 0 ? 'dev' : VERSION, fp = BUILD.indexOf('__') === 0 ? '' : BUILD.slice(0, 4);
   var el = document.getElementById('ver'); el.textContent = v + (fp ? ' · ' + fp : '');
@@ -1235,6 +1235,14 @@ function renderAna() {
   };
   var engRes = function (r) { var n = numv(r['출동수']); return n > 0 && r['계좌 합계 실전$'] !== '' && r['계좌 합계 실전$'] != null ? esc(r['결과']) : (n > 0 ? '출동 ' + n + '회' : esc(r['결과'] || '무매매')); };
   var pctTxt = function (v) { return v === '' || v == null ? '' : (numv(v) >= 0 ? '+' : '−') + Math.abs(numv(v)).toFixed(2) + '%'; };
+  /* [Case 252k] 맨 위 합계 줄 (E_ASN 종목 줄의 실전 계좌 합계를 모두 더함 = 계좌별 성과 합계와 같음) */
+  (function () {
+    var t = 0, n = 0, days = {}, sy = {};
+    dl.forEach(function (r) { var b = String(r['봇']); if (b.indexOf('E_ASN/') !== 0) return; var v = r['계좌 합계 실전$']; if (v === '' || v == null) return;
+      t += numv(v); n += numv(r['출동수']); if (numv(r['출동수']) > 0) { days[r['날짜']] = 1; sy[b.split('/')[1]] = 1; } });
+    if (Object.keys(days).length) dl = [{ '날짜': '합계', '봇': Object.keys(sy).join('+'), '결과': '매매 ' + Object.keys(days).length + '일', '출동수': n,
+      '당일 실전$': Math.round(t * 100) / 100, '실전 누적$': Math.round(t * 100) / 100 }].concat(dl);
+  })();
   h += '<div class="card"><h2>봇 일일 결과</h2>' + (dl.length ? tbl([
     { h: '날짜', lead: true, wrap: true, f: function (r) { return esc(r['날짜']) + ' · ' + botName(r); } },   // [Case 231i] 600px 근처 5px 넘침
     { h: '결과', f: function (r) { return isEng(r) ? (r['계좌 합계 실전$'] !== '' && r['계좌 합계 실전$'] != null ? engRes(r) : '<span class="muted">' + engRes(r) + '</span>') : esc(r['결과']); } },
