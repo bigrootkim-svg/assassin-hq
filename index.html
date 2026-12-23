@@ -274,8 +274,8 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = 'ed1a5c3ae1d2';
-var VERSION = 'v12.23c';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
+var BUILD = '4598b6682817';
+var VERSION = 'v12.23d';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
 (function () {
   var v = VERSION.indexOf('__') === 0 ? 'dev' : VERSION, fp = BUILD.indexOf('__') === 0 ? '' : BUILD.slice(0, 4);
   var el = document.getElementById('ver'); el.textContent = v + (fp ? ' · ' + fp : '');
@@ -612,7 +612,8 @@ function settleCard() {
   var sh = (D.shadow || []).filter(function (r) { return String(r['날짜']) === last; });
   var h = '<div class="card"><h2>직전 결산<span class="chip">' + esc(last.slice(5).replace('-', '/')) + '</span></h2>';
   Object.keys(by).sort().forEach(function (k) { var x = by[k]; h += row(esc(k) + ' <span class="muted" style="font-size:12px">' + x.a + '계좌</span>', (x.n ? x.n + '회 · ' : '무매매 · ') + '<span class="num">' + signed(x.p) + '</span>', pnlCls(x.p)); });
-  if (sh.length) h += row('엔진 vs 1호기', esc(sh.map(function (r) { return r['일치']; }).join(' · ')));
+  // [Case 252d] 1호기 retire → 그림자 비교 줄 숨김
+  // if (sh.length) h += row('엔진 vs 1호기', esc(sh.map(function (r) { return r['일치']; }).join(' · ')));
   return h + '</div>';
 }
 function pendLine(x) {
@@ -1186,7 +1187,7 @@ function renderAna() {
   var shortIn = function (v) { var m = String(v || '').split(' · ')[0].match(/(\d\d:\d\d)(:\d\d)?\s+\$([\d.]+)/); return m ? m[1] + ' $' + m[3] : esc(v || '—'); };
   var shortOut = function (v) { var t = String(v || ''); var m = t.match(/(\d\d:\d\d)(:\d\d)?\s+\$([\d.]+)\s*\(([-\d.]+)%\)/); return m ? m[1] + ' ' + (Number(m[4]) >= 0 ? '+' : '') + Number(m[4]).toFixed(2) + '%' : esc(t || '—'); };
   var two = function (a, b) { return '<span class="muted" style="font-size:11px">엔진</span> ' + a + '<br><span class="muted" style="font-size:11px">1호기</span> ' + b; };
-  h += '<div class="card"><h2>그림자 비교 · 엔진 / 1호기</h2>' + (sh.length ? tbl([
+  if (false) h += '<div class="card"><h2>그림자 비교 · 엔진 / 1호기</h2>' + (sh.length ? tbl([
     { h: '날짜', lead: true, f: function (r) { return esc(r['날짜']) + ' · ' + esc(r['일치']); } },
     { h: '정찰', k: '정찰(엔진/봇)' },
     { h: '게이트', k: '게이트(엔진/봇)', wrap: true },
