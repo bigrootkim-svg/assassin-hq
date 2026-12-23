@@ -274,8 +274,8 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = 'ea1192e967c4';
-var VERSION = 'v12.23f';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
+var BUILD = '27d76c46684a';
+var VERSION = 'v12.23g';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
 (function () {
   var v = VERSION.indexOf('__') === 0 ? 'dev' : VERSION, fp = BUILD.indexOf('__') === 0 ? '' : BUILD.slice(0, 4);
   var el = document.getElementById('ver'); el.textContent = v + (fp ? ' · ' + fp : '');
@@ -1104,7 +1104,7 @@ function midRow(x, tot, ann) {
 }
 function annCell(x) { return !x.has ? '—' : (x.enough ? null : '<span class="muted" style="font-size:12px">기록 부족<br>' + x.days + '일 · ' + x.n + '회</span>'); }
 function acctTable(kind) {
-  var st = acctStats(kind); if (!st.act.length) return '<div class="muted">' + (kind === '실전' ? '아직 출동 기록 없음' : '기록 없음') + '</div>' + (st.idle.length ? '<div class="note">출동 없음: ' + st.idle.map(function (x) { return esc(x.acct); }).join(' · ') + '</div>' : '');
+  var st = acctStats(kind); if (!st.act.length) return '<div class="muted">' + (kind === '실전' ? '아직 출동 기록 없음' : '기록 없음') + '</div>' + '';
   var cols = [
     { h: '순위', f: function (x) { return x.rank ? '<b>' + x.rank + '</b>' : ''; } },
     { h: '계좌', lead: true, wrap: true, f: function (x) { return '<b class="num">' + esc(x.acct) + '</b>' + '' ; } },
@@ -1130,7 +1130,7 @@ function acctTable(kind) {
       + midRow(x, tot, ann);   // [Case 231k] 넓은 화면용 2줄
   }).join('') + '</div>';
   return '<div class="only-wideL">' + tbl(cols, rows).replace(/<tr>(?=(?:(?!<tr>).)*<b class="num">합계<\/b>)/, '<tr class="totrow">') + '</div>' + mob
-    + (st.idle.length ? '<div class="note">출동 없음: ' + st.idle.map(function (x) { return esc(x.acct); }).join(' · ') + '</div>' : '');
+    + '';
 }
 function setAT(k, v) { if (k === 'p') AT_P = v; else AT_S = v; if (ENG === 'E_ASNS') renderSwingAna(); else renderAna(); }
 function acctTableCard() {
