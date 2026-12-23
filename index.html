@@ -274,8 +274,8 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = 'f9c80b923594';
-var VERSION = 'v12.22b';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
+var BUILD = 'ae92c83a4efd';
+var VERSION = 'v12.23a';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
 (function () {
   var v = VERSION.indexOf('__') === 0 ? 'dev' : VERSION, fp = BUILD.indexOf('__') === 0 ? '' : BUILD.slice(0, 4);
   var el = document.getElementById('ver'); el.textContent = v + (fp ? ' · ' + fp : '');
@@ -1139,7 +1139,7 @@ function acctTableCard() {
     + '<div class="fchips">' + ['전체', '30일'].map(function (v) { return chip('p', AT_P, v); }).join('') + '<span style="width:8px"></span>' + ['전체', 'SOXL', 'TQQQ'].map(function (v) { return chip('s', AT_S, v); }).join('') + (ENG === 'E_ASNS' ? '<span class="muted" style="font-size:12px;margin-left:6px">짝 단위 (SOXL = SOXL+SOXS · TQQQ = TQQQ+SQQQ)</span>' : '') + '</div>'
     + acctTable('실전')
     + (ENG === 'E_ASNS' ? '' : '<details class="pcmp"><summary>그림자 계좌 (가상) ▾</summary>' + acctTable('그림자') + '</details>')   // [Case 231c] 그림자는 E_ASN 단타에만
-    + '<div class="note">출동 수익률 = 그날 손익 ÷ 그날 투입금. <b>고정형</b>(시드만큼만 사는 계좌) = 단리 누적(합) · <b>연환산(단리)</b>가 실제에 가까움 / <b>복리형</b>(시드를 크게 잡아 예수금을 쓰는 계좌 → 이익이 다음 출동에 다시 들어감) = 복리 누적(곱) · <b>CAGR</b>이 실제에 가까움. 굵은 숫자가 그 계좌에 맞는 값. ' + (ENG === 'E_ASNS' ? '' : '<b>1호기</b>(K_VR_ASS)·<b>2호기</b>(K_FUND_ASS) 출동은 같은 계좌(K_VR·K_FUND)로 합침 — 봇 투입금은 손익÷수익률로 계산, 같은 날 엔진 기록이 있으면 엔진 것만. ') + '회당 평균 = 출동 수익률 평균. 합계 = 날마다 전체 손익 ÷ 전체 투입금을 이어 붙인 복리. 운용 30일·출동 5회 미만은 "기록 부족". 손익은 수수료 전 · "전체"는 최근 ' + (D.days || 60) + '일.</div>'
+    + '<div class="note">출동 수익률 = 그날 손익 ÷ 그날 투입금. <b>고정형</b>(시드만큼만 사는 계좌) = 단리 누적(합) · <b>연환산(단리)</b>가 실제에 가까움 / <b>복리형</b>(시드를 크게 잡아 예수금을 쓰는 계좌 → 이익이 다음 출동에 다시 들어감) = 복리 누적(곱) · <b>CAGR</b>이 실제에 가까움. 굵은 숫자가 그 계좌에 맞는 값. ' + '회당 평균 = 출동 수익률 평균. 합계 = 날마다 전체 손익 ÷ 전체 투입금을 이어 붙인 복리. 운용 30일·출동 5회 미만은 "기록 부족". 손익은 수수료 전 · "전체"는 최근 ' + (D.days || 60) + '일.</div>'
     + (anyInv ? '' : '<div class="note warn">투입금 기록은 VM 결산 업데이트 뒤부터 채워집니다 (그 전엔 평균 투입금·수익률 "—").</div>')
     + '</div>';
 }
@@ -1173,7 +1173,7 @@ function renderAna() {
   res.forEach(function (r) { var p = Number(r['실현손익$'] || 0), n = Number(r['매매수'] || 0); tot += p; trades += n; if (n) { if (p > 0) wins++; else if (p < 0) losses++; } acc[r['계좌']] = 1; });
   var wr = (wins + losses) ? Math.round(wins * 100 / (wins + losses)) + '%' : '—';
   var h = '<div class="kpis">'
-    + kpi('실전 손익', '<span class="num">' + signed(tot) + '</span>', '최근 ' + (D.days || 60) + '일 · 엔진 + 1호기', pnlCls(tot))
+    + kpi('실전 손익', '<span class="num">' + signed(tot) + '</span>', '최근 ' + (D.days || 60) + '일', pnlCls(tot))
     + kpi('매매', trades + '회', '계좌×일 기준')
     + kpi('승률', wr, wins + '승 ' + losses + '패')
     + kpi('계좌', Object.keys(acc).length + '개', '실전 기록 있는 계좌')
@@ -1225,7 +1225,7 @@ function renderAna() {
         return r['당일 실전$'] === '' || r['당일 실전$'] == null ? '' : signed(r['당일 실전$']); },
       cls: function (r) { return isEng(r) ? pnlCls(r['계좌 합계 실전$']) : pnlCls(r['당일 실전$']); } },
     { h: '누적', r: true, f: function (r) { return isEng(r) ? (r['계좌 합계 실전$'] !== '' && r['계좌 합계 실전$'] != null && r['실전 누적$'] !== '' ? signed(r['실전 누적$']) : '<span class="muted">계좌별 성과</span>') : (r['실전 누적$'] === '' || r['실전 누적$'] == null ? '' : signed(r['실전 누적$'])); } }
-  ], dl) + '<div class="note"><b>엔진</b> = 엔진(E_ASN) 종목별 한 줄 · 당일·누적 = 그날 실전 계좌 합계(그림자 제외), 아래 작은 글씨는 계좌 수익률 · 계좌별 금액은 위 계좌별 성과 표, 출동마다(1·2·3차)는 시트 \'출동기록\' 탭. 1호기(K_VR_ASS)는 따로 도는 계좌별 봇.</div>' : '<div class="muted">아직 기록 없음</div>') + '</div>';
+  ], dl) + '<div class="note"><b>엔진</b> = 엔진(E_ASN) 종목별 한 줄 · 당일·누적 = 그날 실전 계좌 합계(그림자 제외), 아래 작은 글씨는 계좌 수익률 · 계좌별 금액은 위 계좌별 성과 표, 출동마다(1·2·3차)는 시트 \'출동기록\' 탭.</div>' : '<div class="muted">아직 기록 없음</div>') + '</div>';
   document.getElementById('ana').innerHTML = h;
   if (document.getElementById('ana').classList.contains('on')) drawCharts();
 }
