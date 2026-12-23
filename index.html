@@ -274,8 +274,8 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = '87958485aae2';
-var VERSION = 'v12.23h';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
+var BUILD = '7ab198303a6a';
+var VERSION = 'v12.23i';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
 (function () {
   var v = VERSION.indexOf('__') === 0 ? 'dev' : VERSION, fp = BUILD.indexOf('__') === 0 ? '' : BUILD.slice(0, 4);
   var el = document.getElementById('ver'); el.textContent = v + (fp ? ' · ' + fp : '');
@@ -1204,6 +1204,7 @@ function renderAna() {
   var dl = (D.daily || []).filter(function (r) {
     if (String(r['결과']).indexOf('무매매') === 0) return false;   // [Case 252h] 무매매 퇴근 줄은 뺌 (매매한 날만)
     var n = String(r['봇']); if (n.indexOf('/') >= 0) return true;
+    if (BOT_ACCT[n]) return numv(r['출동수']) > 0 && String(r['사유']).indexOf('E_ASN 엔진') !== 0;   // [Case 252i] 내린 1·2호기도 매매한 날은 보임 (계좌 이름으로)
     var b = _lv[n]; if (b && typeof b === 'object') return !b.paused;
     return !_hasLv;
   });
@@ -1212,7 +1213,8 @@ function renderAna() {
   var botName = function (r) {
     var b = String(r['봇']);
     if (isEng(r)) return '<span class="chip ok" style="font-size:11px">엔진</span> ' + esc(b.split('/')[1]) + (r['실전 계좌'] ? ' <span class="muted" style="font-size:12px">실전 ' + esc(r['실전 계좌']) + '계좌</span>' : '');
-    var m = BOT_ACCT[b]; return esc(b) + (m ? ' <span class="muted" style="font-size:12px">' + m.tag + ' · ' + m.acct + '</span>' : '');
+    var m = BOT_ACCT[b]; if (m) return '<span class="chip ok" style="font-size:11px">엔진</span> ' + esc(r['종목'] || 'SOXL') + ' <span class="muted" style="font-size:12px">' + esc(m.acct) + '</span>';   // [Case 252i] 1·2호기 → 계좌 이름만
+    return esc(b);
   };
   var engRes = function (r) { var n = numv(r['출동수']); return n > 0 && r['계좌 합계 실전$'] !== '' && r['계좌 합계 실전$'] != null ? esc(r['결과']) : (n > 0 ? '출동 ' + n + '회' : esc(r['결과'] || '무매매')); };
   var pctTxt = function (v) { return v === '' || v == null ? '' : (numv(v) >= 0 ? '+' : '−') + Math.abs(numv(v)).toFixed(2) + '%'; };
