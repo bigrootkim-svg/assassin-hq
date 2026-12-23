@@ -274,8 +274,8 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = '7ab198303a6a';
-var VERSION = 'v12.23i';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
+var BUILD = 'ca3ecefe3452';
+var VERSION = 'v12.23j';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
 (function () {
   var v = VERSION.indexOf('__') === 0 ? 'dev' : VERSION, fp = BUILD.indexOf('__') === 0 ? '' : BUILD.slice(0, 4);
   var el = document.getElementById('ver'); el.textContent = v + (fp ? ' · ' + fp : '');
@@ -1201,10 +1201,27 @@ function renderAna() {
      + '</details>';
   var _lv = (D.hb || {}).live || {};   // [Case 206] 일시정지 봇(2호기 등) 줄은 숨김 — 그 계좌 손익은 엔진 줄·계좌별 성과에
   var _hasLv = Object.keys(_lv).length > 1;   // VM 현황이 있으면: 엔진 줄 + 지금 함대에 있고 멈추지 않은 봇만 (2호기처럼 정지·제외된 봇은 숨김)
-  var dl = (D.daily || []).filter(function (r) {
+  /* [Case 252j] 1·2호기(K_VR_ASS·K_FUND_ASS) 매매일 → 같은 날 엔진 SOXL 줄에 합침 (없으면 엔진 SOXL 줄을 새로 만듦) · 누적 다시 계산 */
+  var _daily = (D.daily || []).map(function (r) { return Object.assign({}, r); });
+  (function () {
+    var eng = {}; _daily.forEach(function (r) { if (String(r['봇']) === 'E_ASN/SOXL') eng[r['날짜']] = r; });
+    _daily.forEach(function (r) {
+      var b = String(r['봇']); if (!BOT_ACCT[b] || numv(r['출동수']) <= 0 || String(r['사유']).indexOf('E_ASN 엔진') === 0) return;
+      var p = numv(r['당일 실전$']), e = eng[r['날짜']];
+      if (!e) { e = { '날짜': r['날짜'], '봇': 'E_ASN/SOXL', '종목': 'SOXL', '모드': '실전', '결과': r['결과'], '출동수': 0, '계좌 합계 실전$': 0, '실전 계좌': 0, '수익률%': r['수익률%'] }; _daily.push(e); eng[r['날짜']] = e; }
+      var had = numv(e['출동수']) > 0;
+      e['계좌 합계 실전$'] = Math.round((numv(e['계좌 합계 실전$']) + p) * 100) / 100;
+      e['출동수'] = Math.max(numv(e['출동수']), numv(r['출동수']));
+      e['실전 계좌'] = numv(e['실전 계좌']) + 1;
+      if (!had || String(e['결과']).indexOf('무매매') === 0) { e['결과'] = r['결과']; if (!e['수익률%']) e['수익률%'] = r['수익률%']; }
+    });
+    var cum = 0; Object.keys(eng).sort().forEach(function (d) { var e = eng[d]; if (e['계좌 합계 실전$'] !== '' && e['계좌 합계 실전$'] != null) { cum += numv(e['계좌 합계 실전$']); e['실전 누적$'] = Math.round(cum * 100) / 100; } });
+    _daily.sort(function (a, b) { return String(b['날짜']).localeCompare(String(a['날짜'])); });
+  })();
+  var dl = _daily.filter(function (r) {
     if (String(r['결과']).indexOf('무매매') === 0) return false;   // [Case 252h] 무매매 퇴근 줄은 뺌 (매매한 날만)
     var n = String(r['봇']); if (n.indexOf('/') >= 0) return true;
-    if (BOT_ACCT[n]) return numv(r['출동수']) > 0 && String(r['사유']).indexOf('E_ASN 엔진') !== 0;   // [Case 252i] 내린 1·2호기도 매매한 날은 보임 (계좌 이름으로)
+    if (BOT_ACCT[n]) return false;   // [Case 252j] 1·2호기 줄은 아래에서 엔진 SOXL 줄로 합쳤음
     var b = _lv[n]; if (b && typeof b === 'object') return !b.paused;
     return !_hasLv;
   });
