@@ -329,8 +329,8 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = 'a6bd67046bc3';
-var VERSION = 'v12.23n';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
+var BUILD = '8cb03587701f';
+var VERSION = 'v12.23o';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
 (function () {
   var v = VERSION.indexOf('__') === 0 ? 'dev' : VERSION, fp = BUILD.indexOf('__') === 0 ? '' : BUILD.slice(0, 4);
   var el = document.getElementById('ver'); el.textContent = v + (fp ? ' · ' + fp : '');
@@ -1512,6 +1512,11 @@ function engDays13() {
   });
   return Object.keys(by).sort().reverse().map(function (d) { by[d].p = Math.round(by[d].p * 100) / 100; return by[d]; });
 }
+function since13() {   // [Case 256] 실전 누적 기간 = 첫 매매일부터 오늘까지
+  var ds = engDays13(); if (!ds.length) return '';
+  var f = ds[ds.length - 1].d, n = dayDiff(f, todayKst()) + 1;
+  return f.slice(0, 4) + '.' + f.slice(5, 7) + '.' + f.slice(8, 10) + '부터 · ' + n + '일째';
+}
 function realTot13() { return (D.results || []).filter(function (r) { return r['구분'] === '실전'; }).reduce(function (s, r) { return s + numv(r['실현손익$']); }, 0); }
 function soxl13() { var w = engW() || {}; return w.SOXL || {}; }
 function accts13() { return (D.accounts || []).filter(function (a) { return String(a['종목']).toUpperCase() === 'SOXL'; }); }
@@ -1540,7 +1545,7 @@ function renderLive13(age) {
      + (x.legs && x.legs.length ? '<div class="sm" style="opacity:.9">' + legRows(x.legs, x.pos).replace(/class="muted"/g, 'style="color:#b9b7ae"') + '</div>' : '') + '</div>'
      + '<div class="mini13"><div><span>실전 계좌</span><b>' + on + '</b></div><div><span>프로필</span><b>' + esc(st['프로필'] || '—') + '</b></div><div><span>신규진입</span><b style="color:' + (halt ? '#ff8a80' : '#7fdcae') + '">' + (halt ? '정지' : '허용') + '</b></div></div></div>';
   var tot = realTot13();
-  h += '<div class="c13" style="display:flex;justify-content:space-between;align-items:flex-end;gap:10px"><div><div class="mut13" style="font-size:12px">실전 누적 손익</div><div class="tot13 ' + cls13(tot) + '" style="font-size:28px">' + signed(tot) + '</div></div>'
+  h += '<div class="c13" style="display:flex;justify-content:space-between;align-items:flex-end;gap:10px"><div><div class="mut13" style="font-size:12px">실전 누적 손익 · ' + esc(since13()) + '</div><div class="tot13 ' + cls13(tot) + '" style="font-size:28px">' + signed(tot) + '</div></div>'
      + '<button class="btn" onclick="go13(\'ana\')" style="min-height:44px">분석 보기 →</button></div>';
   var ds = engDays13().slice(0, 3);
   h += '<div class="c13"><h2>최근 매매</h2>' + (ds.length ? ds.map(function (d) {
@@ -1607,7 +1612,7 @@ function renderAna13() {
   var w = ds.filter(function (d) { return d.p > 0; }).length, l = ds.filter(function (d) { return d.p < 0; }).length;
   var worst = ds.reduce(function (m, d) { return d.p < m ? d.p : m; }, 0);
   var h = '<div class="g13">';
-  h += '<div class="c13 w2"><div class="mut13" style="font-size:12px">실전 누적 손익</div><div class="tot13 ' + cls13(tot) + '">' + signed(tot) + '</div>'
+  h += '<div class="c13 w2"><div class="mut13" style="font-size:12px">실전 누적 손익 · ' + esc(since13()) + '</div><div class="tot13 ' + cls13(tot) + '">' + signed(tot) + '</div>'
      + '<div class="kp13"><div><span>매매한 날</span><b>' + ds.length + '일</b></div><div><span>승 · 패</span><b>' + w + ' · ' + l + '</b></div><div><span>최대 손실일</span><b class="' + cls13(worst) + '">' + (worst < 0 ? '−$' + Math.round(-worst) : '—') + '</b></div></div></div>';
   var bd = ds.slice(0, 20).reverse(), mx = bd.reduce(function (m, d) { return Math.max(m, Math.abs(d.p)); }, 0) || 1;
   h += '<div class="c13"><h2>날짜별 손익</h2>' + (bd.length ? '<div class="bars13">' + bd.map(function (d) {
@@ -1623,8 +1628,11 @@ function renderAna13() {
     var x = by[r['계좌']] = by[r['계좌']] || { a: r['계좌'], n: 0, w: 0, p: 0, inv: 0 };
     var p = numv(r['실현손익$']); x.n++; if (p > 0) x.w++; x.p += p; x.inv += numv(r['투입금$']);
   });
-  var rows = Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return b.p - a.p; });
+  var ord = ((D._all && D._all.accounts) || D.accounts || []).map(function (a) { return a['이름']; });   // [Case 256] 시트 계좌 순서 (K·O·S·C·G)
+  var oi = function (n) { var i = ord.indexOf(n); return i < 0 ? 999 : i; };
+  var rows = Object.keys(by).map(function (k) { return by[k]; });
   accts13().forEach(function (a) { if (!by[a['이름']] && String(a['켜기']).toUpperCase() === 'ON') rows.push({ a: a['이름'], n: 0, w: 0, p: null, inv: 0 }); });
+  rows.sort(function (a, b) { return oi(a.a) - oi(b.a); });
   var tn = 0, tw = 0, tp = 0; rows.forEach(function (x) { tn += x.n; tw += x.w; tp += x.p || 0; });
   h += '<details open class="c13 d13 w2"><summary>계좌별 성과 ▾</summary><div style="overflow-x:auto;margin-top:8px"><table class="at13"><tr><th>계좌</th><th>출동</th><th>승·패</th><th>손익</th><th>수익률</th></tr>'
      + rows.map(function (x) {
@@ -1633,7 +1641,7 @@ function renderAna13() {
          return '<tr><td><b>' + esc(x.a) + '</b></td><td>' + x.n + '</td><td>' + x.w + '·' + (x.n - x.w) + '</td><td class="' + cls13(x.p) + '"><b>' + signed(x.p) + '</b></td><td class="' + cls13(r || 0) + '">' + (r == null ? '—' : (r >= 0 ? '+' : '−') + Math.abs(r).toFixed(2) + '%') + '</td></tr>';
        }).join('')
      + '<tr class="t"><td>합계</td><td>' + tn + '</td><td>' + tw + '·' + (tn - tw) + '</td><td class="' + cls13(tp) + '">' + signed(tp) + '</td><td></td></tr></table></div>'
-     + '<div class="note13">수익률 = 손익 ÷ 투입금 · 시드가 큰 계좌일수록 금액이 큼 · 최근 ' + (D.days || 60) + '일</div></details>';
+     + '<div class="note13">수익률 = 손익 ÷ 투입금 · 시드가 큰 계좌일수록 금액이 큼 · 첫 매매일부터 전체</div></details>';
   h += '</div>';
   document.getElementById('ana').innerHTML = h;
 }
@@ -1671,6 +1679,7 @@ if (!IN_GAS && BUILD.indexOf('__') !== 0) {
     if (m && m[1] !== BUILD && sessionStorage.getItem('hq_upd') !== m[1]) { sessionStorage.setItem('hq_upd', m[1]); location.reload(); }
   }).catch(function () {});
 }
+try { document.querySelector('nav button[data-t=live]').click(); } catch (e) {}   // [Case 256] 앱을 열면 항상 현황부터
 if (!IN_GAS && !conn()) showConnect(); else load();
 setInterval(function () { if (!document.hidden && (IN_GAS || conn())) load(); }, 60000);   // [Case 208] 1분 (VM 실시간 반영도 1분)
 document.addEventListener('visibilitychange', function () {   // [Case 208] 앱을 다시 열면 바로 새로 불러옴
