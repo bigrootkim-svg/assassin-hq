@@ -292,6 +292,8 @@
   .bl13 { display: flex; gap: 6px; font-size: 10px; color: var(--sub); margin-top: 4px; } .bl13 span { flex: 1; text-align: center; min-width: 6px; overflow: hidden; white-space: nowrap; }
   .at13 { width: 100%; border-collapse: collapse; font-size: 13px; } .at13 th { font-size: 11px; color: var(--sub); font-weight: 500; text-align: right; padding: 6px 0; border-bottom: 1px solid var(--line); }
   .at13 td { text-align: right; padding: 7px 0; border-bottom: 1px solid var(--line); } .at13 th:first-child, .at13 td:first-child { text-align: left; } .at13 tr.t td { font-weight: 800; border-bottom: 0; }
+  .alw13 { background: #fff6e0; box-shadow: inset 0 0 0 1.5px #e2b04a; } .alb13 { background: #fdecea; box-shadow: inset 0 0 0 1.5px #b3261e; }
+  @media (prefers-color-scheme: dark) { .alw13 { background: #3a2f12; } .alb13 { background: #3d1714; } }
   .note13 { font-size: 12px; color: var(--sub); margin-top: 8px; }
 </style>
 </head>
@@ -330,8 +332,8 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = '464f7b673d31';
-var VERSION = 'v12.23p';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
+var BUILD = '47238133b87f';
+var VERSION = 'v12.23q';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
 (function () {
   var v = VERSION.indexOf('__') === 0 ? 'dev' : VERSION, fp = BUILD.indexOf('__') === 0 ? '' : BUILD.slice(0, 4);
   var el = document.getElementById('ver'); el.textContent = v + (fp ? ' · ' + fp : '');
@@ -955,7 +957,7 @@ function renderCfg() {
     h += '<div class="card"><h2>2단계 인증 (인증앱)' + (D.totp ? '<span class="chip ok">켜짐</span>' : '<span class="chip warn">꺼짐</span>') + '</h2>'
        + (D.totp
           ? '<div class="muted" style="font-size:13px">설정 변경은 인증앱 6자리가 필요합니다(한 번 넣으면 10분 유지). 각 기기는 30일마다 다시 확인합니다.</div>'
-            + '<div style="margin-top:10px"><button class="btn" onclick="lsSet(\'hq_sess\', null); location.reload()">이 기기 인증 해제</button></div>'
+            + '<div style="margin-top:10px"><button class="btn" onclick="devUnauth13()">이 기기 인증 해제</button></div>'
           : '<div class="muted" style="font-size:13px">켜면 연결 코드가 새어나가도 인증앱 없이는 설정을 바꿀 수 없습니다. 꼭 켜 두세요.</div>'
             + '<div id="totpBox" style="margin-top:10px"><button class="btn pri" onclick="totpEnroll()">2단계 인증 켜기</button></div>')
        + '</div>';
@@ -1518,6 +1520,14 @@ function since13() {   // [Case 256] 실전 누적 기간 = 첫 매매일부터 
   var f = ds[ds.length - 1].d, n = dayDiff(f, todayKst()) + 1;
   return f.slice(0, 4) + '.' + f.slice(5, 7) + '.' + f.slice(8, 10) + '부터 · ' + n + '일째';
 }
+function totCard13() {
+  var ds = engDays13(), tot = realTot13(), h = '';
+  var w = ds.filter(function (d) { return d.p > 0; }).length, l = ds.filter(function (d) { return d.p < 0; }).length;
+  var worst = ds.reduce(function (m, d) { return d.p < m ? d.p : m; }, 0);
+  h += '<div class="c13 w2"><div class="mut13" style="font-size:12px">실전 누적 손익</div><div class="tot13 ' + cls13(tot) + '">' + signed(tot) + '</div>'
+     + '<div class="kp13 k4"><div><span>시작일</span><b>' + (ds.length ? esc(ds[ds.length - 1].d.slice(2).replace(/-/g, '.')) : '—') + '</b></div><div><span>매매한 날</span><b>' + ds.length + '일</b></div><div><span>승 · 패</span><b>' + w + ' · ' + l + '</b></div><div><span>최대 손실일</span><b class="' + cls13(worst) + '">' + (worst < 0 ? '−$' + Math.round(-worst) : '—') + '</b></div></div></div>';
+  return h;
+}
 function realTot13() { return (D.results || []).filter(function (r) { return r['구분'] === '실전'; }).reduce(function (s, r) { return s + numv(r['실현손익$']); }, 0); }
 function soxl13() { var w = engW() || {}; return w.SOXL || {}; }
 function accts13() { return (D.accounts || []).filter(function (a) { return String(a['종목']).toUpperCase() === 'SOXL'; }); }
@@ -1545,14 +1555,8 @@ function renderLive13(age) {
      + '<div style="display:flex;flex-direction:column;gap:4px"><div class="lb">지금 단계</div><div class="big">' + esc(stage) + '</div><div class="sm">' + esc(sub) + '</div>'
      + (x.legs && x.legs.length ? '<div class="sm" style="opacity:.9">' + legRows(x.legs, x.pos).replace(/class="muted"/g, 'style="color:#b9b7ae"') + '</div>' : '') + '</div>'
      + '<div class="mini13"><div><span>실전 계좌</span><b>' + on + '</b></div><div><span>프로필</span><b>' + esc(st['프로필'] || '—') + '</b></div><div><span>신규진입</span><b style="color:' + (halt ? '#ff8a80' : '#7fdcae') + '">' + (halt ? '정지' : '허용') + '</b></div></div></div>';
-  var tot = realTot13();
-  h += '<div class="c13" style="display:flex;justify-content:space-between;align-items:flex-end;gap:10px"><div><div class="mut13" style="font-size:12px">실전 누적 손익 · ' + esc(since13()) + '</div><div class="tot13 ' + cls13(tot) + '" style="font-size:28px">' + signed(tot) + '</div></div>'
-     + '<button class="btn" onclick="go13(\'ana\')" style="min-height:44px">분석 보기 →</button></div>';
-  var ds = engDays13().slice(0, 3);
-  h += '<div class="c13"><h2>최근 매매</h2>' + (ds.length ? ds.map(function (d) {
-    return '<div class="li13"><span>' + esc(d.d.slice(5).replace('-', '/')) + (d.gate ? ' · ' + esc(d.gate) : '') + ' · ' + esc(d.res || '') + '</span><b class="p ' + cls13(d.p) + '">' + signed(d.p) + '</b></div>';
-  }).join('') : '<div class="mut13">아직 기록 없음</div>') + '</div>';
-  h += '<div class="c13"><h2>알림</h2>' + (al.length ? al.map(function (a) { return '<div class="li13" style="font-size:13px"><span class="' + (a[0] === 'bad' ? 'bad13' : '') + '">' + esc(a[1]) + '</span></div>'; }).join('') : '<div class="mut13" style="font-size:13px">특이 사항 없음</div>') + '</div>';
+  h += totCard13();   // [Case 257] 분석의 실전 누적 카드를 현황으로 (최근 매매 칸은 뺌)
+  h += '<div class="c13' + (al.length ? (bad ? ' alb13 w2' : ' alw13 w2') : '') + '"><h2>' + (al.length ? (bad ? '⚠️ ' : '🔔 ') : '') + '알림' + (al.length ? '<span class="r">' + al.length + '건</span>' : '') + '</h2>' + (al.length ? al.map(function (a) { return '<div class="li13" style="font-size:13px"><span class="' + (a[0] === 'bad' ? 'bad13' : '') + '">' + esc(a[1]) + '</span></div>'; }).join('') : '<div class="mut13" style="font-size:13px">특이 사항 없음</div>') + '</div>';
   /* 점검 정보 (평소엔 접어 둠 — 예전 현황의 출동 준비·직전 결산·서비스·이벤트) */
   var allEv = (D.events || []).filter(function (e) { return !evNoise(e) && !isSwEv(e); }).slice(0, 15);
   h += '<details class="c13 d13 w2"><summary>점검 정보 ▾</summary><div style="margin-top:10px">'
@@ -1564,6 +1568,11 @@ function renderLive13(age) {
   document.getElementById('live').innerHTML = h;
 }
 
+function devUnauth13() {   // [Case 257] 전에는 이 폰의 열쇠만 지우고 서버 쪽 로그인은 남아 '안 되는 것처럼' 보였음 → 서버에서도 지움
+  if (!confirm('이 기기의 인증을 해제할까요?\n\n해제하면 바로 인증앱 6자리 화면이 나옵니다. 2단계 인증 자체는 계속 켜져 있습니다.')) return;
+  var done = function () { lsSet('hq_sess', null); toast('✅ 이 기기 인증을 해제했습니다'); setTimeout(function () { location.reload(); }, 900); };
+  call('sess_revoke', ['self'], done, done);
+}
 function setEntry13(v) { setSetting('신규진입 정지', v === '정지' ? 'ON' : 'OFF'); }
 function renderCfg13() {
   var st = D.settings || {}, prof = String(st['프로필'] || '균형형'), halt = String(st['신규진입 정지'] || 'OFF').toUpperCase() === 'ON', bk = soxl13().blocked || {};
@@ -1597,7 +1606,7 @@ function renderCfg13() {
   if (!IN_GAS && conn()) {
     h += '<details class="c13 d13" style="margin-top:12px"><summary>보안 · 기기 연결 ▾</summary><div style="margin-top:10px">'
        + '<div class="card"><h2>2단계 인증 (인증앱)' + (D.totp ? '<span class="chip ok">켜짐</span>' : '<span class="chip warn">꺼짐</span>') + '</h2>'
-       + (D.totp ? '<div class="muted" style="font-size:13px">설정 변경은 인증앱 6자리가 필요합니다(10분 유지).</div><div style="margin-top:10px"><button class="btn" onclick="lsSet(\'hq_sess\', null); location.reload()">이 기기 인증 해제</button></div>'
+       + (D.totp ? '<div class="muted" style="font-size:13px">설정 변경은 인증앱 6자리가 필요합니다(10분 유지).</div><div style="margin-top:10px"><button class="btn" onclick="devUnauth13()">이 기기 인증 해제</button></div>'
                  : '<div class="muted" style="font-size:13px">켜면 연결 코드가 새어나가도 인증앱 없이는 설정을 바꿀 수 없습니다.</div><div id="totpBox" style="margin-top:10px"><button class="btn pri" onclick="totpEnroll()">2단계 인증 켜기</button></div>') + '</div>'
        + (D.totp ? devCard() : '')
        + '<div class="card"><h2>다른 기기 연결</h2><div class="muted" style="font-size:13px">폰·태블릿에서 QR을 찍으면 연결됩니다. 남에게 보여주지 마세요.</div><div id="qrBox" style="margin-top:10px"></div>'
@@ -1609,12 +1618,7 @@ function renderCfg13() {
 }
 
 function renderAna13() {
-  var ds = engDays13(), tot = realTot13();
-  var w = ds.filter(function (d) { return d.p > 0; }).length, l = ds.filter(function (d) { return d.p < 0; }).length;
-  var worst = ds.reduce(function (m, d) { return d.p < m ? d.p : m; }, 0);
-  var h = '<div class="g13">';
-  h += '<div class="c13 w2"><div class="mut13" style="font-size:12px">실전 누적 손익</div><div class="tot13 ' + cls13(tot) + '">' + signed(tot) + '</div>'
-     + '<div class="kp13 k4"><div><span>시작일</span><b>' + (ds.length ? esc(ds[ds.length - 1].d.slice(2).replace(/-/g, '.')) : '—') + '</b></div><div><span>매매한 날</span><b>' + ds.length + '일</b></div><div><span>승 · 패</span><b>' + w + ' · ' + l + '</b></div><div><span>최대 손실일</span><b class="' + cls13(worst) + '">' + (worst < 0 ? '−$' + Math.round(-worst) : '—') + '</b></div></div></div>';
+  var ds = engDays13(), tot = realTot13(), h = '<div class="g13">';
   var bd = ds.slice(0, 20).reverse(), mx = bd.reduce(function (m, d) { return Math.max(m, Math.abs(d.p)); }, 0) || 1;
   h += '<div class="c13"><h2>날짜별 손익</h2>' + (bd.length ? '<div class="bars13">' + bd.map(function (d) {
       var hh = Math.max(2, Math.round(Math.abs(d.p) / mx * 50));
