@@ -315,6 +315,7 @@
   .dd13 { background: var(--chip); border-radius: 12px; padding: 8px 12px; margin: 6px 0 8px; }
   .dl13 { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; padding: 4px 0; } .dl13 span { color: var(--sub); } .dl13 b { font-weight: 600; } .dl13 i { font-style: normal; }
   .dl13.a { border-top: 1px dashed var(--line); } .dl13.a:first-of-type { border-top: 0; }
+  .grp13 > summary { font-weight: 600; } .gi13 { padding-left: 12px; border-left: 2px solid var(--line); margin: 2px 0 6px 4px; }
   .more13 > summary { text-align: center; font-size: 13px; color: var(--sub); padding: 10px 0 2px; font-weight: 600; }
   .note13 { font-size: 12px; color: var(--sub); margin-top: 8px; }
 </style>
@@ -354,8 +355,8 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = '6f061a38a7a4';
-var VERSION = 'v12.23s';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
+var BUILD = '9aa4ea203412';
+var VERSION = 'v12.23t';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
 (function () {
   var v = VERSION.indexOf('__') === 0 ? 'dev' : VERSION, fp = BUILD.indexOf('__') === 0 ? '' : BUILD.slice(0, 4);
   var el = document.getElementById('ver'); el.textContent = document.body.classList.contains('v13') ? v : v + (fp ? ' · ' + fp : '');   // [Case 260] v13: 버전만
@@ -1642,14 +1643,37 @@ function renderCfg13() {
   if (!IN_GAS && D.totp && document.getElementById('cfg').classList.contains('on')) loadDevs();
 }
 
+/* [Case 263] 기간 묶기: 이번 주 = 일별 · 이번 달의 지난주 = 주별 · 올해의 지난달 = 월별 · 지난해 = 연별 */
+function periods13(ds) {
+  var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+  var ymd = function (dt) { return dt.getFullYear() + '-' + pad(dt.getMonth() + 1) + '-' + pad(dt.getDate()); };
+  var now = new Date(), mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7));
+  var wk0 = ymd(mon), ym0 = ymd(now).slice(0, 7), y0 = ymd(now).slice(0, 4);
+  var out = [], idx = {};
+  ds.forEach(function (d) {   // ds: 최신순
+    var key, kind, label;
+    if (d.d >= wk0) { out.push({ kind: 'day', d: d }); return; }
+    if (d.d.slice(0, 7) === ym0) {
+      var x = new Date(+d.d.slice(0, 4), +d.d.slice(5, 7) - 1, +d.d.slice(8, 10)); x.setDate(x.getDate() - ((x.getDay() + 6) % 7));
+      key = 'w' + ymd(x); kind = 'week'; label = (x.getMonth() + 1) + '/' + x.getDate() + ' 주';
+    } else if (d.d.slice(0, 4) === y0) { key = 'm' + d.d.slice(0, 7); kind = 'month'; label = (+d.d.slice(5, 7)) + '월'; }
+    else { key = 'y' + d.d.slice(0, 4); kind = 'year'; label = d.d.slice(0, 4) + '년'; }
+    var g = idx[key];
+    if (!g) { g = idx[key] = { kind: kind, label: label, days: [], p: 0, w: 0, l: 0 }; out.push(g); }
+    g.days.push(d); g.p += d.p; if (d.p > 0) g.w++; else if (d.p < 0) g.l++;
+  });
+  return out;   // 최신순
+}
 function renderAna13() {
   var ds = engDays13(), tot = realTot13(), h = '<div class="g13">';
-  var bd = ds.slice(0, 20).reverse(), mx = bd.reduce(function (m, d) { return Math.max(m, Math.abs(d.p)); }, 0) || 1;
-  var chart = '<div class="c13"><h2>날짜별 손익<span class="r">최근 ' + bd.length + '일</span></h2>' + (bd.length ? '<div class="bars13">' + bd.map(function (d) {
+  var pds = periods13(ds);
+  var bd = pds.slice(0, 20).reverse().map(function (x) { return x.kind === 'day' ? { d: x.d.d, p: x.d.p, lab: x.d.d.slice(5).replace('-', '/') } : { d: x.label, p: x.p, lab: x.label }; });   // [Case 263]
+  var mx = bd.reduce(function (m, d) { return Math.max(m, Math.abs(d.p)); }, 0) || 1;
+  var chart = '<div class="c13"><h2>기간별 손익<span class="r">이번 주는 날짜별 · 지난 기간은 묶음</span></h2>' + (bd.length ? '<div class="bars13">' + bd.map(function (d) {
       var hh = Math.max(2, Math.round(Math.abs(d.p) / mx * 40));
       var lab = '<em style="font-style:normal;font-size:9px;color:var(--sub);white-space:nowrap">' + (d.p >= 0 ? '+' : '−') + Math.abs(Math.round(d.p)) + '</em>';
       return '<div class="b" title="' + esc(d.d) + ' ' + signed(d.p) + '" style="align-items:center;justify-content:' + (d.p >= 0 ? 'flex-end;padding-bottom:55px' : 'flex-start;padding-top:55px') + '">' + (d.p >= 0 ? lab : '') + '<i style="width:100%;height:' + hh + 'px;background:' + (d.p >= 0 ? 'var(--ok)' : 'var(--bad)') + '"></i>' + (d.p < 0 ? lab : '') + '</div>';
-    }).join('') + '</div><div class="bl13">' + bd.map(function (d) { return '<span>' + esc(d.d.slice(5).replace('-', '/')) + '</span>'; }).join('') + '</div>' : '<div class="mut13">아직 기록 없음</div>') + '</div>';
+    }).join('') + '</div><div class="bl13">' + bd.map(function (d) { return '<span>' + esc(d.lab) + '</span>'; }).join('') + '</div>' : '<div class="mut13">아직 기록 없음</div>') + '</div>';
   /* [Case 260] 일일 결과: 날짜를 누르면 그날 진입·청산 + 계좌별 손익 · 최근 14일만 펼치고 나머지는 더 보기 */
   var accBy = {};
   (D.results || []).forEach(function (r) { if (r['구분'] === '실전' && numv(r['매매수']) > 0) (accBy[String(r['날짜'])] = accBy[String(r['날짜'])] || []).push(r); });
@@ -1664,9 +1688,24 @@ function renderAna13() {
       + '</div>';
     return '<details class="dy13"><summary><span>' + esc(d.d.slice(5).replace('-', '/')) + ' · ' + esc(d.res || '') + '</span><b class="p ' + cls13(d.p) + '">' + signed(d.p) + '</b></summary>' + body + '</details>';
   };
-  var recent = ds.slice(0, 14), older = ds.slice(14);
-  var daily = '<div class="c13"><h2>일일 결과<span class="r">날짜를 누르면 자세히</span></h2>' + (ds.length ? '<div class="li13 t"><span>합계 · ' + ds.length + '일</span><b class="' + cls13(tot) + '">' + signed(tot) + '</b></div>'
-     + recent.map(dayRow).join('') + (older.length ? '<details class="more13"><summary>더 보기 · ' + older.length + '일</summary>' + older.map(dayRow).join('') + '</details>' : '') : '<div class="mut13">아직 기록 없음</div>') + '</div>';
+  var wkKey = function (dstr) { var x = new Date(+dstr.slice(0, 4), +dstr.slice(5, 7) - 1, +dstr.slice(8, 10)); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return [x.getFullYear() + '-' + (x.getMonth() < 9 ? '0' : '') + (x.getMonth() + 1) + '-' + (x.getDate() < 10 ? '0' : '') + x.getDate(), (x.getMonth() + 1) + '/' + x.getDate() + ' 주']; };
+  var sub = function (days, kind) {   // [Case 263] 연 → 월 → 주 → 일 (한 단계씩 펼침)
+    if (kind === 'week') return days.map(dayRow).join('');
+    var gs = [], ix = {};
+    days.forEach(function (d) {
+      var k, lab;
+      if (kind === 'year') { k = d.d.slice(0, 7); lab = (+d.d.slice(5, 7)) + '월'; } else { var w = wkKey(d.d); k = w[0]; lab = w[1]; }
+      var g = ix[k]; if (!g) { g = ix[k] = { label: lab, days: [], p: 0, w: 0, l: 0, kind: kind === 'year' ? 'month' : 'week' }; gs.push(g); }
+      g.days.push(d); g.p += d.p; if (d.p > 0) g.w++; else if (d.p < 0) g.l++;
+    });
+    return gs.map(grpRow).join('');
+  };
+  var grpRow = function (g) {
+    return '<details class="dy13 grp13"><summary><span>' + esc(g.label) + ' · ' + g.days.length + '일 · ' + g.w + '승 ' + g.l + '패</span><b class="p ' + cls13(g.p) + '">' + signed(g.p) + '</b></summary><div class="gi13">' + sub(g.days, g.kind) + '</div></details>';
+  };
+  var listHtml = pds.map(function (x) { return x.kind === 'day' ? dayRow(x.d) : grpRow(x); }).join('');
+  var daily = '<div class="c13"><h2>일일 결과<span class="r">누르면 자세히</span></h2>' + (ds.length ? '<div class="li13 t"><span>합계 · ' + ds.length + '일</span><b class="' + cls13(tot) + '">' + signed(tot) + '</b></div>'
+     + listHtml : '<div class="mut13">아직 기록 없음</div>') + '</div>';
   /* 계좌별 성과 (계좌결과 실전 · 1·2호기 실적 포함) */
   var by = {};
   (D.results || []).forEach(function (r) {
