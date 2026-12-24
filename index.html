@@ -381,8 +381,8 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = '432dd8c4caa1';
-var VERSION = 'v12.23u';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
+var BUILD = '6e031ae80784';
+var VERSION = 'v12.24a';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
 (function () {
   var v = VERSION.indexOf('__') === 0 ? 'dev' : VERSION, fp = BUILD.indexOf('__') === 0 ? '' : BUILD.slice(0, 4);
   var el = document.getElementById('ver'); el.textContent = document.body.classList.contains('v13') ? v : v + (fp ? ' · ' + fp : '');   // [Case 260] v13: 버전만
@@ -941,7 +941,7 @@ function gateDetails() {
     + tbl(cols, GATES)
     + '<div class="note">RSI = 과매도 정도(14분, 낮을수록 많이 빠짐) · VWAP = 오늘 평균 체결가 · 프리장 시가 = 04:00 첫 가격 · 첫 정찰 = 04:07 기준점. 하락 기준은 그만큼 <b>더</b> 빠져야 걸립니다.</div></details>';
 }
-var PROFILE_COMMON = '모든 프로필 공통 출구: 익절 점화 +1.25% · 단계 +1.70%→보존 +1.50% · 상한 +2% · 안전망(QQQ 급락 시) · 바닥 −12% · 15:00 VWAP 익절 · 장마감 청산(SOXL 15:56 · TQQQ 15:55).';
+var PROFILE_COMMON = '모든 프로필 공통 출구: 익절 점화 +1.25% · 단계 +1.70%→보존 +1.50% · 상한 +2% · 안전망(QQQ 급락 시) · 바닥 −12% · 15:00 VWAP 익절 · 장마감 청산 15:58 ET (마감 2분 전).';
 function pct(v, sign) { return (sign && v > 0 ? '+' : '') + v + '%'; }
 function profileDesc(cur) {
   var p = PROFILE_INFO[cur]; if (!p) return '';
@@ -1577,7 +1577,7 @@ function sched13() {
   var off = Math.round((k - et) / 3600000);
   var mn = et.getHours() * 60 + et.getMinutes();
   var lab = function (h, m) { var x = (h + off) % 24; return (x < 10 ? '0' : '') + x + ':' + (m < 10 ? '0' : '') + m; };
-  var pts = [[4, 7, '정찰 시작'], [8, 15, '거시 컷오프'], [9, 30, '본장 개장'], [15, 56, '강제 청산']];
+  var pts = [[4, 7, '정찰 시작'], [8, 15, '거시 컷오프'], [9, 30, '본장 개장'], [15, 58, '강제 청산']];
   var pos = Math.max(0, Math.min(100, (mn - 240) / 720 * 100)), live = mn >= 240 && mn < 960;
   return '<div class="tl13"><div class="tlbar"><i style="width:' + pos.toFixed(1) + '%"></i>' + (live ? '<b style="left:' + pos.toFixed(1) + '%"></b>' : '') + '</div><div class="tlpts">'
     + pts.map(function (q) { var x = ((q[0] * 60 + q[1]) - 240) / 720 * 100; return '<span style="left:' + x.toFixed(1) + '%"><em>' + lab(q[0], q[1]) + '</em>' + q[2] + '</span>'; }).join('')
@@ -1691,7 +1691,7 @@ function renderCfg13() {
     return '<div class="ac13"><div style="display:flex;flex-direction:column;gap:3px;min-width:0"><span class="n">' + esc(n) + tags + '</span>'
       + '<span class="sd">시드 $<input inputmode="numeric" value="' + esc(Number(numv(a['시드$'])).toLocaleString('en-US')) + '" onchange="setSeed(\'' + esc(n) + '\', this.value)"></span></div>'
       + '<span class="oo13"><button class="' + (isOn ? 'on' : '') + '" onclick="setOnOff(\'' + esc(n) + '\',\'ON\')">ON</button><button class="' + (!isOn ? 'on off' : '') + '" onclick="setOnOff(\'' + esc(n) + '\',\'OFF\')">OFF</button></span></div>';
-  }).join('') + '</div><div class="note13">시드 = 한 번 출동에 쓰는 금액 (주문가능금액이 적으면 그만큼만) · V1 공유 계좌는 엔진이 산 수량만 팔고 15:55 ET에 먼저 나옴</div></div>';
+  }).join('') + '</div><div class="note13">시드 = 한 번 출동에 쓰는 금액 (주문가능금액이 적으면 그만큼만) · V1 공유 계좌는 엔진이 산 수량만 팔고 15:58 ET에 나옴 (V1은 15:58:30부터)</div></div>';
   h += '<details open class="c13 d13"><summary>진입 규칙 · <span class="ok13">' + esc(prof) + '</span> ▾</summary><div style="display:flex;flex-direction:column;gap:5px;margin-top:10px">'
      + '<div style="font-size:13px">정찰 04:07 ET(18:07 KST)부터 · 10개 게이트 중 하나라도 맞으면 진입 · 하루 최대 ' + (prof === '수익형' ? '3' : '1') + '회 출동</div>'
      + '<div class="mut13" style="font-size:12px;margin-bottom:4px">위에서 고른 프로필의 기준 (하락 기준 ×' + ((PROFILE_K[prof] || {}).k || 1).toFixed(2) + ')</div>'
@@ -1701,7 +1701,7 @@ function renderCfg13() {
   h += '<details open class="c13 d13"><summary>청산 규칙 · <span class="ok13">' + esc(prof) + '</span> ▾</summary><div style="margin-top:10px">'
      + (rs.length ? rs.map(function (r) { return '<div class="li13" style="font-size:13px;align-items:flex-start"><span class="mut13" style="flex:none">' + esc(r['항목']) + '</span><span style="text-align:right">' + esc(r['값']) + (r['설명'] ? '<div class="mut13" style="font-size:11px">' + esc(r['설명']) + '</div>' : '') + '</span></div>'; }).join('')
         : [['🔥 익절 점화', '+1.25% 닿으면 보존선 잠금'], ['📈 단계 올림', '+1.70% 닿으면 보존선 +1.50%'], ['🎯 상한', '+2% 즉시 익절'], ['🛡️ 안전망', 'QQQ 급락 시 (08:15 ET 이후)'],
-           ['🧱 바닥', '−12% 손절'], ['🕒 15:00 ET', 'VWAP 위면 익절'], ['🔔 장마감', '15:56 ET (05:56 KST) 무조건 청산']].map(function (x) { return '<div class="li13" style="font-size:13px"><span class="mut13">' + x[0] + '</span><span>' + x[1] + '</span></div>'; }).join(''))   // [Case 265] 문단 → 항목
+           ['🧱 바닥', '−12% 손절'], ['🕒 15:00 ET', 'VWAP 위면 익절'], ['🔔 장마감', '15:58 ET (05:58 KST) 무조건 청산']].map(function (x) { return '<div class="li13" style="font-size:13px"><span class="mut13">' + x[0] + '</span><span>' + x[1] + '</span></div>'; }).join(''))   // [Case 265] 문단 → 항목
      + (prof === '수익형' ? '<div class="note13">수익형: 2·3차 출동은 출구 ×0.5</div>' : '')
      + (rs.length && rs[0]['갱신(KST)'] ? '<div class="note13">서버가 실제로 쓰는 값 · 갱신 ' + esc(rs[0]['갱신(KST)']) + '</div>' : '') + '</div></details>';
   h += '</div>';
