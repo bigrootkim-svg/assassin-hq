@@ -381,8 +381,8 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = '6e031ae80784';
-var VERSION = 'v12.24a';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
+var BUILD = 'ed843d98ea10';
+var VERSION = 'v12.26a';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
 (function () {
   var v = VERSION.indexOf('__') === 0 ? 'dev' : VERSION, fp = BUILD.indexOf('__') === 0 ? '' : BUILD.slice(0, 4);
   var el = document.getElementById('ver'); el.textContent = document.body.classList.contains('v13') ? v : v + (fp ? ' · ' + fp : '');   // [Case 260] v13: 버전만
@@ -941,7 +941,7 @@ function gateDetails() {
     + tbl(cols, GATES)
     + '<div class="note">RSI = 과매도 정도(14분, 낮을수록 많이 빠짐) · VWAP = 오늘 평균 체결가 · 프리장 시가 = 04:00 첫 가격 · 첫 정찰 = 04:07 기준점. 하락 기준은 그만큼 <b>더</b> 빠져야 걸립니다.</div></details>';
 }
-var PROFILE_COMMON = '모든 프로필 공통 출구: 익절 점화 +1.25% · 단계 +1.70%→보존 +1.50% · 상한 +2% · 안전망(QQQ 급락 시) · 바닥 −12% · 15:00 VWAP 익절 · 장마감 청산 15:58 ET (마감 2분 전).';
+var PROFILE_COMMON = '모든 프로필 공통 출구: 익절 점화 +1.0% · 단계 +1.70%→보존 +1.50% · 상한 +2% · 안전망(QQQ 급락 시) · 바닥 −12% · 15:00 VWAP 익절 · 장마감 청산 15:58 ET (마감 2분 전).';
 function pct(v, sign) { return (sign && v > 0 ? '+' : '') + v + '%'; }
 function profileDesc(cur) {
   var p = PROFILE_INFO[cur]; if (!p) return '';
@@ -1474,7 +1474,7 @@ function renderSwingCfg() {
      + '<div class="note">모드·계좌 변경은 장외(한국 오전 10:30 이후)·무보유일 때 반영되고 E_ASNS 텔레그램 방에 🔄 카드가 옵니다.</div></div>';
   h += '<div class="card span2"><h2>롱/숏 규칙 <span class="chip">번갈아 · 동시 보유 없음</span></h2><div class="pdesc">'
      + '<b>② 규칙</b> · 04:07~08:14 ET 사이 정방향·인버스 중 <b>먼저 급락 게이트가 걸린 쪽</b>만 진입 → 청산 뒤 반대편도 게이트가 걸리면 진입. 짝끼리 동시 보유 없음(짝 잠금).<br>'
-     + '<b>정방향</b> (SOXL · TQQQ) · 균형형 진입 · 하루 1회 · 출구 점화 +1.25% → 캡 +2% (TQQQ 는 x0.8 = 캡 +1.6%)<br>'
+     + '<b>정방향</b> (SOXL · TQQQ) · 균형형 진입 · 하루 1회 · 출구 점화 +1.0% → 캡 +2% (TQQQ 는 x0.8 = 캡 +1.6%)<br>'
      + '<b>인버스</b> (SOXS · SQQQ) · 안전형 진입(1.75배 깊이 · RSI −7) · 하루 1회 · SOXS 캡 +1% (x0.5) · SQQQ 캡 +2% · <b>−8% 즉시 손절</b> · 08:15~ 안전망은 QQQ <b>상승</b> +1% 때</div>'
      + '<div class="note">같은 계좌를 두 종목 담당이 함께 씁니다(동시에 들지 않으므로 계좌 예수금 하나로 충분).</div></div></div>';
   SW_PAIRS.forEach(function (P) {
@@ -1700,7 +1700,7 @@ function renderCfg13() {
   var rs = (D.rules || []).filter(function (r) { return String(r['엔진']) === 'E_ASN' && String(r['종목']) === 'SOXL' && ['청산', '손실', '시간'].indexOf(r['구분']) >= 0; });
   h += '<details open class="c13 d13"><summary>청산 규칙 · <span class="ok13">' + esc(prof) + '</span> ▾</summary><div style="margin-top:10px">'
      + (rs.length ? rs.map(function (r) { return '<div class="li13" style="font-size:13px;align-items:flex-start"><span class="mut13" style="flex:none">' + esc(r['항목']) + '</span><span style="text-align:right">' + esc(r['값']) + (r['설명'] ? '<div class="mut13" style="font-size:11px">' + esc(r['설명']) + '</div>' : '') + '</span></div>'; }).join('')
-        : [['🔥 익절 점화', '+1.25% 닿으면 보존선 잠금'], ['📈 단계 올림', '+1.70% 닿으면 보존선 +1.50%'], ['🎯 상한', '+2% 즉시 익절'], ['🛡️ 안전망', 'QQQ 급락 시 (08:15 ET 이후)'],
+        : [['🔥 익절 점화', '+1.0% 닿으면 보존선 잠금 (12/26 +1.25%→+1.0%)'], ['📈 단계 올림', '+1.70% 닿으면 보존선 +1.50%'], ['🎯 상한', '+2% 즉시 익절'], ['🛡️ 안전망', 'QQQ 급락 시 (08:15 ET 이후)'],
            ['🧱 바닥', '−12% 손절'], ['🕒 15:00 ET', 'VWAP 위면 익절'], ['🔔 장마감', '15:58 ET (05:58 KST) 무조건 청산']].map(function (x) { return '<div class="li13" style="font-size:13px"><span class="mut13">' + x[0] + '</span><span>' + x[1] + '</span></div>'; }).join(''))   // [Case 265] 문단 → 항목
      + (prof === '수익형' ? '<div class="note13">수익형: 2·3차 출동은 출구 ×0.5</div>' : '')
      + (rs.length && rs[0]['갱신(KST)'] ? '<div class="note13">서버가 실제로 쓰는 값 · 갱신 ' + esc(rs[0]['갱신(KST)']) + '</div>' : '') + '</div></details>';
