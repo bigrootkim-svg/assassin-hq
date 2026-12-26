@@ -304,7 +304,7 @@
   .bl13 { display: flex; gap: 6px; font-size: 10px; color: var(--sub); margin-top: 4px; } .bl13 span { flex: 1; text-align: center; min-width: 6px; overflow: hidden; white-space: nowrap; }
   .at13 { width: 100%; border-collapse: collapse; font-size: 13px; } .at13 th { font-size: 11px; color: var(--sub); font-weight: 500; text-align: right; padding: 6px 0; border-bottom: 1px solid var(--line); }
   .ap13 th, .ap13 td { padding-left: 7px; padding-right: 7px; white-space: nowrap; } .ap13 th:first-child, .ap13 td:first-child { padding-left: 0; } .ap13 th:last-child, .ap13 td:last-child { padding-right: 0; }
-  .ap13 td { font-variant-numeric: tabular-nums; }
+  .ap13 td { font-variant-numeric: tabular-nums; text-align: center !important; } .ap13 td:first-child, .ap13 th:first-child { text-align: left !important; }   /* 제목·숫자 모두 칸 가운데 (계좌 이름만 왼쪽) */
   .at13 td { text-align: right; padding: 7px 0; border-bottom: 1px solid var(--line); } .at13 th:first-child, .at13 td:first-child { text-align: left; } .at13 tr.t td { font-weight: 800; border-bottom: 0; }
   .alw13 { background: #fff6e0; box-shadow: inset 0 0 0 1.5px #e2b04a; } .alb13 { background: #fdecea; box-shadow: inset 0 0 0 1.5px #b3261e; }
   @media (prefers-color-scheme: dark) { .alw13 { background: #3a2f12; } .alb13 { background: #3d1714; } }
@@ -383,7 +383,7 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = '51a12e38b24f';
+var BUILD = 'd273079b4e72';
 var VERSION = '미리보기';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
 (function () {
   var v = VERSION.indexOf('__') === 0 ? 'dev' : VERSION, fp = BUILD.indexOf('__') === 0 ? '' : BUILD.slice(0, 4);
