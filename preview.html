@@ -383,7 +383,7 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = 'd273079b4e72';
+var BUILD = '06ee446653b3';
 var VERSION = '미리보기';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
 (function () {
   var v = VERSION.indexOf('__') === 0 ? 'dev' : VERSION, fp = BUILD.indexOf('__') === 0 ? '' : BUILD.slice(0, 4);
@@ -1852,7 +1852,7 @@ function renderAna13() {
   var offK = {}; ((D._all && D._all.accounts) || D.accounts || []).forEach(function (a) { if (String(a['켜기']).toUpperCase() !== 'ON') offK[ak(a)] = 1; });
   var nHid = 0;
   h += '<details open class="c13 d13 w2"><summary>계좌별 성과 ▾</summary><div style="overflow-x:auto;margin-top:8px"><table class="at13 ap13"><tr><th style="text-align:center">계좌</th><th style="text-align:center">시작일</th><th style="text-align:center">출동 <span style="font-weight:400">/ 영업일</span></th><th style="text-align:center">승·패</th><th style="text-align:center">평균 매수액</th><th style="text-align:center">순손익</th><th style="text-align:center">수익률 <span style="font-weight:400">(회당)</span></th></tr>'
-     + '<tr class="t"><td style="border-bottom:2px solid var(--line)">합계</td><td style="border-bottom:2px solid var(--line)">' + d0S(td0) + '</td><td style="border-bottom:2px solid var(--line)">' + nS(tn, bdN('', td0)) + '</td><td style="border-bottom:2px solid var(--line)">' + tw + '·' + (tn - tw) + '</td><td style="border-bottom:2px solid var(--line)">' + avgS(ti, tn) + '</td><td class="' + cls13(tp) + '" style="border-bottom:2px solid var(--line)">' + signed(tp) + '</td><td class="' + cls13(rr2(tp, ti, tn).c) + '" style="border-bottom:2px solid var(--line);text-align:center">' + rr2(tp, ti, tn).t + '</td></tr>'   /* [Case 276d] 합계 맨 위 */
+     + '<tr class="t"><td style="border-bottom:2px solid var(--line)">합계</td><td style="border-bottom:2px solid var(--line)">' + d0S(td0) + '</td><td style="border-bottom:2px solid var(--line)">' + '' + '</td><td style="border-bottom:2px solid var(--line)">' + tw + '·' + (tn - tw) + '</td><td style="border-bottom:2px solid var(--line)">' + avgS(ti, tn) + '</td><td class="' + cls13(tp) + '" style="border-bottom:2px solid var(--line)">' + signed(tp) + '</td><td class="' + cls13(rr2(tp, ti, tn).c) + '" style="border-bottom:2px solid var(--line);text-align:center">' + rr2(tp, ti, tn).t + '</td></tr>'   /* [Case 276d] 합계 맨 위 */
      + (function () {   /* [Case 278g] 꺼진 계좌는 맨 밑에 접어 둠 · 누르면 펼침 */
        var rowH = function (x) {
          if (x.p == null) return '<tr><td class="mut13"><b>' + esc(akName(x.a)) + '</b></td><td class="mut13">—</td><td class="mut13">0</td><td class="mut13">—</td><td class="mut13">—</td><td class="mut13">기록 없음</td><td class="mut13">—</td></tr>';
