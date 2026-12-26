@@ -381,8 +381,8 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = '0f4277587969';
-var VERSION = 'v12.26y';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
+var BUILD = '9b3d462b5bdd';
+var VERSION = 'v12.26z';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
 (function () {
   var v = VERSION.indexOf('__') === 0 ? 'dev' : VERSION, fp = BUILD.indexOf('__') === 0 ? '' : BUILD.slice(0, 4);
   var el = document.getElementById('ver'); el.textContent = document.body.classList.contains('v13') ? v : v + (fp ? ' · ' + fp : '');   // [Case 260] v13: 버전만
@@ -1834,7 +1834,7 @@ function renderAna13() {
   /* [Case 276c] 분석 = 기록 있는 계좌만 (켜짐·꺼짐 상관없이) · 기록 없는 계좌는 안 보임 (12/26 사용자) */
   rows.sort(function (a, b) { return ((a.p == null) - (b.p == null)) || (oi(a.a) - oi(b.a)); });   // [Case 260] 기록 없는 계좌는 아래로
   var tn = 0, tw = 0, tp = 0, ti = 0, tf = 0; rows.forEach(function (x) { tn += x.n; tw += x.w; tp += x.p || 0; ti += x.inv || 0; tf += x.fee || 0; });
-  var d0S = function (d) { var m = /^\d{4}-(\d{2})-(\d{2})$/.exec(d || ''); return m ? (+m[1]) + '월 ' + (+m[2]) + '일' : '—'; };
+  var d0S = function (d) { var m = /^\d{2}(\d{2})-(\d{2})-(\d{2})$/.exec(d || ''); return m ? m[1] + '/' + m[2] + '/' + m[3] : '—'; };   /* 26/12/14 (사용자 지정) */
   var td0 = rows.reduce(function (a, x) { return x.d0 && (!a || x.d0 < a) ? x.d0 : a; }, '');
   var avgS = function (inv, n) { return n > 0 && inv > 0 ? '$' + Math.round(inv / n).toLocaleString('en-US') : '—'; };   /* [Case 278b] 평균 투입금 = 투입금 합 ÷ 출동 */
   /* [Case 278c] 수익률 두 개: 누적 = 순손익 ÷ 평균 투입 (굴린 돈이 얼마나 불었나) · 괄호 = 회당 = 순손익 ÷ 투입 합 */
