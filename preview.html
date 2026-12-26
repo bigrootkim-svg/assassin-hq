@@ -278,7 +278,8 @@
   .kp13 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
   .kp13 div { background: var(--chip); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
   .kp13 span { font-size: 11px; color: var(--sub); } .kp13 b { font-size: 17px; white-space: nowrap; }
-  .kp13.k4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } @media (max-width: 420px) { .kp13.k4 b { font-size: 14px; } .kp13.k4 div { padding: 8px; } }
+  .kp13.k4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .mini13 div, .kp13.k4 div { align-items: center; text-align: center; }   /* [Case 280] 현황 칸 가운데 */ @media (max-width: 420px) { .kp13.k4 b { font-size: 14px; } .kp13.k4 div { padding: 8px; } }
   .tot13 { font-size: 30px; font-weight: 800; letter-spacing: -.5px; }
   .li13 { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 14px; padding: 8px 0; border-bottom: 1px solid var(--line); }
   .li13:last-child { border-bottom: 0; } .li13 b.p { font-weight: 700; } .li13.t { font-weight: 800; }
@@ -383,7 +384,7 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = 'da77a0895ab8';
+var BUILD = 'b94ba39d489b';
 var VERSION = '미리보기';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
 (function () {
   var v = VERSION.indexOf('__') === 0 ? 'dev' : VERSION, fp = BUILD.indexOf('__') === 0 ? '' : BUILD.slice(0, 4);
@@ -1610,10 +1611,11 @@ function sched13() {
   var mn = et.getHours() * 60 + et.getMinutes();
   var lab = function (h, m) { var x = (h + off) % 24; return (x < 10 ? '0' : '') + x + ':' + (m < 10 ? '0' : '') + m; };
   var pts = [[4, 7, '정찰 시작'], [8, 15, '거시 컷오프'], [9, 30, '본장 개장'], [15, 58, '강제 청산']];
-  var pos = Math.max(0, Math.min(100, (mn - 240) / 720 * 100)), live = mn >= 240 && mn < 960;
+  var ep = etParts(Date.now()), closed = ep.weekday === 'Sat' || ep.weekday === 'Sun' || !!US_HOLIDAYS[ep.year + '-' + ep.month + '-' + ep.day];   /* [Case 279] 주말·휴장 */
+  var pos = closed ? 0 : Math.max(0, Math.min(100, (mn - 240) / 720 * 100)), live = !closed && mn >= 240 && mn < 960;
   return '<div class="tl13"><div class="tlbar"><i style="width:' + pos.toFixed(1) + '%"></i>' + (live ? '<b style="left:' + pos.toFixed(1) + '%"></b>' : '') + '</div><div class="tlpts">'
     + pts.map(function (q) { var x = ((q[0] * 60 + q[1]) - 240) / 720 * 100; return '<span style="left:' + x.toFixed(1) + '%"><em>' + lab(q[0], q[1]) + '</em>' + q[2] + '</span>'; }).join('')
-    + '</div><div class="tlcap">' + (live ? '지금 장중' : '지금 장 밖') + ' · 한국 시간' + (off === 13 ? ' (서머타임)' : '') + '</div></div>';
+    + '</div><div class="tlcap">' + (closed ? '오늘 ' + (ep.weekday === 'Sat' || ep.weekday === 'Sun' ? '주말' : '휴장') + ' (미국 ' + ({ Sun: '일', Mon: '월', Tue: '화', Wed: '수', Thu: '목', Fri: '금', Sat: '토' })[ep.weekday] + '요일)' : (live ? '지금 장중' : '지금 장 밖')) + ' · 한국 시간' + (off === 13 ? ' (서머타임)' : '') + '</div></div>';
 }
 function spark13(ds, w, hgt) {
   var a = ds.slice().reverse(), c = 0, pts = [[0, 0]];
@@ -1650,9 +1652,9 @@ function totCard13() {
   var w = ds.filter(function (d) { return d.p > 0; }).length, l = ds.filter(function (d) { return d.p < 0; }).length;
   var worst = ds.reduce(function (m, d) { return d.p < m ? d.p : m; }, 0);
   var wr = ds.length ? Math.round(w / ds.length * 100) : 0, avg = ds.length ? tot / ds.length : 0;
-  h += '<div class="c13 w2"><div class="tothd13"><div><div class="mut13" style="font-size:12px">실전 누적 손익</div><div class="tot13 ' + cls13(tot) + '">' + signed(tot) + '</div>'
+  h += '<div class="c13 w2"><div class="tothd13"><div><div class="mut13" style="font-size:12px">엔진 성적 · 실전 누적 손익</div><div class="tot13 ' + cls13(tot) + '">' + signed(tot) + '</div>'
      + '<div class="mut13" style="font-size:12px">승률 ' + wr + '% · 매매한 날 평균 ' + signed(avg) + '</div></div>' + spark13(ds, 220, 64) + '</div>'
-     + '<div class="kp13 k4"><div><span>시작일</span><b>' + (ds.length ? esc(ds[ds.length - 1].d.slice(2).replace(/-/g, '.')) : '—') + '</b></div><div><span>매매한 날</span><b>' + ds.length + '일</b></div><div><span>승 · 패</span><b>' + w + ' · ' + l + '</b></div><div><span>최대 손실일</span><b class="' + cls13(worst) + '">' + (worst < 0 ? '−$' + Math.round(-worst) : '—') + '</b></div></div></div>';
+     + '<div class="kp13 k4"><div><span>엔진 시작일</span><b>' + (ds.length ? esc(ds[ds.length - 1].d.slice(2).replace(/-/g, '/')) : '—') + '</b></div><div><span>매매한 날</span><b>' + ds.length + '일</b></div><div><span>엔진 승패 <span style="font-size:10px">(날 기준)</span></span><b>' + w + ' · ' + l + '</b></div><div><span>최대 손실일</span><b class="' + cls13(worst) + '">' + (worst < 0 ? '−$' + Math.round(-worst) : '—') + '</b></div></div></div>';
   return h;
 }
 function realTot13() { return (D.results || []).filter(function (r) { return r['구분'] === '실전'; }).reduce(function (s, r) { return s + numv(r['실현손익$']); }, 0); }
@@ -1677,6 +1679,16 @@ function renderLive13(age) {
   var stage = x.pos ? '보유 중' : (x.run === false && engKey() ? '정지' : phaseLabel(x.phase));
   var ns = nextSortie(now);
   var sub = x.pos ? '오늘 ' + (x.sorties || 0) + '회 출동' : ((ns ? '다음 정찰 ' + kst(ns) : '다음 정찰 —') + ' · 보유 없음');
+  /* [Case 279] 미국 날짜가 주말·휴장이면 → "주말"/"휴장" + 다음 프리장 (지난 거래일 결과는 작게) */
+  if (!x.pos && ns && ns > now) {
+    var ep0 = etParts(now), wkE = ep0.weekday === 'Sat' || ep0.weekday === 'Sun', holE = !!US_HOLIDAYS[ep0.year + '-' + ep0.month + '-' + ep0.day];   /* 미국 날짜 기준 */
+    if (wkE || holE) {
+      var wdN = new Date(ns).toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul', weekday: 'short' });
+      var prev = stage;
+      stage = wkE ? '주말' : '휴장';
+      sub = '다음 프리장 ' + wdN + '요일 ' + kst(ns) + ' · 지난 거래일 ' + prev;
+    }
+  }
   var h = '<div class="g13">';
   h += '<div class="hero13 w2"><div class="st"><i class="' + (bad ? 'b' : (al.length ? 'w' : '')) + '"></i>' + (bad ? '점검 필요' : '가동 정상') + ' · VM 신호 ' + (age == null ? '없음' : age + '분 전') + '</div>'
      + '<div style="display:flex;flex-direction:column;gap:4px"><div class="lb">지금 단계</div><div class="big">' + esc(stage) + '</div><div class="sm">' + esc(sub) + '</div>'
