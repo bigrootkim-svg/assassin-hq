@@ -381,8 +381,8 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = '6ba86bc50b1e';
-var VERSION = 'v12.26t';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
+var BUILD = '5deacf32b94d';
+var VERSION = 'v12.26u';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
 (function () {
   var v = VERSION.indexOf('__') === 0 ? 'dev' : VERSION, fp = BUILD.indexOf('__') === 0 ? '' : BUILD.slice(0, 4);
   var el = document.getElementById('ver'); el.textContent = document.body.classList.contains('v13') ? v : v + (fp ? ' · ' + fp : '');   // [Case 260] v13: 버전만
@@ -1837,7 +1837,7 @@ function renderAna13() {
   /* [Case 278c] 수익률 두 개: 누적 = 순손익 ÷ 평균 투입 (굴린 돈이 얼마나 불었나) · 괄호 = 회당 = 순손익 ÷ 투입 합 */
   var pc = function (v) { return v == null || !isFinite(v) ? '—' : (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(2) + '%'; };
   var rr2 = function (p, inv, n) { if (!(inv > 0) || !(n > 0)) return { c: 0, t: '—' }; var cum = p / (inv / n) * 100, per = p / inv * 100; return { c: cum, t: pc(cum) + ' <span class="mut13" style="font-weight:400">(' + pc(per) + ')</span>' }; };
-  var feeS = function (v) { return v > 0 ? '−$' + v.toFixed(2) : '$0'; };
+  var feeS = function (v) { return v > 0 ? '−$' + v.toFixed(2) : '—'; };   /* 0 이면 대시 */
   var tr = ti ? tp / ti * 100 : null;
   /* [Case 276] 꺼진 계좌 줄은 숨김 · 합계에는 포함 (12/26 사용자) */
   var offK = {}; ((D._all && D._all.accounts) || D.accounts || []).forEach(function (a) { if (String(a['켜기']).toUpperCase() !== 'ON') offK[ak(a)] = 1; });
