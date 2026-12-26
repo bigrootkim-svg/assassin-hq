@@ -381,8 +381,8 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = '07f9981069ad';
-var VERSION = 'v12.26f';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
+var BUILD = 'f30268480690';
+var VERSION = 'v12.26g';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
 (function () {
   var v = VERSION.indexOf('__') === 0 ? 'dev' : VERSION, fp = BUILD.indexOf('__') === 0 ? '' : BUILD.slice(0, 4);
   var el = document.getElementById('ver'); el.textContent = document.body.classList.contains('v13') ? v : v + (fp ? ' · ' + fp : '');   // [Case 260] v13: 버전만
@@ -1823,7 +1823,7 @@ function renderAna13() {
   /* [Case 274] 계좌 칸은 '앱키 항목'(실제 메리츠 계좌)으로 표시 — 기록 묶음은 그대로 '이름' 기준 (12/26 사용자) */
   var akMap = {}; ((D._all && D._all.accounts) || D.accounts || []).forEach(function (a) { akMap[a['이름']] = String(a['앱키 항목'] || '').trim() || a['이름']; });
   var ak2nm = {}; ((D._all && D._all.accounts) || D.accounts || []).forEach(function (a) { if (a['이름']) ak2nm[ak(a)] = a['이름']; });
-  var akName = function (n) { var k = String(n || ''); k = akMap[k] || akMap[k.replace(/_(ASS|ASN)$/i, '')] || k; var nm = ak2nm[k]; return nm && nm !== k ? nm + ' (' + k + ')' : k; };   /* [Case 275b] 이름 (앱키 항목) */
+  var akName = function (n) { var k = String(n || ''); k = akMap[k] || akMap[k.replace(/_(ASS|ASN)$/i, '')] || k; return ak2nm[k] || k; };   /* [Case 275c] 기록은 앱키 항목 · 보이는 건 이름 (12/26 사용자) */
   accts13().forEach(function (a) { if (!by[ak(a)] && String(a['켜기']).toUpperCase() === 'ON') rows.push({ a: ak(a), n: 0, w: 0, p: null, inv: 0 }); });
   rows.sort(function (a, b) { return ((a.p == null) - (b.p == null)) || (oi(a.a) - oi(b.a)); });   // [Case 260] 기록 없는 계좌는 아래로
   var tn = 0, tw = 0, tp = 0; rows.forEach(function (x) { tn += x.n; tw += x.w; tp += x.p || 0; });
