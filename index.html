@@ -381,8 +381,8 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = '97d66f63ab6d';
-var VERSION = 'v12.26b';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
+var BUILD = 'b8910b6bf109';
+var VERSION = 'v12.26c';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
 (function () {
   var v = VERSION.indexOf('__') === 0 ? 'dev' : VERSION, fp = BUILD.indexOf('__') === 0 ? '' : BUILD.slice(0, 4);
   var el = document.getElementById('ver'); el.textContent = document.body.classList.contains('v13') ? v : v + (fp ? ' · ' + fp : '');   // [Case 260] v13: 버전만
@@ -1102,6 +1102,25 @@ function setOnOff(name, val) {
     call('api_setAccount', [name, '켜기', val], done, fail);
   });
 }
+// NEW [Case 273]: 계좌 추가 (앱키·시크릿은 여기서 받지 않음 · meritz-vm key-add 로만)
+function addAcct13() {
+  var name = (prompt('새 계좌 이름 (영문·숫자·_ 2~40자, 예: K_KIM2)\n※ meritz-vm 에서 key-add 할 때 같은 이름을 씁니다') || '').trim();
+  if (!name) return;
+  if (!/^[A-Za-z0-9_.-]{2,40}$/.test(name)) { toast('⚠️ 이름은 영문·숫자·_ . - 2~40자'); return; }
+  var owner = (prompt('소유자 (예: KDG)', 'KDG') || '').trim(); if (!owner) return;
+  var seed = Number(String(prompt('시드 $ (한 번 출동에 쓸 금액)', '1000') || '').replace(/[$,\s]/g, ''));
+  if (!(seed > 0)) { toast('⚠️ 시드는 0보다 큰 숫자'); return; }
+  var v1 = confirm('V1 과 같이 쓰는 계좌인가요?\n\n확인 = 예(Y) · 취소 = 아니오(N)') ? 'Y' : 'N';
+  var exp = (prompt('앱키 만료일 (yyyy-mm-dd · 모르면 비워 두기)', '') || '').trim();
+  if (exp && !/^\d{4}-\d{2}-\d{2}$/.test(exp)) { toast('⚠️ 만료일은 yyyy-mm-dd'); return; }
+  confirmAndRun('계좌를 추가할까요?\n\n이름 ' + name + ' · 소유자 ' + owner + ' · SOXL · 시드 $' + seed.toLocaleString('en-US') + ' · V1 ' + v1
+      + (exp ? ' · 만료 ' + exp : '') + '\n\n켜기 OFF 로 들어갑니다. 다음 순서:\n1) meritz-vm 에서 key-add ' + name + ' (앱키 입력)\n2) 이 화면에서 ' + name + ' 를 ON', function () {
+    call('api_addAccount', [{ name: name, owner: owner, sym: 'SOXL', seed: seed, v1: v1, exp: exp }], function (r) {
+      done(r);
+      if (r && r.ok) prompt('meritz-vm 에서 이 명령으로 앱키를 넣으세요 (복사)', 'cd ~/meritz_master && ~/meritz_venv/bin/python3 meritz_fleet.py key-add ' + name);
+    }, fail);
+  });
+}
 function setSeed(name, val) {
   var n = Number(String(val).replace(/[$,\s]/g, ''));
   if (!(n > 0)) { toast('⚠️ 시드는 0보다 큰 숫자'); load(); return; }
@@ -1691,7 +1710,7 @@ function renderCfg13() {
     return '<div class="ac13"><div style="display:flex;flex-direction:column;gap:3px;min-width:0"><span class="n">' + esc(n) + tags + '</span>'
       + '<span class="sd">시드 $<input inputmode="numeric" value="' + esc(Number(numv(a['시드$'])).toLocaleString('en-US')) + '" onchange="setSeed(\'' + esc(n) + '\', this.value)"></span></div>'
       + '<span class="oo13"><button class="' + (isOn ? 'on' : '') + '" onclick="setOnOff(\'' + esc(n) + '\',\'ON\')">ON</button><button class="' + (!isOn ? 'on off' : '') + '" onclick="setOnOff(\'' + esc(n) + '\',\'OFF\')">OFF</button></span></div>';
-  }).join('') + '</div><div class="note13">시드 = 한 번 출동에 쓰는 금액 (주문가능금액이 적으면 그만큼만) · V1 공유 계좌는 엔진이 산 수량만 팔고 15:58 ET에 나옴 (V1은 15:58:30부터)</div></div>';
+  }).join('') + '</div><button class="btn" style="margin-top:10px;width:100%" onclick="addAcct13()">＋ 계좌 추가</button><div class="note13">시드 = 한 번 출동에 쓰는 금액 (주문가능금액이 적으면 그만큼만) · V1 공유 계좌는 엔진이 산 수량만 팔고 15:58 ET에 나옴 (V1은 15:58:30부터)</div></div>';
   h += '<details open class="c13 d13"><summary>진입 규칙 · <span class="ok13">' + esc(prof) + '</span> ▾</summary><div style="display:flex;flex-direction:column;gap:5px;margin-top:10px">'
      + '<div style="font-size:13px">정찰 04:07 ET(18:07 KST)부터 · 10개 게이트 중 하나라도 맞으면 진입 · 하루 최대 ' + (prof === '수익형' ? '3' : '1') + '회 출동</div>'
      + '<div class="mut13" style="font-size:12px;margin-bottom:4px">위에서 고른 프로필의 기준 (하락 기준 ×' + ((PROFILE_K[prof] || {}).k || 1).toFixed(2) + ')</div>'
