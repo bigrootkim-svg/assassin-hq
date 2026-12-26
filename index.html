@@ -303,6 +303,8 @@
   .bars13 .b i { display: block; border-radius: 3px; }
   .bl13 { display: flex; gap: 6px; font-size: 10px; color: var(--sub); margin-top: 4px; } .bl13 span { flex: 1; text-align: center; min-width: 6px; overflow: hidden; white-space: nowrap; }
   .at13 { width: 100%; border-collapse: collapse; font-size: 13px; } .at13 th { font-size: 11px; color: var(--sub); font-weight: 500; text-align: right; padding: 6px 0; border-bottom: 1px solid var(--line); }
+  .ap13 th, .ap13 td { padding-left: 7px; padding-right: 7px; white-space: nowrap; } .ap13 th:first-child, .ap13 td:first-child { padding-left: 0; } .ap13 th:last-child, .ap13 td:last-child { padding-right: 0; }
+  .ap13 td { font-variant-numeric: tabular-nums; }
   .at13 td { text-align: right; padding: 7px 0; border-bottom: 1px solid var(--line); } .at13 th:first-child, .at13 td:first-child { text-align: left; } .at13 tr.t td { font-weight: 800; border-bottom: 0; }
   .alw13 { background: #fff6e0; box-shadow: inset 0 0 0 1.5px #e2b04a; } .alb13 { background: #fdecea; box-shadow: inset 0 0 0 1.5px #b3261e; }
   @media (prefers-color-scheme: dark) { .alw13 { background: #3a2f12; } .alb13 { background: #3d1714; } }
@@ -381,8 +383,8 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = '83dbacbb4313';
-var VERSION = 'v12.26z1';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
+var BUILD = '15a4051c5601';
+var VERSION = 'v12.26z2';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
 (function () {
   var v = VERSION.indexOf('__') === 0 ? 'dev' : VERSION, fp = BUILD.indexOf('__') === 0 ? '' : BUILD.slice(0, 4);
   var el = document.getElementById('ver'); el.textContent = document.body.classList.contains('v13') ? v : v + (fp ? ' · ' + fp : '');   // [Case 260] v13: 버전만
@@ -1818,6 +1820,8 @@ function renderAna13() {
      + listHtml : '<div class="mut13">아직 기록 없음</div>') + '</div>';
   /* 계좌별 성과 (계좌결과 실전 · 1·2호기 실적 포함) */
   var by = {};
+  var actD = {}, allD = {};   /* [Case 278f] 영업일 = 엔진이 그 계좌를 돌린 날 (계좌결과 실전 줄 · 매매 0 포함) */
+  (D.results || []).forEach(function (r) { if (r['구분'] !== '실전') return; var d = String(r['날짜'] || '').slice(0, 10); if (!d) return; (actD[r['계좌']] = actD[r['계좌']] || {})[d] = 1; allD[d] = 1; });
   (D.results || []).forEach(function (r) {
     if (r['구분'] !== '실전' || numv(r['매매수']) <= 0) return;
     var x = by[r['계좌']] = by[r['계좌']] || { a: r['계좌'], n: 0, w: 0, p: 0, inv: 0, fee: 0, d0: '' };
@@ -1836,6 +1840,8 @@ function renderAna13() {
   var tn = 0, tw = 0, tp = 0, ti = 0, tf = 0; rows.forEach(function (x) { tn += x.n; tw += x.w; tp += x.p || 0; ti += x.inv || 0; tf += x.fee || 0; });
   var d0S = function (d) { var m = /^\d{2}(\d{2})-(\d{2})-(\d{2})$/.exec(d || ''); return m ? m[1] + '/' + m[2] + '/' + m[3] : '—'; };   /* 26/12/14 (사용자 지정) */
   var td0 = rows.reduce(function (a, x) { return x.d0 && (!a || x.d0 < a) ? x.d0 : a; }, '');
+  var bdN = function (k, d0) { var o = k ? (actD[k] || {}) : allD; return Object.keys(o).filter(function (d) { return !d0 || d >= d0; }).length; };
+  var nS = function (n, bd) { return n + (bd ? ' <span class="mut13">/ ' + bd + '</span>' : ''); };
   var avgS = function (inv, n) { return n > 0 && inv > 0 ? '$' + Math.round(inv / n).toLocaleString('en-US') : '—'; };   /* [Case 278b] 평균 투입금 = 투입금 합 ÷ 출동 */
   /* [Case 278c] 수익률 두 개: 누적 = 순손익 ÷ 평균 투입 (굴린 돈이 얼마나 불었나) · 괄호 = 회당 = 순손익 ÷ 투입 합 */
   var pc = function (v) { return v == null || !isFinite(v) ? '—' : (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(2) + '%'; };
@@ -1845,12 +1851,12 @@ function renderAna13() {
   /* [Case 276] 꺼진 계좌 줄은 숨김 · 합계에는 포함 (12/26 사용자) */
   var offK = {}; ((D._all && D._all.accounts) || D.accounts || []).forEach(function (a) { if (String(a['켜기']).toUpperCase() !== 'ON') offK[ak(a)] = 1; });
   var nHid = 0;
-  h += '<details open class="c13 d13 w2"><summary>계좌별 성과 ▾</summary><div style="overflow-x:auto;margin-top:8px"><table class="at13"><tr><th style="text-align:center">계좌</th><th style="text-align:center">시작일</th><th style="text-align:center">출동</th><th style="text-align:center">승·패</th><th style="text-align:center">평균 매수액</th><th style="text-align:center">순손익</th><th style="text-align:center">수익률 <span style="font-weight:400">(회당)</span></th></tr>'
-     + '<tr class="t"><td style="border-bottom:2px solid var(--line)">합계</td><td style="border-bottom:2px solid var(--line)">' + d0S(td0) + '</td><td style="border-bottom:2px solid var(--line)">' + tn + '</td><td style="border-bottom:2px solid var(--line)">' + tw + '·' + (tn - tw) + '</td><td style="border-bottom:2px solid var(--line)">' + avgS(ti, tn) + '</td><td class="' + cls13(tp) + '" style="border-bottom:2px solid var(--line)">' + signed(tp) + '</td><td class="' + cls13(rr2(tp, ti, tn).c) + '" style="border-bottom:2px solid var(--line);text-align:center">' + rr2(tp, ti, tn).t + '</td></tr>'   /* [Case 276d] 합계 맨 위 */
+  h += '<details open class="c13 d13 w2"><summary>계좌별 성과 ▾</summary><div style="overflow-x:auto;margin-top:8px"><table class="at13 ap13"><tr><th style="text-align:center">계좌</th><th style="text-align:center">시작일</th><th style="text-align:center">출동 <span style="font-weight:400">/ 영업일</span></th><th style="text-align:center">승·패</th><th style="text-align:center">평균 매수액</th><th style="text-align:center">순손익</th><th style="text-align:center">수익률 <span style="font-weight:400">(회당)</span></th></tr>'
+     + '<tr class="t"><td style="border-bottom:2px solid var(--line)">합계</td><td style="border-bottom:2px solid var(--line)">' + d0S(td0) + '</td><td style="border-bottom:2px solid var(--line)">' + nS(tn, bdN('', td0)) + '</td><td style="border-bottom:2px solid var(--line)">' + tw + '·' + (tn - tw) + '</td><td style="border-bottom:2px solid var(--line)">' + avgS(ti, tn) + '</td><td class="' + cls13(tp) + '" style="border-bottom:2px solid var(--line)">' + signed(tp) + '</td><td class="' + cls13(rr2(tp, ti, tn).c) + '" style="border-bottom:2px solid var(--line);text-align:center">' + rr2(tp, ti, tn).t + '</td></tr>'   /* [Case 276d] 합계 맨 위 */
      + rows.map(function (x) {
          if (x.p == null) return '<tr><td class="mut13"><b>' + esc(akName(x.a)) + '</b></td><td class="mut13">—</td><td class="mut13">0</td><td class="mut13">—</td><td class="mut13">—</td><td class="mut13">기록 없음</td><td class="mut13">—</td></tr>';
          var r = x.inv ? x.p / x.inv * 100 : null;
-         return '<tr><td><b>' + esc(akName(x.a)) + '</b></td><td>' + d0S(x.d0) + '</td><td>' + x.n + '</td><td>' + x.w + '·' + (x.n - x.w) + '</td><td>' + avgS(x.inv, x.n) + '</td><td class="' + cls13(x.p) + '"><b>' + signed(x.p) + '</b></td><td class="' + cls13(rr2(x.p, x.inv, x.n).c) + '" style="text-align:center">' + rr2(x.p, x.inv, x.n).t + '</td></tr>';
+         return '<tr><td><b>' + esc(akName(x.a)) + '</b></td><td>' + d0S(x.d0) + '</td><td>' + nS(x.n, bdN(x.a, x.d0)) + '</td><td>' + x.w + '·' + (x.n - x.w) + '</td><td>' + avgS(x.inv, x.n) + '</td><td class="' + cls13(x.p) + '"><b>' + signed(x.p) + '</b></td><td class="' + cls13(rr2(x.p, x.inv, x.n).c) + '" style="text-align:center">' + rr2(x.p, x.inv, x.n).t + '</td></tr>';
        }).join('')
      + '</table></div>'
      + '<div class="note13">' + (nHid ? '꺼진 계좌 ' + nHid + '개 숨김 (합계에는 포함) · ' : '') + '순손익 = 수수료 등 비용을 뺀 손익 · 평균 매수액 = 한 번 출동에 실제로 산 금액 평균 · 수익률 = 순손익 ÷ 평균 매수액 (굴린 돈이 얼마나 불었나) · 괄호(회당) = 순손익 ÷ 투입금 합 (한 번 출동에 평균 몇 %) · 시드가 큰 계좌일수록 금액이 큼 · 첫 매매일부터 전체</div></details>';
