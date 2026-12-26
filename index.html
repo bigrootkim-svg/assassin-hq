@@ -384,8 +384,8 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = '49b2103d99b0';
-var VERSION = 'v12.26z20';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
+var BUILD = 'd8e092d04f9b';
+var VERSION = 'v12.26z21';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
 (function () {
   var v = VERSION.indexOf('__') === 0 ? 'dev' : VERSION, fp = BUILD.indexOf('__') === 0 ? '' : BUILD.slice(0, 4);
   var el = document.getElementById('ver'); el.textContent = document.body.classList.contains('v13') ? v : v + (fp ? ' · ' + fp : '');   // [Case 260] v13: 버전만
@@ -453,8 +453,8 @@ function call(fn, args, ok, fail) {
   fetch(c.u, { method: 'POST', body: JSON.stringify({ app: 'hq', token: c.k, sess: lsGet('hq_sess'), dev: devLabel(), fn: fn, args: args || [] }) })
     .then(function (r) { return r.json(); })
     .then(function (d) {
-      if (d && d.auth === false) { lsSet('hq_conn', null); showConnect(d.error); return; }
-      if (d && d.auth === 'totp' && fn !== 'login') { lsSet('hq_sess', null); showTotpLogin(d.error); return; }
+      if (d && d.auth === false) { lsSet('hq_conn', null); lsSet('hq_dash', null); showConnect(d.error); return; }
+      if (d && d.auth === 'totp' && fn !== 'login') { lsSet('hq_sess', null); lsSet('hq_dash', null); showTotpLogin(d.error); return; }
       if (d && d.auth === 'step' && fn !== 'unlock') {   /* 설정 변경: 인증앱 6자리 확인 후 다시 시도 */
         askCode('설정 변경 확인', '인증앱의 ASN사령부 6자리 (10분 동안 유지)', function (code) {
           call('unlock', [code], function (u) { if (u && u.ok) call(fn, args, ok, fail); else toast('⚠️ ' + (u && u.error || '실패')); }, fail);
@@ -553,9 +553,12 @@ function offline(msg) {
   b.classList.add('on');
 }
 function load() {
-  document.getElementById('stamp').textContent = '불러오는 중…';
+  /* [Case 282] 앱 열자마자 이 기기에 저장한 마지막 화면을 먼저 보여 주고, 새 정보가 오면 바꿈 */
+  if (!D) { try { var snap = lsGet('hq_dash'); if (snap) { D = JSON.parse(snap); D.snap = true; render(); } } catch (e) { D = null; } }
+  document.getElementById('stamp').textContent = D && D.snap ? '새로 불러오는 중… (' + esc(D.now || '') + ' 화면)' : '불러오는 중…';
   call('api_dashboard', [], function (d) {
     if (!d || !d.ok) { offline(d && d.error || '응답 없음'); if (D) render(); else document.getElementById('stamp').textContent = '오류'; return; }
+    try { lsSet('hq_dash', JSON.stringify(d)); } catch (e) { /* 저장 공간 부족 등 무시 */ }
     D = d; LAST_OK = Date.now(); offline(null); render();
   }, function (e) { offline(e.message); if (D) render(); else document.getElementById('stamp').textContent = '오류'; });
 }
@@ -1038,7 +1041,7 @@ function showQR() {
   sc.onload = draw; sc.onerror = function () { box.innerHTML = '<div class="muted">QR 도구를 불러오지 못했습니다</div>'; }; document.head.appendChild(sc);
 }
 function hideQR() { var b = document.getElementById('qrBox'); if (b) b.innerHTML = ''; }
-function forgetConn() { confirmAndRun('이 기기의 연결을 지울까요? (다시 연결하려면 연결 링크/QR 필요)', function () { lsSet('hq_conn', null); location.reload(); }); }
+function forgetConn() { confirmAndRun('이 기기의 연결을 지울까요? (다시 연결하려면 연결 링크/QR 필요)', function () { lsSet('hq_conn', null); lsSet('hq_dash', null); location.reload(); }); }
 
 
 /* ── 계좌별 설정 · 기록 ── */
@@ -1711,7 +1714,7 @@ function renderLive13(age) {
 
 function devUnauth13() {   // [Case 257] 전에는 이 폰의 열쇠만 지우고 서버 쪽 로그인은 남아 '안 되는 것처럼' 보였음 → 서버에서도 지움
   if (!confirm('이 기기의 인증을 해제할까요?\n\n해제하면 바로 인증앱 6자리 화면이 나옵니다. 2단계 인증 자체는 계속 켜져 있습니다.')) return;
-  var done = function () { lsSet('hq_sess', null); toast('✅ 이 기기 인증을 해제했습니다'); setTimeout(function () { location.reload(); }, 900); };
+  var done = function () { lsSet('hq_sess', null); lsSet('hq_dash', null); toast('✅ 이 기기 인증을 해제했습니다'); setTimeout(function () { location.reload(); }, 900); };
   call('sess_revoke', ['self'], done, done);
 }
 function setEntry13(v) { setSetting('신규진입 정지', v === '정지' ? 'ON' : 'OFF'); }
