@@ -381,8 +381,8 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = '9b3d462b5bdd';
-var VERSION = 'v12.26z';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
+var BUILD = '83dbacbb4313';
+var VERSION = 'v12.26z1';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
 (function () {
   var v = VERSION.indexOf('__') === 0 ? 'dev' : VERSION, fp = BUILD.indexOf('__') === 0 ? '' : BUILD.slice(0, 4);
   var el = document.getElementById('ver'); el.textContent = document.body.classList.contains('v13') ? v : v + (fp ? ' · ' + fp : '');   // [Case 260] v13: 버전만
@@ -1845,7 +1845,7 @@ function renderAna13() {
   /* [Case 276] 꺼진 계좌 줄은 숨김 · 합계에는 포함 (12/26 사용자) */
   var offK = {}; ((D._all && D._all.accounts) || D.accounts || []).forEach(function (a) { if (String(a['켜기']).toUpperCase() !== 'ON') offK[ak(a)] = 1; });
   var nHid = 0;
-  h += '<details open class="c13 d13 w2"><summary>계좌별 성과 ▾</summary><div style="overflow-x:auto;margin-top:8px"><table class="at13"><tr><th>계좌</th><th>시작일</th><th>출동</th><th>승·패</th><th>평균 매수액</th><th>순손익</th><th style="text-align:center">수익률 <span style="font-weight:400">(회당)</span></th></tr>'
+  h += '<details open class="c13 d13 w2"><summary>계좌별 성과 ▾</summary><div style="overflow-x:auto;margin-top:8px"><table class="at13"><tr><th style="text-align:center">계좌</th><th style="text-align:center">시작일</th><th style="text-align:center">출동</th><th style="text-align:center">승·패</th><th style="text-align:center">평균 매수액</th><th style="text-align:center">순손익</th><th style="text-align:center">수익률 <span style="font-weight:400">(회당)</span></th></tr>'
      + '<tr class="t"><td style="border-bottom:2px solid var(--line)">합계</td><td style="border-bottom:2px solid var(--line)">' + d0S(td0) + '</td><td style="border-bottom:2px solid var(--line)">' + tn + '</td><td style="border-bottom:2px solid var(--line)">' + tw + '·' + (tn - tw) + '</td><td style="border-bottom:2px solid var(--line)">' + avgS(ti, tn) + '</td><td class="' + cls13(tp) + '" style="border-bottom:2px solid var(--line)">' + signed(tp) + '</td><td class="' + cls13(rr2(tp, ti, tn).c) + '" style="border-bottom:2px solid var(--line);text-align:center">' + rr2(tp, ti, tn).t + '</td></tr>'   /* [Case 276d] 합계 맨 위 */
      + rows.map(function (x) {
          if (x.p == null) return '<tr><td class="mut13"><b>' + esc(akName(x.a)) + '</b></td><td class="mut13">—</td><td class="mut13">0</td><td class="mut13">—</td><td class="mut13">—</td><td class="mut13">기록 없음</td><td class="mut13">—</td></tr>';
