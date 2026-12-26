@@ -381,8 +381,8 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = 'ed843d98ea10';
-var VERSION = 'v12.26a';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
+var BUILD = '97d66f63ab6d';
+var VERSION = 'v12.26b';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
 (function () {
   var v = VERSION.indexOf('__') === 0 ? 'dev' : VERSION, fp = BUILD.indexOf('__') === 0 ? '' : BUILD.slice(0, 4);
   var el = document.getElementById('ver'); el.textContent = document.body.classList.contains('v13') ? v : v + (fp ? ' · ' + fp : '');   // [Case 260] v13: 버전만
@@ -1699,6 +1699,7 @@ function renderCfg13() {
      + '<div class="note13">오른쪽 = 1년 리플레이(균형형) 게이트별 승률 · 진입 횟수</div></div></details>';
   var rs = (D.rules || []).filter(function (r) { return String(r['엔진']) === 'E_ASN' && String(r['종목']) === 'SOXL' && ['청산', '손실', '시간'].indexOf(r['구분']) >= 0; });
   h += '<details open class="c13 d13"><summary>청산 규칙 · <span class="ok13">' + esc(prof) + '</span> ▾</summary><div style="margin-top:10px">'
+     + '<div class="note13" style="margin:0 0 8px">예: $40.00에 사면 → 점화 $40.40(+1.00%) · 스텝 $40.68(+1.70%) 닿으면 보존선 $40.60(+1.50%) · 캡 $40.80(+2.00%)' + (prof === '수익형' ? ' · 2·3차는 모두 절반(점화 +0.50%)' : '') + '</div>'
      + (rs.length ? rs.map(function (r) { return '<div class="li13" style="font-size:13px;align-items:flex-start"><span class="mut13" style="flex:none">' + esc(r['항목']) + '</span><span style="text-align:right">' + esc(r['값']) + (r['설명'] ? '<div class="mut13" style="font-size:11px">' + esc(r['설명']) + '</div>' : '') + '</span></div>'; }).join('')
         : [['🔥 익절 점화', '+1.0% 닿으면 보존선 잠금 (12/26 +1.25%→+1.0%)'], ['📈 단계 올림', '+1.70% 닿으면 보존선 +1.50%'], ['🎯 상한', '+2% 즉시 익절'], ['🛡️ 안전망', 'QQQ 급락 시 (08:15 ET 이후)'],
            ['🧱 바닥', '−12% 손절'], ['🕒 15:00 ET', 'VWAP 위면 익절'], ['🔔 장마감', '15:58 ET (05:58 KST) 무조건 청산']].map(function (x) { return '<div class="li13" style="font-size:13px"><span class="mut13">' + x[0] + '</span><span>' + x[1] + '</span></div>'; }).join(''))   // [Case 265] 문단 → 항목
