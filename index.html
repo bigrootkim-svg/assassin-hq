@@ -381,8 +381,8 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = 'f260a2482db0';
-var VERSION = 'v12.26l';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
+var BUILD = '07366d65ce30';
+var VERSION = 'v12.26m';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
 (function () {
   var v = VERSION.indexOf('__') === 0 ? 'dev' : VERSION, fp = BUILD.indexOf('__') === 0 ? '' : BUILD.slice(0, 4);
   var el = document.getElementById('ver'); el.textContent = document.body.classList.contains('v13') ? v : v + (fp ? ' · ' + fp : '');   // [Case 260] v13: 버전만
@@ -1629,7 +1629,7 @@ function acctCard13() {
   var acs = accts13(), bk = soxl13().blocked || {}, on = acs.filter(function (a) { return String(a['켜기']).toUpperCase() === 'ON'; });
   var seed = on.reduce(function (s, a) { return s + numv(a['시드$']); }, 0);
   var pl = {}; (D.results || []).forEach(function (r) { if (r['구분'] === '실전') pl[r['계좌']] = (pl[r['계좌']] || 0) + numv(r['실현손익$']); });
-  return '<div class="c13 w2"><h2>계좌 현황<span class="r">ON ' + on.length + ' / ' + acs.length + ' · 시드 $' + Math.round(seed).toLocaleString() + '</span></h2><div class="acg13">'
+  return '<div class="c13 w2"><h2>운용 계좌 현황<span class="r">ON ' + on.length + ' / ' + acs.length + ' · 시드 $' + Math.round(seed).toLocaleString() + '</span></h2><div class="acg13">'
     + on.map(function (a) {   /* [Case 276] 꺼진 계좌는 안 보임 */
         var n = ak(a), isOn = String(a['켜기']).toUpperCase() === 'ON', b = bk[n] || bk[a['이름']], p = pl[n];
         return '<div class="' + (isOn ? (b ? 'wb' : '') : 'off') + '"><b>' + esc(a['이름'] || n) + '</b><span>' + (isOn ? (b ? '⚠️ 매수 막힘' : '시드 $' + Math.round(numv(a['시드$'])).toLocaleString()) : 'OFF') + '</span>'
