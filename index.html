@@ -381,8 +381,8 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = 'a857c8855801';
-var VERSION = 'v12.26d';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
+var BUILD = '248b63647545';
+var VERSION = 'v12.26e';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
 (function () {
   var v = VERSION.indexOf('__') === 0 ? 'dev' : VERSION, fp = BUILD.indexOf('__') === 0 ? '' : BUILD.slice(0, 4);
   var el = document.getElementById('ver'); el.textContent = document.body.classList.contains('v13') ? v : v + (fp ? ' · ' + fp : '');   // [Case 260] v13: 버전만
@@ -564,10 +564,16 @@ function symShown(s) { return SHOW_TQQQ || String(s).toUpperCase() !== 'TQQQ'; }
 var ENG = SHOW_ASNS && lsGet('hq_eng') === 'E_ASNS' ? 'E_ASNS' : 'E_ASN';
 function setEng(e) { if (e === ENG) return; ENG = e; lsSet('hq_eng', e); AT_S = '전체'; if (D) render(); window.scrollTo(0, 0); }
 function acctEng(a) { return String(a['엔진'] || '').trim().toUpperCase() === 'E_ASNS' ? 'E_ASNS' : 'E_ASN'; }
+/* [Case 275] 모든 기록은 '앱키 항목' 기준 (12/26 사용자) · 이름은 보기용 별명 */
+function ak(a) { return String((a && a['앱키 항목']) || '').trim() || String((a && a['이름']) || ''); }
 function engView() {
-  if (!D._all) D._all = { accounts: D.accounts || [], results: D.results || [], daily: D.daily || [], botDaily: D.botDaily || [] };
+  if (!D._all) {
+    D._all = { accounts: D.accounts || [], results: D.results || [], daily: D.daily || [], botDaily: D.botDaily || [] };
+    var nm2ak = {}; D._all.accounts.forEach(function (a) { if (a['이름'] && ak(a) !== a['이름']) nm2ak[a['이름']] = ak(a); });
+    D._all.results.forEach(function (r) { if (nm2ak[r['계좌']]) r['계좌'] = nm2ak[r['계좌']]; });   // 옛 이름으로 남은 줄 → 앱키 항목
+  }
   var A = D._all, sw = {};
-  A.accounts.forEach(function (a) { if (acctEng(a) === 'E_ASNS') sw[a['이름']] = 1; });
+  A.accounts.forEach(function (a) { if (acctEng(a) === 'E_ASNS') sw[ak(a)] = 1; });
   var isS = ENG === 'E_ASNS';
   D.accounts = A.accounts.filter(function (a) { return (acctEng(a) === 'E_ASNS') === isS; });
   D.results = A.results.filter(function (r) { return !!sw[r['계좌']] === isS && (!isS || String(r['날짜']) >= SW_START); });
@@ -1039,7 +1045,7 @@ function openAcct(name) {
   var a = (D.accounts || []).filter(function (x) { return x['이름'] === name; })[0];
   if (!a) { closeAcct(); return; }
   OPEN_ACCT = name;
-  var rows = acctRows(name), real = rows.filter(function (r) { return r['구분'] !== '그림자'; });
+  var rows = acctRows(ak(a)), real = rows.filter(function (r) { return r['구분'] !== '그림자'; });
   var tot = 0, n = 0, w = 0, l = 0, last = '';
   rows.forEach(function (r) { var p = Number(r['실현손익$'] || 0), k = Number(r['매매수'] || 0); tot += p; n += k; if (k) { if (p > 0) w++; else if (p < 0) l++; if (!last) last = r['날짜']; } });
   var hold = rows.length ? rows[0]['보유수량'] : '';
@@ -1150,7 +1156,7 @@ function dayDiff(a, b) { return Math.round((Date.parse(b + 'T00:00:00Z') - Date.
 /* [Case 196] 계좌별 봇 = 같은 계좌로 봄 (봇 출동 기록을 계좌결과 모양으로 바꿔 합침) */
 var BOT_ACCT = { K_VR_ASS: { acct: 'K_VR', tag: '1호기' }, K_FUND_ASS: { acct: 'K_FUND', tag: '2호기' } };
 function botRows(kind) {
-  var own = {}; (D.accounts || []).forEach(function (a) { own[a['이름']] = a['소유자']; });
+  var own = {}; (D.accounts || []).forEach(function (a) { own[a['이름']] = a['소유자']; own[ak(a)] = a['소유자']; });
   var eng = {}; (D.results || []).forEach(function (r) { if (numv(r['매매수']) > 0) eng[r['날짜'] + '|' + r['계좌'] + '|' + r['구분']] = 1; });
   return (D.botDaily || []).map(function (r) {
     var m = BOT_ACCT[r['봇']]; if (!m || String(r['사유']).indexOf('E_ASN 엔진') === 0) return null;   // 엔진 출동을 봇 줄에 옮겨 적은 것은 엔진 기록으로 이미 셈
@@ -1170,7 +1176,7 @@ function acctStats(kind) {
   if (AT_P === '30일') { var d = new Date(Date.now() - 30 * 86400000); cut = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(d); }
   rows = rows.filter(function (r) { return (!cut || String(r['날짜']) >= cut) && (AT_S === '전체' || symKey(r['종목']) === AT_S); })
              .sort(function (x, y) { return String(x['날짜']).localeCompare(String(y['날짜'])); });
-  var seedOf = {}; (D.accounts || []).forEach(function (a) { seedOf[a['이름']] = numv(a['시드$']); });
+  var seedOf = {}; (D.accounts || []).forEach(function (a) { seedOf[a['이름']] = numv(a['시드$']); seedOf[ak(a)] = numv(a['시드$']); });
   var by = {}, byDay = {};
   rows.forEach(function (r) {
     var k = r['계좌'], n = numv(r['매매수']), p = numv(r['실현손익$']), invRaw = r['투입금$'], inv = numv(invRaw), dd = String(r['날짜']);
@@ -1620,7 +1626,7 @@ function acctCard13() {
   var pl = {}; (D.results || []).forEach(function (r) { if (r['구분'] === '실전') pl[r['계좌']] = (pl[r['계좌']] || 0) + numv(r['실현손익$']); });
   return '<div class="c13 w2"><h2>계좌 현황<span class="r">ON ' + on.length + ' / ' + acs.length + ' · 시드 $' + Math.round(seed).toLocaleString() + '</span></h2><div class="acg13">'
     + acs.map(function (a) {
-        var n = a['이름'], isOn = String(a['켜기']).toUpperCase() === 'ON', b = bk[n], p = pl[n];
+        var n = ak(a), isOn = String(a['켜기']).toUpperCase() === 'ON', b = bk[n] || bk[a['이름']], p = pl[n];
         return '<div class="' + (isOn ? (b ? 'wb' : '') : 'off') + '"><b>' + esc(n) + '</b><span>' + (isOn ? (b ? '⚠️ 매수 막힘' : '시드 $' + Math.round(numv(a['시드$'])).toLocaleString()) : 'OFF') + '</span>'
           + (p != null && isOn ? '<i class="' + cls13(p) + '">' + signed(p) + '</i>' : '<i class="mut13">—</i>') + '</div>';
       }).join('') + '</div></div>';
@@ -1775,7 +1781,7 @@ function renderAna13() {
   /* [Case 260] 일일 결과: 날짜를 누르면 그날 진입·청산 + 계좌별 손익 · 최근 14일만 펼치고 나머지는 더 보기 */
   var accBy = {};
   (D.results || []).forEach(function (r) { if (r['구분'] === '실전' && numv(r['매매수']) > 0) (accBy[String(r['날짜'])] = accBy[String(r['날짜'])] || []).push(r); });
-  var ord0 = ((D._all && D._all.accounts) || D.accounts || []).map(function (a) { return a['이름']; });
+  var ord0 = ((D._all && D._all.accounts) || D.accounts || []).map(ak);
   var dayRow = function (d) {
     var ac = (accBy[d.d] || []).slice().sort(function (a, b) { var x = ord0.indexOf(a['계좌']), y = ord0.indexOf(b['계좌']); return (x < 0 ? 999 : x) - (y < 0 ? 999 : y); });
     var pct = (d.ep && d.xp) ? (numv(d.xp) / numv(d.ep) - 1) * 100 : null;
@@ -1811,13 +1817,13 @@ function renderAna13() {
     var x = by[r['계좌']] = by[r['계좌']] || { a: r['계좌'], n: 0, w: 0, p: 0, inv: 0 };
     var p = numv(r['실현손익$']); x.n++; if (p > 0) x.w++; x.p += p; x.inv += numv(r['투입금$']);
   });
-  var ord = ((D._all && D._all.accounts) || D.accounts || []).map(function (a) { return a['이름']; });   // [Case 256] 시트 계좌 순서 (K·O·S·C·G)
+  var ord = ((D._all && D._all.accounts) || D.accounts || []).map(ak);   // [Case 256] 시트 계좌 순서 (K·O·S·C·G)
   var oi = function (n) { var i = ord.indexOf(n); return i < 0 ? 999 : i; };
   var rows = Object.keys(by).map(function (k) { return by[k]; });
   /* [Case 274] 계좌 칸은 '앱키 항목'(실제 메리츠 계좌)으로 표시 — 기록 묶음은 그대로 '이름' 기준 (12/26 사용자) */
   var akMap = {}; ((D._all && D._all.accounts) || D.accounts || []).forEach(function (a) { akMap[a['이름']] = String(a['앱키 항목'] || '').trim() || a['이름']; });
   var akName = function (n) { var k = String(n || ''); return akMap[k] || akMap[k.replace(/_(ASS|ASN)$/i, '')] || k; };
-  accts13().forEach(function (a) { if (!by[a['이름']] && String(a['켜기']).toUpperCase() === 'ON') rows.push({ a: a['이름'], n: 0, w: 0, p: null, inv: 0 }); });
+  accts13().forEach(function (a) { if (!by[ak(a)] && String(a['켜기']).toUpperCase() === 'ON') rows.push({ a: ak(a), n: 0, w: 0, p: null, inv: 0 }); });
   rows.sort(function (a, b) { return ((a.p == null) - (b.p == null)) || (oi(a.a) - oi(b.a)); });   // [Case 260] 기록 없는 계좌는 아래로
   var tn = 0, tw = 0, tp = 0; rows.forEach(function (x) { tn += x.n; tw += x.w; tp += x.p || 0; });
   h += '<details open class="c13 d13 w2"><summary>계좌별 성과 ▾</summary><div style="overflow-x:auto;margin-top:8px"><table class="at13"><tr><th>앱키 항목</th><th>출동</th><th>승·패</th><th>손익</th><th>수익률</th></tr>'
