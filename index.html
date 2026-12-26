@@ -381,8 +381,8 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = '2c4318ae8d09';
-var VERSION = 'v12.26j';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
+var BUILD = '8f05b8df8e9d';
+var VERSION = 'v12.26k';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
 (function () {
   var v = VERSION.indexOf('__') === 0 ? 'dev' : VERSION, fp = BUILD.indexOf('__') === 0 ? '' : BUILD.slice(0, 4);
   var el = document.getElementById('ver'); el.textContent = document.body.classList.contains('v13') ? v : v + (fp ? ' · ' + fp : '');   // [Case 260] v13: 버전만
@@ -1109,21 +1109,26 @@ function setOnOff(name, val) {
   });
 }
 // NEW [Case 273]: 계좌 추가 (앱키·시크릿은 여기서 받지 않음 · meritz-vm key-add 로만)
-function addAcct13() {
-  var name = (prompt('새 계좌 이름 (영문·숫자·_ 2~40자, 예: K_KIM2)\n※ meritz-vm 에서 key-add 할 때 같은 이름을 씁니다') || '').trim();
-  if (!name) return;
+function addAcct13() {   /* [Case 277] 앱키 항목·이름 따로 · V1 공유면 V1 아이디 = 앱키 항목 안내 (12/26 사용자) */
+  var v1 = confirm('V1 과 같이 쓰는 계좌인가요?\n\n확인 = 예(Y) · 취소 = 아니오(N)') ? 'Y' : 'N';
+  var item = (prompt((v1 === 'Y'
+      ? '앱키 항목 — V1 공유 계좌는 V1 에 있는 그 계좌의 아이디와 똑같이 적으세요\n(예: K_IBS3 · K_TAIL · O_TAIL)\n※ meritz-vm key-add 도 이 이름으로'
+      : '앱키 항목 (영문·숫자·_ 2~40자, 예: K_KIM2)\n※ meritz-vm key-add 도 이 이름으로')) || '').trim();
+  if (!item) return;
+  if (!/^[A-Za-z0-9_.-]{2,40}$/.test(item)) { toast('⚠️ 앱키 항목은 영문·숫자·_ . - 2~40자'); return; }
+  var name = (prompt('앱에 보일 이름 (비우면 앱키 항목과 같게)', item) || '').trim() || item;
   if (!/^[A-Za-z0-9_.-]{2,40}$/.test(name)) { toast('⚠️ 이름은 영문·숫자·_ . - 2~40자'); return; }
   var owner = (prompt('소유자 (예: KDG)', 'KDG') || '').trim(); if (!owner) return;
   var seed = Number(String(prompt('시드 $ (한 번 출동에 쓸 금액)', '1000') || '').replace(/[$,\s]/g, ''));
   if (!(seed > 0)) { toast('⚠️ 시드는 0보다 큰 숫자'); return; }
-  var v1 = confirm('V1 과 같이 쓰는 계좌인가요?\n\n확인 = 예(Y) · 취소 = 아니오(N)') ? 'Y' : 'N';
   var exp = (prompt('앱키 만료일 (yyyy-mm-dd · 모르면 비워 두기)', '') || '').trim();
   if (exp && !/^\d{4}-\d{2}-\d{2}$/.test(exp)) { toast('⚠️ 만료일은 yyyy-mm-dd'); return; }
-  confirmAndRun('계좌를 추가할까요?\n\n이름 ' + name + ' · 소유자 ' + owner + ' · SOXL · 시드 $' + seed.toLocaleString('en-US') + ' · V1 ' + v1
-      + (exp ? ' · 만료 ' + exp : '') + '\n\n켜기 OFF 로 들어갑니다. 다음 순서:\n1) meritz-vm 에서 key-add ' + name + ' (앱키 입력)\n2) 이 화면에서 ' + name + ' 를 ON', function () {
-    call('api_addAccount', [{ name: name, owner: owner, sym: 'SOXL', seed: seed, v1: v1, exp: exp }], function (r) {
+  confirmAndRun('계좌를 추가할까요?\n\n앱키 항목 ' + item + (name !== item ? ' · 이름 ' + name : '') + ' · 소유자 ' + owner + ' · SOXL · 시드 $' + seed.toLocaleString('en-US') + ' · V1 ' + v1
+      + (exp ? ' · 만료 ' + exp : '') + (v1 === 'Y' ? '\n\n⚠️ V1 공유: 앱키 항목 ' + item + ' 이 V1 의 아이디와 같은지 한 번 더 확인' : '')
+      + '\n\n켜기 OFF 로 들어갑니다. 다음 순서:\n1) meritz-vm 에서 key-add ' + item + ' (앱키 입력)\n2) 이 화면에서 ON', function () {
+    call('api_addAccount', [{ item: item, name: name, owner: owner, sym: 'SOXL', seed: seed, v1: v1, exp: exp }], function (r) {
       done(r);
-      if (r && r.ok) prompt('meritz-vm 에서 이 명령으로 앱키를 넣으세요 (복사)', 'cd ~/meritz_master && ~/meritz_venv/bin/python3 meritz_fleet.py key-add ' + name);
+      if (r && r.ok) prompt('meritz-vm 에서 이 명령으로 앱키를 넣으세요 (복사)', 'cd ~/meritz_master && ~/meritz_venv/bin/python3 meritz_fleet.py key-add ' + item);
     }, fail);
   });
 }
