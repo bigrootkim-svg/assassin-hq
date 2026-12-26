@@ -381,8 +381,8 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = 'e2a1f83d0d3a';
-var VERSION = 'v12.26i';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
+var BUILD = '2c4318ae8d09';
+var VERSION = 'v12.26j';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
 (function () {
   var v = VERSION.indexOf('__') === 0 ? 'dev' : VERSION, fp = BUILD.indexOf('__') === 0 ? '' : BUILD.slice(0, 4);
   var el = document.getElementById('ver'); el.textContent = document.body.classList.contains('v13') ? v : v + (fp ? ' · ' + fp : '');   // [Case 260] v13: 버전만
@@ -1627,7 +1627,7 @@ function acctCard13() {
   return '<div class="c13 w2"><h2>계좌 현황<span class="r">ON ' + on.length + ' / ' + acs.length + ' · 시드 $' + Math.round(seed).toLocaleString() + '</span></h2><div class="acg13">'
     + on.map(function (a) {   /* [Case 276] 꺼진 계좌는 안 보임 */
         var n = ak(a), isOn = String(a['켜기']).toUpperCase() === 'ON', b = bk[n] || bk[a['이름']], p = pl[n];
-        return '<div class="' + (isOn ? (b ? 'wb' : '') : 'off') + '"><b>' + esc(n) + '</b><span>' + (isOn ? (b ? '⚠️ 매수 막힘' : '시드 $' + Math.round(numv(a['시드$'])).toLocaleString()) : 'OFF') + '</span>'
+        return '<div class="' + (isOn ? (b ? 'wb' : '') : 'off') + '"><b>' + esc(a['이름'] || n) + '</b><span>' + (isOn ? (b ? '⚠️ 매수 막힘' : '시드 $' + Math.round(numv(a['시드$'])).toLocaleString()) : 'OFF') + '</span>'
           + (p != null && isOn ? '<i class="' + cls13(p) + '">' + signed(p) + '</i>' : '<i class="mut13">—</i>') + '</div>';
       }).join('') + '</div></div>';
 }
@@ -1782,13 +1782,14 @@ function renderAna13() {
   var accBy = {};
   (D.results || []).forEach(function (r) { if (r['구분'] === '실전' && numv(r['매매수']) > 0) (accBy[String(r['날짜'])] = accBy[String(r['날짜'])] || []).push(r); });
   var ord0 = ((D._all && D._all.accounts) || D.accounts || []).map(ak);
+  var ak2nm0 = {}; ((D._all && D._all.accounts) || D.accounts || []).forEach(function (a) { if (a['이름']) ak2nm0[ak(a)] = a['이름']; });   /* [Case 276b] 보이는 건 이름 */
   var dayRow = function (d) {
     var ac = (accBy[d.d] || []).slice().sort(function (a, b) { var x = ord0.indexOf(a['계좌']), y = ord0.indexOf(b['계좌']); return (x < 0 ? 999 : x) - (y < 0 ? 999 : y); });
     var pct = (d.ep && d.xp) ? (numv(d.xp) / numv(d.ep) - 1) * 100 : null;
     var body = '<div class="dd13">'
       + (d.et ? '<div class="dl13"><span>진입</span><b>' + esc(d.et) + ' · $' + numv(d.ep).toFixed(2) + (d.gate ? ' · ' + esc(d.gate) : '') + '</b></div>'
               + '<div class="dl13"><span>청산</span><b>' + esc(d.xt || '—') + (d.xp ? ' · $' + numv(d.xp).toFixed(2) : '') + (pct != null ? ' <i class="' + cls13(pct) + '">(' + (pct >= 0 ? '+' : '−') + Math.abs(pct).toFixed(2) + '%)</i>' : '') + '</b></div>' : '')
-      + (ac.length ? ac.map(function (r) { var p = numv(r['실현손익$']); return '<div class="dl13 a"><span>' + esc(r['계좌']) + (r['종목'] && String(r['종목']).toUpperCase() !== 'SOXL' ? ' · ' + esc(r['종목']) : '') + '</span><b class="' + cls13(p) + '">' + signed(p) + '</b></div>'; }).join('') : '<div class="mut13" style="font-size:12px">계좌별 기록 없음</div>')
+      + (ac.length ? ac.map(function (r) { var p = numv(r['실현손익$']); return '<div class="dl13 a"><span>' + esc(ak2nm0[r['계좌']] || r['계좌']) + (r['종목'] && String(r['종목']).toUpperCase() !== 'SOXL' ? ' · ' + esc(r['종목']) : '') + '</span><b class="' + cls13(p) + '">' + signed(p) + '</b></div>'; }).join('') : '<div class="mut13" style="font-size:12px">계좌별 기록 없음</div>')
       + '</div>';
     return '<details class="dy13"><summary><span>' + esc(d.d.slice(5).replace('-', '/')) + ' · ' + esc(d.res || '') + '</span><b class="p ' + cls13(d.p) + '">' + signed(d.p) + '</b></summary>' + body + '</details>';
   };
