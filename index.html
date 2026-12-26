@@ -383,8 +383,8 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = '15a4051c5601';
-var VERSION = 'v12.26z2';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
+var BUILD = '0c63cb8a7cb9';
+var VERSION = 'v12.26z3';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
 (function () {
   var v = VERSION.indexOf('__') === 0 ? 'dev' : VERSION, fp = BUILD.indexOf('__') === 0 ? '' : BUILD.slice(0, 4);
   var el = document.getElementById('ver'); el.textContent = document.body.classList.contains('v13') ? v : v + (fp ? ' · ' + fp : '');   // [Case 260] v13: 버전만
@@ -1856,7 +1856,7 @@ function renderAna13() {
      + rows.map(function (x) {
          if (x.p == null) return '<tr><td class="mut13"><b>' + esc(akName(x.a)) + '</b></td><td class="mut13">—</td><td class="mut13">0</td><td class="mut13">—</td><td class="mut13">—</td><td class="mut13">기록 없음</td><td class="mut13">—</td></tr>';
          var r = x.inv ? x.p / x.inv * 100 : null;
-         return '<tr><td><b>' + esc(akName(x.a)) + '</b></td><td>' + d0S(x.d0) + '</td><td>' + nS(x.n, bdN(x.a, x.d0)) + '</td><td>' + x.w + '·' + (x.n - x.w) + '</td><td>' + avgS(x.inv, x.n) + '</td><td class="' + cls13(x.p) + '"><b>' + signed(x.p) + '</b></td><td class="' + cls13(rr2(x.p, x.inv, x.n).c) + '" style="text-align:center">' + rr2(x.p, x.inv, x.n).t + '</td></tr>';
+         return '<tr><td><b>' + esc(akName(x.a)) + '</b>' + (offK[x.a] ? ' <span class="mut13" style="font-size:11px;font-weight:600">OFF</span>' : '') + '</td><td>' + d0S(x.d0) + '</td><td>' + nS(x.n, bdN(x.a, x.d0)) + '</td><td>' + x.w + '·' + (x.n - x.w) + '</td><td>' + avgS(x.inv, x.n) + '</td><td class="' + cls13(x.p) + '"><b>' + signed(x.p) + '</b></td><td class="' + cls13(rr2(x.p, x.inv, x.n).c) + '" style="text-align:center">' + rr2(x.p, x.inv, x.n).t + '</td></tr>';
        }).join('')
      + '</table></div>'
      + '<div class="note13">' + (nHid ? '꺼진 계좌 ' + nHid + '개 숨김 (합계에는 포함) · ' : '') + '순손익 = 수수료 등 비용을 뺀 손익 · 평균 매수액 = 한 번 출동에 실제로 산 금액 평균 · 수익률 = 순손익 ÷ 평균 매수액 (굴린 돈이 얼마나 불었나) · 괄호(회당) = 순손익 ÷ 투입금 합 (한 번 출동에 평균 몇 %) · 시드가 큰 계좌일수록 금액이 큼 · 첫 매매일부터 전체</div></details>';
