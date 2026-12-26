@@ -384,8 +384,8 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = '2b21c3b1047e';
-var VERSION = 'v12.26z19';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
+var BUILD = '49b2103d99b0';
+var VERSION = 'v12.26z20';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
 (function () {
   var v = VERSION.indexOf('__') === 0 ? 'dev' : VERSION, fp = BUILD.indexOf('__') === 0 ? '' : BUILD.slice(0, 4);
   var el = document.getElementById('ver'); el.textContent = document.body.classList.contains('v13') ? v : v + (fp ? ' · ' + fp : '');   // [Case 260] v13: 버전만
@@ -740,7 +740,7 @@ function pendLine(x) {
   var st = x.done ? (x.how === '추정' ? '<span class="chip ok">반영(추정)</span>' : '<span class="chip ok">반영됨</span>')
                   : '<span class="chip warn">대기</span>';
   var when = x.done ? (x.how === '추정' ? kst(x.done, true) + ' 동기화 · 🔄 텔레그램으로 확인' : kst(x.done, true) + (x.how === '확인' ? ' 엔진 모드 확인' : ' VM 동기화'))
-           : (x.kind === 'halt' ? '5분 안 반영' : (x.kind === 'mode' ? '' : '') + (x.eta && x.eta > Date.now() ? kst(x.eta, true) + ' 이후 · ' : '') + '장외·무보유일 때 엔진 반영');
+           : (x.kind === 'halt' ? '5분 안 반영' : (x.got ? 'VM 받음 ' + kst(x.got, true) + ' · ' : 'VM 5분 안에 받음 · ') + (x.eta && x.eta > Date.now() ? kst(x.eta, true) + ' 이후 · ' : '') + '장외·무보유일 때 엔진 반영');   /* Case 281 */
   return '<div class="pend"><span><b>' + esc(x.label) + '</b> <span class="muted">' + esc(x.from) + ' → ' + esc(x.to) + '</span></span>' + st + '<span class="s">' + kst(x.t, true) + ' 변경 · ' + when + '</span></div>';
 }
 function pendCard() {
