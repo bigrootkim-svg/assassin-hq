@@ -383,8 +383,8 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = 'bb52b80d05fe';
-var VERSION = 'v12.26z15';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
+var BUILD = 'b9d970d3e06a';
+var VERSION = 'v12.26z16';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
 (function () {
   var v = VERSION.indexOf('__') === 0 ? 'dev' : VERSION, fp = BUILD.indexOf('__') === 0 ? '' : BUILD.slice(0, 4);
   var el = document.getElementById('ver'); el.textContent = document.body.classList.contains('v13') ? v : v + (fp ? ' · ' + fp : '');   // [Case 260] v13: 버전만
@@ -1678,14 +1678,13 @@ function renderLive13(age) {
   var stage = x.pos ? '보유 중' : (x.run === false && engKey() ? '정지' : phaseLabel(x.phase));
   var ns = nextSortie(now);
   var sub = x.pos ? '오늘 ' + (x.sorties || 0) + '회 출동' : ((ns ? '다음 정찰 ' + kst(ns) : '다음 정찰 —') + ' · 보유 없음');
-  /* [Case 279] 오늘 밤(한국 날짜)에 프리장이 없으면 = 주말·휴장 → "주말"/"휴장" + 다음 프리장 (지난 거래일 결과는 작게) */
+  /* [Case 279] 미국 날짜가 주말·휴장이면 → "주말"/"휴장" + 다음 프리장 (지난 거래일 결과는 작게) */
   if (!x.pos && ns && ns > now) {
-    var kd = function (t) { return new Date(t).toLocaleDateString('en-CA', { timeZone: 'Asia/Seoul' }); };
-    if (kd(ns) !== kd(now)) {
-      var wd = new Date(now).toLocaleDateString('en-US', { timeZone: 'Asia/Seoul', weekday: 'short' });
+    var ep0 = etParts(now), wkE = ep0.weekday === 'Sat' || ep0.weekday === 'Sun', holE = !!US_HOLIDAYS[ep0.year + '-' + ep0.month + '-' + ep0.day];   /* 미국 날짜 기준 */
+    if (wkE || holE) {
       var wdN = new Date(ns).toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul', weekday: 'short' });
       var prev = stage;
-      stage = (wd === 'Sat' || wd === 'Sun') ? '주말' : '휴장';
+      stage = wkE ? '주말' : '휴장';
       sub = '다음 프리장 ' + wdN + '요일 ' + kst(ns) + ' · 지난 거래일 ' + prev;
     }
   }
