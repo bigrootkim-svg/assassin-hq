@@ -278,7 +278,8 @@
   .kp13 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
   .kp13 div { background: var(--chip); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
   .kp13 span { font-size: 11px; color: var(--sub); } .kp13 b { font-size: 17px; white-space: nowrap; }
-  .kp13.k4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } @media (max-width: 420px) { .kp13.k4 b { font-size: 14px; } .kp13.k4 div { padding: 8px; } }
+  .kp13.k4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .mini13 div, .kp13.k4 div { align-items: center; text-align: center; }   /* [Case 280] 현황 칸 가운데 */ @media (max-width: 420px) { .kp13.k4 b { font-size: 14px; } .kp13.k4 div { padding: 8px; } }
   .tot13 { font-size: 30px; font-weight: 800; letter-spacing: -.5px; }
   .li13 { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 14px; padding: 8px 0; border-bottom: 1px solid var(--line); }
   .li13:last-child { border-bottom: 0; } .li13 b.p { font-weight: 700; } .li13.t { font-weight: 800; }
@@ -383,8 +384,8 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = '9e67a7904c92';
-var VERSION = 'v12.26z17';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
+var BUILD = '2b21c3b1047e';
+var VERSION = 'v12.26z19';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
 (function () {
   var v = VERSION.indexOf('__') === 0 ? 'dev' : VERSION, fp = BUILD.indexOf('__') === 0 ? '' : BUILD.slice(0, 4);
   var el = document.getElementById('ver'); el.textContent = document.body.classList.contains('v13') ? v : v + (fp ? ' · ' + fp : '');   // [Case 260] v13: 버전만
