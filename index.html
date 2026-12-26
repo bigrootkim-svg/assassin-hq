@@ -381,8 +381,8 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = '5deacf32b94d';
-var VERSION = 'v12.26u';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
+var BUILD = 'f1254daa2c5f';
+var VERSION = 'v12.26v';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
 (function () {
   var v = VERSION.indexOf('__') === 0 ? 'dev' : VERSION, fp = BUILD.indexOf('__') === 0 ? '' : BUILD.slice(0, 4);
   var el = document.getElementById('ver'); el.textContent = document.body.classList.contains('v13') ? v : v + (fp ? ' · ' + fp : '');   // [Case 260] v13: 버전만
@@ -1842,12 +1842,12 @@ function renderAna13() {
   /* [Case 276] 꺼진 계좌 줄은 숨김 · 합계에는 포함 (12/26 사용자) */
   var offK = {}; ((D._all && D._all.accounts) || D.accounts || []).forEach(function (a) { if (String(a['켜기']).toUpperCase() !== 'ON') offK[ak(a)] = 1; });
   var nHid = 0;
-  h += '<details open class="c13 d13 w2"><summary>계좌별 성과 ▾</summary><div style="overflow-x:auto;margin-top:8px"><table class="at13"><tr><th>계좌</th><th>출동</th><th>승·패</th><th>평균 매수액</th><th>순손익 <span style="font-weight:400">(수수료)</span></th><th>수익률 <span style="font-weight:400">(회당)</span></th></tr>'
-     + '<tr class="t"><td style="border-bottom:2px solid var(--line)">합계</td><td style="border-bottom:2px solid var(--line)">' + tn + '</td><td style="border-bottom:2px solid var(--line)">' + tw + '·' + (tn - tw) + '</td><td style="border-bottom:2px solid var(--line)">' + avgS(ti, tn) + '</td><td class="' + cls13(tp) + '" style="border-bottom:2px solid var(--line)">' + signed(tp) + ' <span class="mut13" style="font-weight:400">(' + feeS(tf) + ')</span></td><td class="' + cls13(rr2(tp, ti, tn).c) + '" style="border-bottom:2px solid var(--line)">' + rr2(tp, ti, tn).t + '</td></tr>'   /* [Case 276d] 합계 맨 위 */
+  h += '<details open class="c13 d13 w2"><summary>계좌별 성과 ▾</summary><div style="overflow-x:auto;margin-top:8px"><table class="at13"><tr><th>계좌</th><th>출동</th><th>승·패</th><th>평균 매수액</th><th>순손익 <span style="font-weight:400">(수수료)</span></th><th style="text-align:center">수익률 <span style="font-weight:400">(회당)</span></th></tr>'
+     + '<tr class="t"><td style="border-bottom:2px solid var(--line)">합계</td><td style="border-bottom:2px solid var(--line)">' + tn + '</td><td style="border-bottom:2px solid var(--line)">' + tw + '·' + (tn - tw) + '</td><td style="border-bottom:2px solid var(--line)">' + avgS(ti, tn) + '</td><td class="' + cls13(tp) + '" style="border-bottom:2px solid var(--line)">' + signed(tp) + ' <span class="mut13" style="font-weight:400">(' + feeS(tf) + ')</span></td><td class="' + cls13(rr2(tp, ti, tn).c) + '" style="border-bottom:2px solid var(--line);text-align:center">' + rr2(tp, ti, tn).t + '</td></tr>'   /* [Case 276d] 합계 맨 위 */
      + rows.map(function (x) {
          if (x.p == null) return '<tr><td class="mut13"><b>' + esc(akName(x.a)) + '</b></td><td class="mut13">0</td><td class="mut13">—</td><td class="mut13">—</td><td class="mut13">기록 없음</td><td class="mut13">—</td></tr>';
          var r = x.inv ? x.p / x.inv * 100 : null;
-         return '<tr><td><b>' + esc(akName(x.a)) + '</b></td><td>' + x.n + '</td><td>' + x.w + '·' + (x.n - x.w) + '</td><td>' + avgS(x.inv, x.n) + '</td><td class="' + cls13(x.p) + '"><b>' + signed(x.p) + '</b> <span class="mut13">(' + feeS(x.fee) + ')</span></td><td class="' + cls13(rr2(x.p, x.inv, x.n).c) + '">' + rr2(x.p, x.inv, x.n).t + '</td></tr>';
+         return '<tr><td><b>' + esc(akName(x.a)) + '</b></td><td>' + x.n + '</td><td>' + x.w + '·' + (x.n - x.w) + '</td><td>' + avgS(x.inv, x.n) + '</td><td class="' + cls13(x.p) + '"><b>' + signed(x.p) + '</b> <span class="mut13">(' + feeS(x.fee) + ')</span></td><td class="' + cls13(rr2(x.p, x.inv, x.n).c) + '" style="text-align:center">' + rr2(x.p, x.inv, x.n).t + '</td></tr>';
        }).join('')
      + '</table></div>'
      + '<div class="note13">' + (nHid ? '꺼진 계좌 ' + nHid + '개 숨김 (합계에는 포함) · ' : '') + '순손익 = 수수료 등 비용을 뺀 손익 (12월 28일 장부터 · 그 전 기록은 수수료 미반영) · 평균 매수액 = 한 번 출동에 실제로 산 금액 평균 · 수익률 = 순손익 ÷ 평균 매수액 (굴린 돈이 얼마나 불었나) · 괄호(회당) = 순손익 ÷ 투입금 합 (한 번 출동에 평균 몇 %) · 시드가 큰 계좌일수록 금액이 큼 · 첫 매매일부터 전체</div></details>';
