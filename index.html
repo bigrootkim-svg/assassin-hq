@@ -254,6 +254,13 @@
                  border: 1px solid var(--line); border-radius: 24px; padding: 5px 8px; box-shadow: 0 8px 28px rgba(0,0,0,.12); }
   body.v13 main { padding-bottom: 110px; }
   body.v13 main { padding-bottom: 90px; }
+  /* [Case 283] 탭 구별: 탭마다 고유 색 · 고른 탭은 색 칠한 알약 · 사이 구분선 */
+  body.v13 nav button { position: relative; font-size: 12px; opacity: .62; transition: opacity .15s, color .15s; }
+  body.v13 nav button + button::before { content: ''; position: absolute; left: 0; top: 22%; bottom: 22%; width: 1px; background: var(--line); }
+  body.v13 nav button[data-t=live] { --tc: #3fbf7f; } body.v13 nav button[data-t=cfg] { --tc: #e0a33a; } body.v13 nav button[data-t=ana] { --tc: #5b9bf0; }
+  body.v13 nav button svg { stroke: var(--tc); }
+  body.v13 nav button.on { opacity: 1; color: var(--tc); }
+  body.v13 nav button.on svg { background: color-mix(in srgb, var(--tc) 22%, transparent); stroke-width: 2.4; }
   body.v13 header { padding-top: 14px; padding-bottom: 8px; }
   body.v13 .sub13 { font-size: 12px; color: var(--sub); font-weight: 500; }
   body.v13 h1 { font-size: 22px; font-weight: 800; }
@@ -384,8 +391,8 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = 'd8e092d04f9b';
-var VERSION = 'v12.26z21';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
+var BUILD = '2f6473d9a873';
+var VERSION = 'v12.27b';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
 (function () {
   var v = VERSION.indexOf('__') === 0 ? 'dev' : VERSION, fp = BUILD.indexOf('__') === 0 ? '' : BUILD.slice(0, 4);
   var el = document.getElementById('ver'); el.textContent = document.body.classList.contains('v13') ? v : v + (fp ? ' · ' + fp : '');   // [Case 260] v13: 버전만
