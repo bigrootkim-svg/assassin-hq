@@ -396,8 +396,8 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = '0d8a9e22a9cb';
-var VERSION = 'v12.28h';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
+var BUILD = '152039331994';
+var VERSION = 'v12.28i';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
 (function () {
   var v = VERSION.indexOf('__') === 0 ? 'dev' : VERSION, fp = BUILD.indexOf('__') === 0 ? '' : BUILD.slice(0, 4);
   var el = document.getElementById('ver'); el.textContent = document.body.classList.contains('v13') ? v : v + (fp ? ' · ' + fp : '');   // [Case 260] v13: 버전만
@@ -1788,7 +1788,7 @@ function renderCfg13() {
     if (unreg) tags += '<span class="tg w">앱키 미등록</span>';
     var mi = '<span' + (unreg ? ' class="w"' : '') + '>앱키 <b' + (unreg ? ' class="w"' : '') + '>' + esc(k) + '</b>' + (unreg ? ' (VM 에 없음 · 이름 눌러 등록)' : '') + '</span>'
       + '<span' + (dd != null && dd <= 30 ? ' class="w"' : '') + '>만료 ' + (dd == null ? '<span class="w">미입력</span>' : '<b>' + esc(exp.slice(2).replace(/-/g, '/')) + '</b> (D-' + dd + ')') + '</span>'
-      + (pf.n ? '<span>누적 <b class="' + cls13(pf.p) + '">' + signed(pf.p) + '</b> · ' + pf.n + '회</span><span>마지막 매매 <b>' + esc(pf.last.slice(2).replace(/-/g, '/')) + '</b></span>' : '<span>매매 기록 없음</span>');
+      + (pf.n ? '<span>누적 <b class="' + cls13(pf.p) + '">' + signed(pf.p) + '</b> · ' + pf.n + '회</span>' : '<span>매매 기록 없음</span>');   /* 마지막 매매는 뺌 (12/28 사용자) */
     return '<div class="ac13"><div class="l1">' + '<span class="n" style="cursor:pointer" onclick="acctMenu13(\'' + esc(n) + '\',\'' + esc(k) + '\',\'' + esc(exp) + '\')">' + esc(n) + ' <span class="tg">▾</span>' + tags + '</span>'   /* [Case 285] 한 줄 (좁은 화면에선 자연스럽게 줄바꿈) */
       + '<span class="mi">' + mi + '</span></div>'
       + '<span class="rt13"><span class="sd">시드 $<input inputmode="numeric" value="' + esc(Number(numv(a['시드$'])).toLocaleString('en-US')) + '" onchange="setSeed(\'' + esc(n) + '\', this.value)"></span><span class="oo13"><button class="' + (isOn ? 'on' : '') + '" onclick="setOnOff(\'' + esc(n) + '\',\'ON\')">ON</button><button class="' + (!isOn ? 'on off' : '') + '" onclick="setOnOff(\'' + esc(n) + '\',\'OFF\')">OFF</button></span></span></div>';
