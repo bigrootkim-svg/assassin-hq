@@ -395,7 +395,7 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = '4fc8b7be56ae';
+var BUILD = '8c21ea6b0e67';
 var VERSION = '미리보기';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
 (function () {
   var v = VERSION.indexOf('__') === 0 ? 'dev' : VERSION, fp = BUILD.indexOf('__') === 0 ? '' : BUILD.slice(0, 4);
@@ -1741,6 +1741,8 @@ function renderCfg13() {
      + '<div class="pdesc13">' + ({ '안전형': '🛡️ 안전형 — 더 깊이 빠졌을 때만(하락 기준 ×1.75) · 하루 1회', '균형형': '⚖️ 균형형 — 기본 기준 · 하루 1회 출동', '수익형': '🚀 수익형 — 균형형과 같은 첫 출동 + 2·3차 추가 출동(목표 절반) · 하루 최대 3회' }[prof] || '') + '</div>'
      + '<div class="note13">바꾼 설정은 장 밖(10:30 KST 이후) · 무보유일 때 반영</div></div>';
   var acs = accts13(), on = acs.filter(function (a) { return String(a['켜기']).toUpperCase() === 'ON'; }).length;
+  var rk13 = function (a) { var i = 'KOSCG'.indexOf(String(ak(a)).charAt(0).toUpperCase()); return i < 0 ? 9 : i; };   /* [Case 285] K·O·S·C·G 순 */
+  acs = acs.map(function (a, i) { return [a, i]; }).sort(function (x, y) { return rk13(x[0]) - rk13(y[0]) || x[1] - y[1]; }).map(function (x) { return x[0]; });
   var cfgPerf13 = {};   /* [Case 285] 계좌별 실전 누적 (계좌결과 · 앱키 항목 기준) */
   ((D._all && D._all.results) || D.results || []).forEach(function (r) {
     if (r['구분'] !== '실전' || numv(r['매매수']) <= 0) return;
