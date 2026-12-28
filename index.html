@@ -396,8 +396,8 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = 'df1cc1cfc3f0';
-var VERSION = 'v12.28g';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
+var BUILD = '0d8a9e22a9cb';
+var VERSION = 'v12.28h';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
 (function () {
   var v = VERSION.indexOf('__') === 0 ? 'dev' : VERSION, fp = BUILD.indexOf('__') === 0 ? '' : BUILD.slice(0, 4);
   var el = document.getElementById('ver'); el.textContent = document.body.classList.contains('v13') ? v : v + (fp ? ' · ' + fp : '');   // [Case 260] v13: 버전만
@@ -1784,7 +1784,9 @@ function renderCfg13() {
     /* [Case 285] 계좌 안 정보: 앱키 항목 · 앱키 만료 D-day · 누적 순손익(실전) · 마지막 매매일 */
     var pf = cfgPerf13[k] || { p: 0, n: 0, last: '' }, exp = String(a['앱키 만료'] || '').slice(0, 10), dd = null;
     if (/^\d{4}-\d{2}-\d{2}$/.test(exp)) dd = Math.ceil((new Date(exp + 'T00:00:00+09:00') - Date.now()) / 86400000);
-    var mi = '<span>앱키 <b>' + esc(k) + '</b></span>'
+    var vk = (D.hb && D.hb.keys) || null, unreg = vk && vk.indexOf(k) < 0;   /* [Case 287] VM 에 앱키 없음 */
+    if (unreg) tags += '<span class="tg w">앱키 미등록</span>';
+    var mi = '<span' + (unreg ? ' class="w"' : '') + '>앱키 <b' + (unreg ? ' class="w"' : '') + '>' + esc(k) + '</b>' + (unreg ? ' (VM 에 없음 · 이름 눌러 등록)' : '') + '</span>'
       + '<span' + (dd != null && dd <= 30 ? ' class="w"' : '') + '>만료 ' + (dd == null ? '<span class="w">미입력</span>' : '<b>' + esc(exp.slice(2).replace(/-/g, '/')) + '</b> (D-' + dd + ')') + '</span>'
       + (pf.n ? '<span>누적 <b class="' + cls13(pf.p) + '">' + signed(pf.p) + '</b> · ' + pf.n + '회</span><span>마지막 매매 <b>' + esc(pf.last.slice(2).replace(/-/g, '/')) + '</b></span>' : '<span>매매 기록 없음</span>');
     return '<div class="ac13"><div class="l1">' + '<span class="n" style="cursor:pointer" onclick="acctMenu13(\'' + esc(n) + '\',\'' + esc(k) + '\',\'' + esc(exp) + '\')">' + esc(n) + ' <span class="tg">▾</span>' + tags + '</span>'   /* [Case 285] 한 줄 (좁은 화면에선 자연스럽게 줄바꿈) */
