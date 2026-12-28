@@ -396,8 +396,8 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = 'a28d9ae43e9c';
-var VERSION = 'v12.28e';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
+var BUILD = 'df1cc1cfc3f0';
+var VERSION = 'v12.28g';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
 (function () {
   var v = VERSION.indexOf('__') === 0 ? 'dev' : VERSION, fp = BUILD.indexOf('__') === 0 ? '' : BUILD.slice(0, 4);
   var el = document.getElementById('ver'); el.textContent = document.body.classList.contains('v13') ? v : v + (fp ? ' · ' + fp : '');   // [Case 260] v13: 버전만
@@ -1150,6 +1150,31 @@ function addAcct13() {   /* [Case 277] 앱키 항목·이름 따로 · V1 공유
     }, fail);
   });
 }
+// [Case 286] 계좌 이름을 누르면: 앱키 등록·교체(VM 명령 복사) · 만료일 수정 · 이름 수정 · 앱키 항목 이름 바꾸기 안내
+function acctMenu13(name, item, exp) {
+  var c = prompt('[' + name + ' · 앱키 ' + item + ']\n\n1  앱키 등록 · 교체\n2  앱키 만료일 수정\n3  이름 수정 (보이는 이름만)\n4  앱키 항목 이름 바꾸기\n\n번호를 입력하세요', '');
+  c = String(c || '').trim();
+  if (c === '1') {
+    prompt('앱키 등록·교체 — 보안 때문에 앱키는 앱으로 받지 않고 meritz-vm 에서 직접 넣어요.\n같은 명령이 새로 넣기와 바꾸기 둘 다 돼요 (바꾸면 장외에 반영).\n\n아래 명령을 복사해 meritz-vm 에서 실행:',
+      'cd ~/meritz_master && ~/meritz_venv/bin/python3 meritz_fleet.py key-add ' + item);
+    toast('앱키를 바꿨다면 만료일도 새로 넣어 주세요 (메뉴 2)');
+  } else if (c === '2') {
+    var d = (prompt(name + ' 앱키 만료일 (yyyy-mm-dd · 비우면 지움)', exp || '') || '').trim().replace(/[./]/g, '-');
+    if (d === (exp || '')) return;
+    if (d && !/^\d{4}-\d{2}-\d{2}$/.test(d)) { toast('⚠️ 만료일은 yyyy-mm-dd'); return; }
+    confirmAndRun(name + ' 앱키 만료일을 ' + (d || '(비움)') + ' 로 바꿀까요?', function () { call('api_setAccount', [name, '앱키 만료', d], done, fail); });
+  } else if (c === '3') {
+    var nn = (prompt('새 이름 (영문·숫자·_ 2~40자)\n※ 보이는 이름만 바뀌고 기록·엔진은 앱키 항목(' + item + ') 기준이라 그대로 이어져요', name) || '').trim();
+    if (!nn || nn === name) return;
+    if (!/^[A-Za-z0-9_.-]{2,40}$/.test(nn)) { toast('⚠️ 이름은 영문·숫자·_ . - 2~40자'); return; }
+    confirmAndRun('이름을 ' + name + ' → ' + nn + ' 로 바꿀까요?', function () { call('api_setAccount', [name, '이름', nn], done, fail); });
+  } else if (c === '4') {
+    var nk = (prompt('새 앱키 항목 이름 (영문·숫자·_ 2~40자)\n※ VM 과 시트를 같이 바꿔야 해요 — 다음 화면의 명령을 meritz-vm 에서 먼저 실행하고, 시트 \'계좌\' 탭 앱키 항목도 같은 이름으로', item) || '').trim();
+    if (!nk || nk === item) return;
+    if (!/^[A-Za-z0-9_.-]{2,40}$/.test(nk)) { toast('⚠️ 영문·숫자·_ . - 2~40자'); return; }
+    prompt('meritz-vm 에서 실행 (장외에만 · 그 뒤 시트 앱키 항목을 ' + nk + ' 로):', 'cd ~/meritz_master && ~/meritz_venv/bin/python3 meritz_fleet.py key-rename ' + item + ' ' + nk);
+  }
+}
 function setSeed(name, val) {
   var n = Number(String(val).replace(/[$,\s]/g, ''));
   if (!(n > 0)) { toast('⚠️ 시드는 0보다 큰 숫자'); load(); return; }
@@ -1762,7 +1787,7 @@ function renderCfg13() {
     var mi = '<span>앱키 <b>' + esc(k) + '</b></span>'
       + '<span' + (dd != null && dd <= 30 ? ' class="w"' : '') + '>만료 ' + (dd == null ? '<span class="w">미입력</span>' : '<b>' + esc(exp.slice(2).replace(/-/g, '/')) + '</b> (D-' + dd + ')') + '</span>'
       + (pf.n ? '<span>누적 <b class="' + cls13(pf.p) + '">' + signed(pf.p) + '</b> · ' + pf.n + '회</span><span>마지막 매매 <b>' + esc(pf.last.slice(2).replace(/-/g, '/')) + '</b></span>' : '<span>매매 기록 없음</span>');
-    return '<div class="ac13"><div class="l1">' + '<span class="n">' + esc(n) + tags + '</span>'   /* [Case 285] 한 줄 (좁은 화면에선 자연스럽게 줄바꿈) */
+    return '<div class="ac13"><div class="l1">' + '<span class="n" style="cursor:pointer" onclick="acctMenu13(\'' + esc(n) + '\',\'' + esc(k) + '\',\'' + esc(exp) + '\')">' + esc(n) + ' <span class="tg">▾</span>' + tags + '</span>'   /* [Case 285] 한 줄 (좁은 화면에선 자연스럽게 줄바꿈) */
       + '<span class="mi">' + mi + '</span></div>'
       + '<span class="rt13"><span class="sd">시드 $<input inputmode="numeric" value="' + esc(Number(numv(a['시드$'])).toLocaleString('en-US')) + '" onchange="setSeed(\'' + esc(n) + '\', this.value)"></span><span class="oo13"><button class="' + (isOn ? 'on' : '') + '" onclick="setOnOff(\'' + esc(n) + '\',\'ON\')">ON</button><button class="' + (!isOn ? 'on off' : '') + '" onclick="setOnOff(\'' + esc(n) + '\',\'OFF\')">OFF</button></span></span></div>';
   }).join('') + '</div><button class="btn" style="margin-top:10px;width:100%" onclick="addAcct13()">＋ 계좌 추가</button><div class="note13">시드 = 한 번 출동에 쓰는 금액 (주문가능금액이 적으면 그만큼만) · V1 공유 계좌는 엔진이 산 수량만 팔고 15:58 ET에 나옴 (V1은 15:58:30부터)</div></div>';
