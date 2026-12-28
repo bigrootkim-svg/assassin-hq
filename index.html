@@ -350,7 +350,7 @@
   body.v13 .c13 h2 { font-size: 15px; letter-spacing: -.2px; }
   .acr13 { display: grid; grid-template-columns: 1fr; column-gap: 24px; }
   /* [Case 285] 설정 계좌: 계좌마다 한 줄 (넓은 화면도 1열) */
-  .acr13 .ac13 { min-height: 0; padding: 6px 0; } .acr13 .rt13 { display: flex; align-items: center; gap: 10px; flex-shrink: 0; } .acr13 .l1 { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 14px; min-width: 0; } .acr13 .l1 .n { white-space: nowrap; } .acr13 .ac13 .n { font-size: 13.5px; } .acr13 .ac13 .sd input { padding: 1px 6px; width: 78px; } .acr13 .oo13 button { padding-top: 4px; padding-bottom: 4px; }
+  .acr13 .ac13 { min-height: 0; padding: 6px 0; } .acr13 .rt13 { display: flex; align-items: center; gap: 10px; flex-shrink: 0; } .acr13 .l1 { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }   /* 이름 줄 · 아래 줄(앱키부터) */ .acr13 .l1 .n { white-space: nowrap; } .acr13 .ac13 .n { font-size: 13.5px; } .acr13 .ac13 .sd input { padding: 1px 6px; width: 78px; } .acr13 .oo13 button { padding-top: 4px; padding-bottom: 4px; }
   .ac13 .mi { align-items: center; font-size: 11.5px; color: var(--sub); display: flex; flex-wrap: wrap; gap: 3px 10px; }
   .ac13 .mi b { color: var(--ink); font-weight: 600; } .ac13 .mi .w { color: var(--bad); }
   .pdesc13 { font-size: 12.5px; background: var(--chip); border-radius: 10px; padding: 8px 10px; margin-top: 10px; line-height: 1.45; }
@@ -396,8 +396,8 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = '152039331994';
-var VERSION = 'v12.28i';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
+var BUILD = '31a2421ae7bb';
+var VERSION = 'v12.28j';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
 (function () {
   var v = VERSION.indexOf('__') === 0 ? 'dev' : VERSION, fp = BUILD.indexOf('__') === 0 ? '' : BUILD.slice(0, 4);
   var el = document.getElementById('ver'); el.textContent = document.body.classList.contains('v13') ? v : v + (fp ? ' · ' + fp : '');   // [Case 260] v13: 버전만
