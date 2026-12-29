@@ -400,8 +400,8 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = '212e0085a89f';
-var VERSION = 'v12.29k';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
+var BUILD = '7b59c37205ff';
+var VERSION = 'v12.29l';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
 (function () {
   var v = VERSION.indexOf('__') === 0 ? 'dev' : VERSION, fp = BUILD.indexOf('__') === 0 ? '' : BUILD.slice(0, 4);
   var el = document.getElementById('ver'); el.textContent = document.body.classList.contains('v13') ? v : v + (fp ? ' · ' + fp : '');   // [Case 260] v13: 버전만
@@ -1730,7 +1730,7 @@ function accts13() { return (D.accounts || []).filter(function (a) { return Stri
 
 function alerts13(age) {
   var hb = D.hb || {}, x = soxl13(), out = [];
-  if (age == null || age > 10) out.push(['bad', 'VM 신호 ' + (age == null ? '없음' : age + '분 전') + ' — VM 확인 필요']);
+  if (!D.snap && (age == null || age > 10)) out.push(['bad', 'VM 신호 ' + (age == null ? '없음' : age + '분 전') + ' — VM 확인 필요']);   /* [Case 293] 저장된 화면(처음 열 때)에선 안 띄움 · 새 데이터로 확인 뒤에만 */
   if (engHalt()) out.push(['bad', '신규진입 정지 중 (보유분 청산만)']);
   var bk = x.blocked || {}; Object.keys(bk).forEach(function (k) { out.push(['warn', k + ' 매수 막힘 — ' + bk[k]]); });
   accts13().forEach(function (a) { var dd = keyDays(a); if (dd != null && dd <= 30 && String(a['켜기']).toUpperCase() === 'ON') out.push([dd < 0 ? 'bad' : 'warn', a['이름'] + ' 앱키 ' + keyTxt(dd)]); });
@@ -1757,7 +1757,7 @@ function renderLive13(age) {
     }
   }
   var h = '<div class="g13">';
-  h += '<div class="hero13 w2"><div class="st"><i class="' + (bad ? 'b' : (al.length ? 'w' : '')) + '"></i>' + (bad ? '점검 필요' : '가동 정상') + ' · VM 신호 ' + (age == null ? '없음' : age + '분 전') + '</div>'
+  h += '<div class="hero13 w2"><div class="st"><i class="' + (bad ? 'b' : (al.length ? 'w' : '')) + '"></i>' + (D.snap ? '불러오는 중…' : (bad ? '점검 필요' : '가동 정상') + ' · VM 신호 ' + (age == null ? '없음' : age + '분 전')) + '</div>'
      + '<div style="display:flex;flex-direction:column;gap:4px"><div class="lb">지금 단계</div><div class="big">' + esc(stage) + '</div><div class="sm">' + esc(sub) + '</div>'
      + (x.legs && x.legs.length ? '<div class="sm" style="opacity:.9">' + legRows(x.legs, x.pos).replace(/class="muted"/g, 'style="color:#b9b7ae"') + '</div>' : '') + '</div>'
      + '<!--TL13--><div class="mini13"><div><span>실전 계좌</span><b>' + on + '</b></div><div><span>프로필</span><b>' + esc(st['프로필'] || '—') + '</b></div><div><span>신규진입</span><b style="color:' + (halt ? '#ff8a80' : '#7fdcae') + '">' + (halt ? '정지' : '허용') + '</b></div></div></div>';
