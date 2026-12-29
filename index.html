@@ -400,8 +400,8 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = 'aa7768c36f17';
-var VERSION = 'v12.29g';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
+var BUILD = '598605426b04';
+var VERSION = 'v12.29j';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
 (function () {
   var v = VERSION.indexOf('__') === 0 ? 'dev' : VERSION, fp = BUILD.indexOf('__') === 0 ? '' : BUILD.slice(0, 4);
   var el = document.getElementById('ver'); el.textContent = document.body.classList.contains('v13') ? v : v + (fp ? ' · ' + fp : '');   // [Case 260] v13: 버전만
@@ -1708,9 +1708,17 @@ function totCard13() {
   var w = ds.filter(function (d) { return d.p > 0; }).length, l = ds.filter(function (d) { return d.p < 0; }).length;
   var worst = ds.reduce(function (m, d) { return d.p < m ? d.p : m; }, 0);
   var wr = ds.length ? Math.round(w / ds.length * 100) : 0, avg = ds.length ? tot / ds.length : 0;
+  /* [Case 291] 영업일 = 엔진 시작일 ~ 마지막 결산일의 미국 영업일 */
+  var st0 = ds.length ? ds[ds.length - 1].d : '', bdS = {};
+  var lastD = ''; (D.results || []).forEach(function (r) { var d = String(r['날짜']); if (r['구분'] === '실전' && d > lastD) lastD = d; });
+  if (st0 && lastD) for (var t = Date.parse(st0 + 'T12:00:00Z'); t <= Date.parse(lastD + 'T12:00:00Z'); t += 86400000) {   /* 미국 영업일 (주말·휴장 뺌) · 마지막 결산일까지 */
+    var dd0 = new Date(t), ds0 = dd0.toISOString().slice(0, 10), wd0 = dd0.getUTCDay();
+    if (wd0 && wd0 < 6 && !US_HOLIDAYS[ds0]) bdS[ds0] = 1;
+  }
+  var bd = Object.keys(bdS).length;
   h += '<div class="c13 w2"><div class="tothd13"><div><div class="mut13" style="font-size:12px">엔진 성적 · 실전 누적 손익</div><div class="tot13 ' + cls13(tot) + '">' + signed(tot) + '</div>'
-     + '<div class="mut13" style="font-size:12px">승률 ' + wr + '% · 매매한 날 평균 ' + signed(avg) + '</div></div>' + spark13(ds, 220, 64) + '</div>'
-     + '<div class="kp13 k4"><div><span>엔진 시작일</span><b>' + (ds.length ? esc(ds[ds.length - 1].d.slice(2).replace(/-/g, '/')) : '—') + '</b></div><div><span>매매한 날</span><b>' + ds.length + '일</b></div><div><span>엔진 승패 <span style="font-size:10px">(날 기준)</span></span><b>' + w + ' · ' + l + '</b></div><div><span>최대 손실일</span><b class="' + cls13(worst) + '">' + (worst < 0 ? '−$' + Math.round(-worst) : '—') + '</b></div></div></div>';
+     + '<div class="mut13" style="font-size:12px">승률 ' + wr + '% · 매매한 날 평균 ' + signed(avg) + (bd ? ' · 매매 ' + ds.length + '일 / 영업일 ' + bd + '일' : '') + '</div></div>' + spark13(ds, 220, 64) + '</div>'
+     + '<div class="kp13 k4"><div><span>엔진 시작일</span><b>' + (ds.length ? esc(ds[ds.length - 1].d.slice(2).replace(/-/g, '/')) : '—') + '</b></div><div><span>매매한 날 <span style="font-size:10px">/ 영업일</span></span><b>' + ds.length + ' / ' + bd + '일</b><span style="font-size:10px">' + (bd ? '출동률 ' + Math.round(ds.length / bd * 100) + '%' : '') + '</span></div><div><span>엔진 승패 <span style="font-size:10px">(날 기준)</span></span><b>' + w + ' · ' + l + '</b></div><div><span>최대 손실일</span><b class="' + cls13(worst) + '">' + (worst < 0 ? '−$' + Math.round(-worst) : '—') + '</b></div></div></div>';
   return h;
 }
 function realTot13() { return (D.results || []).filter(function (r) { return r['구분'] === '실전'; }).reduce(function (s, r) { return s + numv(r['실현손익$']); }, 0); }
