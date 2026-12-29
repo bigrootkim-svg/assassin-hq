@@ -396,8 +396,8 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = '31a2421ae7bb';
-var VERSION = 'v12.28j';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
+var BUILD = '1bab9eb24f77';
+var VERSION = 'v12.29a';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
 (function () {
   var v = VERSION.indexOf('__') === 0 ? 'dev' : VERSION, fp = BUILD.indexOf('__') === 0 ? '' : BUILD.slice(0, 4);
   var el = document.getElementById('ver'); el.textContent = document.body.classList.contains('v13') ? v : v + (fp ? ' · ' + fp : '');   // [Case 260] v13: 버전만
@@ -1382,7 +1382,7 @@ function renderAna() {
   ], sh) : '<div class="muted">아직 기록 없음</div>') + '<div class="note">정찰 수는 시세 틱 차이로 흔히 달라 참고만 · 일치 판정 = 게이트·진입·청산</div></div>';
   if (false) h += '<details class="pcmp" style="margin-bottom:12px"><summary>🧪 스윙 모의 (장 끝난 뒤 계산 · 참고 · 주문 없음) ▾</summary>'   // [Case 231] 접기
      + pairCard('pair', 'SOXL', 'SOXL 균형형 + SOXS 안전형', 'K_VR')   // [Case 221] SOXL 스윙 모의
-     + pairCard('pair_tq', 'TQQQ', 'TQQQ 균형형 + SQQQ 안전형', '엔진 TQQQ')   // [Case 222] TQQQ 스윙 모의
+     /* [Case 288] TQQQ 스윙 모의 뺌 */
      + '</details>';
   var _lv = (D.hb || {}).live || {};   // [Case 206] 일시정지 봇(2호기 등) 줄은 숨김 — 그 계좌 손익은 엔진 줄·계좌별 성과에
   var _hasLv = Object.keys(_lv).length > 1;   // VM 현황이 있으면: 엔진 줄 + 지금 함대에 있고 멈추지 않은 봇만 (2호기처럼 정지·제외된 봇은 숨김)
