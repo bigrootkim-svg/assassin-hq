@@ -396,8 +396,8 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = '1bab9eb24f77';
-var VERSION = 'v12.29a';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
+var BUILD = '431c8e7780b4';
+var VERSION = 'v12.29b';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
 (function () {
   var v = VERSION.indexOf('__') === 0 ? 'dev' : VERSION, fp = BUILD.indexOf('__') === 0 ? '' : BUILD.slice(0, 4);
   var el = document.getElementById('ver'); el.textContent = document.body.classList.contains('v13') ? v : v + (fp ? ' · ' + fp : '');   // [Case 260] v13: 버전만
@@ -707,7 +707,9 @@ function swNames() { return ((D._all && D._all.accounts) || D.accounts || []).fi
 function isSwPend(x) { var l = String(x.label || ''); return l.indexOf('E_ASNS') === 0 || swNames().some(function (n) { return n && l.indexOf(n + ' ') === 0; }); }
 function isSwEv(e) { var t = String(e['내용'] || '') + ' ' + String(e['종류'] || ''); return /E_ASNS|SOXS|SQQQ|스윙실전/.test(t.replace(/SOXL스윙모의|TQQQ스윙모의/g, '')) || swNames().some(function (n) { return n && t.indexOf(n) >= 0; }); }
 function pendMine() { return (D.pending || []).filter(function (x) { return ENG === 'E_ASNS' ? isSwPend(x) : !isSwPend(x); }); }
-function pendOpen() { return pendMine().filter(function (x) { return !x.done; }); }
+function pendOpen() { var now = Date.now(); return pendMine().filter(function (x) { return !x.done && now - x.t > 15 * 60000; }); }   /* [Case 289] 15분 넘게 안 된 것만 = 막힌 것 */
+function pendWhy(x) { return !x.got ? 'VM 이 15분 넘게 설정을 안 받아 감 (VM 확인)' : '장중이라 장외(한국 10:30 이후)·무보유일 때 적용'; }
+function pendFor(n) { return pendOpen().filter(function (x) { return String(x.label).indexOf(n + ' ') === 0; })[0] || null; }
 /* [Case 231] 앱키 만료 (계좌 탭 '앱키 만료' 칸) — 남은 날 */
 function keyDays(a) { var v = String(a['앱키 만료'] || '').trim().replace(/[./]/g, '-').slice(0, 10); if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return null; return dayDiff(todayKst(), v); }
 function keyTxt(dd) { return dd == null ? '' : (dd < 0 ? '만료됨 (' + (-dd) + '일 지남)' : 'D-' + dd); }
@@ -727,7 +729,7 @@ function readyCard(age) {
     var lvl = !w ? 1 : (x && x.run ? 0 : 2);
     add(lvl, sym + ' ' + (live ? '실전' : '모의') + ' · 계좌 ' + on.length + '개', !w ? 'VM 현황 대기' : (x && x.run ? '담당 가동' : '담당 멈춤'));
   });
-  var po = pendOpen().length; add(po ? 1 : 0, po ? '반영 대기 ' + po + '건' : '반영 대기 없음', '');
+  var po = pendOpen().length; add(po ? 1 : 0, po ? '설정 적용 대기 ' + po + '건 (15분 넘음)' : '설정 적용 이상 없음', '');
   var mem = Number(hb.mem || 0); add(mem >= 250 ? 0 : (mem >= 150 ? 1 : 2), 'VM 메모리 여유', mem ? mem + 'MB' : '—');
   var soon = (D.accounts || []).filter(function (a) { var dd = keyDays(a); return String(a['켜기']).toUpperCase() !== 'OFF' && dd != null && dd <= 30; });   // [Case 231]
   if (soon.length) add(soon.some(function (a) { return keyDays(a) < 0; }) ? 2 : 1, '앱키 만료 임박 ' + soon.map(function (a) { return esc(a['이름']); }).join(' · '), soon.map(function (a) { return keyTxt(keyDays(a)); }).join(' · '));
@@ -759,6 +761,7 @@ function pendLine(x) {
   return '<div class="pend"><span><b>' + esc(x.label) + '</b> <span class="muted">' + esc(x.from) + ' → ' + esc(x.to) + '</span></span>' + st + '<span class="s">' + kst(x.t, true) + ' 변경 · ' + when + '</span></div>';
 }
 function pendCard() {
+  return '';   /* [Case 289] 12/29 사용자: 반영 대기 목록 없앰 · 막힌 것만 계좌 줄·현황 경고로 */
   var p = pendMine(); if (!p.length) return '';   // [Case 231] 엔진별
   return '<div class="card" id="pendCard"><h2>반영 대기<span class="chip ' + (pendOpen().length ? 'warn' : 'ok') + '">' + pendOpen().length + '건 대기</span></h2>' + p.slice().sort(function (a, b) { return (!!a.done - !!b.done) || (b.t - a.t); }).map(pendLine).join('') + '</div>';
 }
@@ -821,7 +824,7 @@ function renderLive(age) {
     + kpi('메모리 여유', (hb.mem != null ? hb.mem : '—') + '<span style="font-size:13px;font-weight:600"> MB</span>', live.swap != null ? '스왑 ' + live.swap + 'MB' : '')
     + '</div>';
   var po = pendOpen().length;
-  if (po) h += '<button class="banner" onclick="document.querySelector(\'nav button[data-t=cfg]\').click()">⏳ 반영 대기 <b>' + po + '건</b> — 설정 탭에서 보기</button>';
+  if (po) h += '<button class="banner" onclick="document.querySelector(\'nav button[data-t=cfg]\').click()">⏳ 설정 적용 대기 <b>' + po + '건</b> (15분 넘음) — 설정 탭 계좌 줄에 표시</button>';
   h += '<div class="cols">' + readyCard(age) + (settleCard() || '<div class="card"><h2>직전 결산</h2><div class="muted">아직 기록 없음</div></div>') + '</div>';
 
   var eng = engKey();
@@ -1110,6 +1113,14 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape') clos
 
 function confirmAndRun(msg, fn) { if (confirm(msg)) fn(); }
 function done(r) { if (r && r.ok) { toast('✅ ' + r.msg); load(); } else { toast('⚠️ ' + (r && r.error || '실패')); } }
+/* [Case 289] 계좌 시드·켜기 저장 순간: 언제 적용되는지 한 줄 */
+function applyNote(name) {
+  var o = etParts(Date.now()), hm = Number(o.hour) * 100 + Number(o.minute), wk = o.weekday === 'Sat' || o.weekday === 'Sun';
+  var a = (D.accounts || []).filter(function (x) { return x['이름'] === name; })[0] || {}, w = engW() || {}, sym = String(a['종목'] || 'SOXL').toUpperCase();
+  var hold = !!(w[sym] && w[sym].pos), off = wk || hm >= 2030 || hm < 400;
+  return off && !hold ? '5분 안에 적용' : (hold ? '보유 중이라 청산 뒤·장외에 적용' : '장중이라 장외(한국 10:30 이후)에 적용');
+}
+function doneAcct(name) { return function (r) { if (r && r.ok) { toast('✅ 저장 · ' + applyNote(name)); load(); } else done(r); }; }
 function fail(e) { toast('⚠️ ' + e.message); }
 function setSetting(key, val) {
   var cur = String((D.settings || {})[key] || '');
@@ -1123,7 +1134,7 @@ function setOnOff(name, val) {
   var a = (D.accounts || []).filter(function (x) { return x['이름'] === name; })[0] || {};
   if (String(a['켜기']) === val) return;
   confirmAndRun(name + ' 켜기: ' + a['켜기'] + ' → ' + val + ' 로 바꿀까요?' + (val === 'ON' ? '\n\n⚠️ 모드가 실전이면 이 계좌로 실제 주문이 나갑니다.' : ''), function () {
-    call('api_setAccount', [name, '켜기', val], done, fail);
+    call('api_setAccount', [name, '켜기', val], doneAcct(name), fail);
   });
 }
 // NEW [Case 273]: 계좌 추가 (앱키·시크릿은 여기서 받지 않음 · meritz-vm key-add 로만)
@@ -1184,7 +1195,7 @@ function setSeed(name, val) {
       + (big ? '\n기존보다 ' + (n > prev ? Math.round(n / prev) + '배 큽니다' : Math.round(prev / n) + '배 작습니다') + ' (0을 잘못 친 건 아닌지)' : '')
       + (tiny ? '\n$100 미만이면 주문이 거의 나가지 않습니다' : '') + '\n\n맞으면 확인을 누르세요.')) { load(); return; }
   confirmAndRun(name + ' 시드를 $' + n.toLocaleString('en-US') + ' 로 바꿀까요?', function () {
-    call('api_setAccount', [name, '시드$', n], done, fail);
+    call('api_setAccount', [name, '시드$', n], doneAcct(name), fail);
   });
 }
 
@@ -1488,7 +1499,7 @@ function renderSwingLive(age) {
     + '</div>';
   if (!swingS().lastSeen) h += '<div class="card"><h2>E_ASNS 연결 전</h2><div class="muted">스윙 엔진 VM(vot-server1)의 신호가 아직 없습니다. 설치 후 5분 안에 이 화면이 채워집니다.</div></div>';
   var po = pendOpen().filter(function (x) { return x.label.indexOf('E_ASNS') === 0 || D.accounts.some(function (a) { return x.label.indexOf(a['이름'] + ' ') === 0; }); }).length;
-  if (po) h += '<button class="banner" onclick="document.querySelector(\'nav button[data-t=cfg]\').click()">⏳ 반영 대기 <b>' + po + '건</b> — 설정 탭에서 보기</button>';
+  if (po) h += '<button class="banner" onclick="document.querySelector(\'nav button[data-t=cfg]\').click()">⏳ 설정 적용 대기 <b>' + po + '건</b> (15분 넘음) — 설정 탭 계좌 줄에 표시</button>';
   var ns = nextSortie(Date.now()), inSess = ns && ns <= Date.now();
   h += '<div class="note" style="margin:-4px 0 10px">' + (inSess ? '🟢 출동 시간 중 (~08:14 ET)' : (ns ? '다음 출동 ' + kst(ns, true) + ' · ' + dur(ns - Date.now()) + ' 뒤' : '')) + '</div>';
   h += '<div class="cols">';
@@ -1539,6 +1550,7 @@ function setSettingS(key, val) {
 function renderSwingCfg() {
   var st = D.settings || {};
   var pend = (D.pending || []).filter(function (x) { return x.label.indexOf('E_ASNS') === 0 || D.accounts.some(function (a) { return x.label.indexOf(a['이름'] + ' ') === 0; }); });
+  pend = [];   /* [Case 289] */
   var h = pend.length ? '<div class="card"><h2>반영 대기<span class="chip ' + (pend.some(function (x) { return !x.done; }) ? 'warn' : 'ok') + '">' + pend.filter(function (x) { return !x.done; }).length + '건 대기</span></h2>' + pend.map(pendLine).join('') + '</div>' : '';
   h += '<div class="cols"><div class="card span2"><h2>E_ASNS 운용</h2>'
      + setRow('신규진입 정지', 'ON = E_ASNS 새 매수 중지 · 보유분 청산은 계속 · E_ASN 과 별개', seg('E_ASNS 신규진입 정지', ['OFF', 'ON'], String(st['E_ASNS 신규진입 정지'] || 'OFF').toUpperCase(), 'setSettingS', 'ON'))
@@ -1708,7 +1720,7 @@ function alerts13(age) {
   var bk = x.blocked || {}; Object.keys(bk).forEach(function (k) { out.push(['warn', k + ' 매수 막힘 — ' + bk[k]]); });
   accts13().forEach(function (a) { var dd = keyDays(a); if (dd != null && dd <= 30 && String(a['켜기']).toUpperCase() === 'ON') out.push([dd < 0 ? 'bad' : 'warn', a['이름'] + ' 앱키 ' + keyTxt(dd)]); });
   if (hb.mem != null && Number(hb.mem) < 200) out.push(['warn', 'VM 메모리 여유 ' + hb.mem + 'MB']);
-  var po = pendOpen().length; if (po) out.push(['warn', '설정 반영 대기 ' + po + '건 (장외·무보유 때 반영)']);
+  var po = pendOpen().length; if (po) out.push(['warn', '설정 적용 대기 ' + po + '건 — ' + pendWhy(pendOpen()[0])]);
   return out;
 }
 
@@ -1786,6 +1798,7 @@ function renderCfg13() {
     if (/^\d{4}-\d{2}-\d{2}$/.test(exp)) dd = Math.ceil((new Date(exp + 'T00:00:00+09:00') - Date.now()) / 86400000);
     var vk = (D.hb && D.hb.keys) || null, unreg = vk && vk.indexOf(k) < 0;   /* [Case 287] VM 에 앱키 없음 */
     if (unreg) tags += '<span class="tg w">앱키 미등록</span>';
+    var pw = pendFor(n); if (pw) tags += '<span class="tg w" title="' + esc(pendWhy(pw)) + '">적용 대기 · ' + esc(String(pw.label).slice(n.length + 1)) + '</span>';   /* [Case 289] 막혔을 때만 */
     var mi = '<span' + (unreg ? ' class="w"' : '') + '>앱키 <b' + (unreg ? ' class="w"' : '') + '>' + esc(k) + '</b>' + (unreg ? ' (VM 에 없음 · 이름 눌러 등록)' : '') + '</span>'
       + '<span' + (dd != null && dd <= 30 ? ' class="w"' : '') + '>만료 ' + (dd == null ? '<span class="w">미입력</span>' : '<b>' + esc(exp.slice(2).replace(/-/g, '/')) + '</b> (D-' + dd + ')') + '</span>'
       + (pf.n ? '<span>누적 <b class="' + cls13(pf.p) + '">' + signed(pf.p) + '</b> · ' + pf.n + '회</span>' : '<span>매매 기록 없음</span>');   /* 마지막 매매는 뺌 (12/28 사용자) */
