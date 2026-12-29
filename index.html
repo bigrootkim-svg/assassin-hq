@@ -400,8 +400,8 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = '569319d9b792';
-var VERSION = 'v12.29f';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
+var BUILD = 'aa7768c36f17';
+var VERSION = 'v12.29g';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
 (function () {
   var v = VERSION.indexOf('__') === 0 ? 'dev' : VERSION, fp = BUILD.indexOf('__') === 0 ? '' : BUILD.slice(0, 4);
   var el = document.getElementById('ver'); el.textContent = document.body.classList.contains('v13') ? v : v + (fp ? ' · ' + fp : '');   // [Case 260] v13: 버전만
@@ -1809,7 +1809,7 @@ function renderCfg13() {
     return '<div class="ac13"><div class="l1">' + '<span class="n" style="cursor:pointer" onclick="acctMenu13(\'' + esc(n) + '\',\'' + esc(k) + '\',\'' + esc(exp) + '\')"><b class="nm13' + (isOn ? '' : ' off') + '">' + esc(n) + ' ▾</b>' + tags + '</span>'   /* [Case 285] 한 줄 (좁은 화면에선 자연스럽게 줄바꿈) */
       + '<span class="mi">' + mi + '</span></div>'
       + '<span class="rt13"><span class="sd">시드 $<input inputmode="numeric" value="' + esc(Number(numv(a['시드$'])).toLocaleString('en-US')) + '" onchange="setSeed(\'' + esc(n) + '\', this.value)"></span><span class="oo13"><button class="' + (isOn ? 'on' : '') + '" onclick="setOnOff(\'' + esc(n) + '\',\'ON\')">ON</button><button class="' + (!isOn ? 'on off' : '') + '" onclick="setOnOff(\'' + esc(n) + '\',\'OFF\')">OFF</button></span></span></div>';
-  }).join('') + '</div><button class="btn" style="margin-top:10px;width:100%" onclick="addAcct13()">＋ 계좌 추가</button><div class="note13">시드 = 한 번 출동에 쓰는 금액 (주문가능금액이 적으면 그만큼만) · V1 공유 계좌는 엔진이 산 수량만 팔고 15:58 ET에 나옴 (V1은 15:58:30부터)</div></div>';
+  }).join('') + '</div><button class="btn" style="margin-top:10px;width:100%" onclick="addAcct13()">＋ 계좌 추가</button><div class="note13">시드 = 한 번 출동에 쓰는 금액 (주문가능금액이 적으면 그만큼만)<br>V1 공유 계좌는 엔진이 산 수량만 팔고 15:58 ET에 나옴 (V1은 15:58:30부터)</div></div>';
   h += '<details open class="c13 d13"><summary>진입 규칙 · <span class="ok13">' + esc(prof) + '</span> ▾</summary><div style="display:flex;flex-direction:column;gap:5px;margin-top:10px">'
      + '<div style="font-size:13px">정찰 04:07 ET(18:07 KST)부터 · 10개 게이트 중 하나라도 맞으면 진입 · 하루 최대 ' + (prof === '수익형' ? '3' : '1') + '회 출동</div>'
      + '<div class="mut13" style="font-size:12px;margin-bottom:4px">위에서 고른 프로필의 기준 (하락 기준 ×' + ((PROFILE_K[prof] || {}).k || 1).toFixed(2) + ')</div>'
