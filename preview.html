@@ -400,7 +400,7 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = 'bb23f89a017b';
+var BUILD = 'd81f685425df';
 var VERSION = '미리보기';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
 (function () {
   var v = VERSION.indexOf('__') === 0 ? 'dev' : VERSION, fp = BUILD.indexOf('__') === 0 ? '' : BUILD.slice(0, 4);
@@ -1708,9 +1708,13 @@ function totCard13() {
   var w = ds.filter(function (d) { return d.p > 0; }).length, l = ds.filter(function (d) { return d.p < 0; }).length;
   var worst = ds.reduce(function (m, d) { return d.p < m ? d.p : m; }, 0);
   var wr = ds.length ? Math.round(w / ds.length * 100) : 0, avg = ds.length ? tot / ds.length : 0;
-  /* [Case 291] 영업일 = 엔진 시작일부터 엔진이 돈 날 (계좌결과 실전 줄 날짜 · 무매매 포함) */
+  /* [Case 291] 영업일 = 엔진 시작일 ~ 마지막 결산일의 미국 영업일 */
   var st0 = ds.length ? ds[ds.length - 1].d : '', bdS = {};
-  (D.results || []).forEach(function (r) { var d = String(r['날짜']); if (r['구분'] === '실전' && st0 && d >= st0) bdS[d] = 1; });
+  var lastD = ''; (D.results || []).forEach(function (r) { var d = String(r['날짜']); if (r['구분'] === '실전' && d > lastD) lastD = d; });
+  if (st0 && lastD) for (var t = Date.parse(st0 + 'T12:00:00Z'); t <= Date.parse(lastD + 'T12:00:00Z'); t += 86400000) {   /* 미국 영업일 (주말·휴장 뺌) · 마지막 결산일까지 */
+    var dd0 = new Date(t), ds0 = dd0.toISOString().slice(0, 10), wd0 = dd0.getUTCDay();
+    if (wd0 && wd0 < 6 && !US_HOLIDAYS[ds0]) bdS[ds0] = 1;
+  }
   var bd = Object.keys(bdS).length;
   h += '<div class="c13 w2"><div class="tothd13"><div><div class="mut13" style="font-size:12px">엔진 성적 · 실전 누적 손익</div><div class="tot13 ' + cls13(tot) + '">' + signed(tot) + '</div>'
      + '<div class="mut13" style="font-size:12px">승률 ' + wr + '% · 매매한 날 평균 ' + signed(avg) + (bd ? ' · 매매 ' + ds.length + '일 / 영업일 ' + bd + '일' : '') + '</div></div>' + spark13(ds, 220, 64) + '</div>'
