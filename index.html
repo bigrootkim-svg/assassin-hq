@@ -400,8 +400,8 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = '5bd287cd2ab1';
-var VERSION = 'v12.30a';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
+var BUILD = 'ba8e3f7a5a8e';
+var VERSION = 'v12.30b';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
 (function () {
   var v = VERSION.indexOf('__') === 0 ? 'dev' : VERSION, fp = BUILD.indexOf('__') === 0 ? '' : BUILD.slice(0, 4);
   var el = document.getElementById('ver'); el.textContent = document.body.classList.contains('v13') ? v : v + (fp ? ' · ' + fp : '');   // [Case 260] v13: 버전만
@@ -901,8 +901,8 @@ function setRow(label, note, ctl) { return '<div class="set"><div class="lab"><b
 
 /* ── 프로필 설명 (엔진 assassin_plugin.py ASSASSIN_PROFILES 기준 · 5년 백테스트 2022-01~2026-12, 왕복 0.10%, 비관 체결) ── */
 var PROFILE_INFO = {
-  '안전형': { depth: '하락 기준 ×1.75 (75% 더 깊이)', day: '1번', exit: '공통', m: 5.5, win: 90.5, ret: 417, mdd: -12.1,
-             one: '급락 기준을 75% 더 깊게 잡아(×1.75) 더 많이 빠진 날에만 들어가고 하루 1번. 출동은 가장 적지만 손실폭도 가장 작습니다.' },
+  '안전형': { depth: '하락 기준 ×1.5 (50% 더 깊이) · 점화 +1.0%', day: '1번', exit: '공통', m: 5.5, win: 90.5, ret: 417, mdd: -12.1,
+             one: '급락 기준을 50% 더 깊게 잡아(×1.5) 더 많이 빠진 날에만 들어가고 하루 1번. 출동은 가장 적지만 손실폭도 가장 작습니다.' },
   '균형형': { depth: '하락 기준 ×1.00', day: '1번', exit: '공통', m: 8.9, win: 88.4, ret: 606, mdd: -14.3,
              one: '기본 급락 기준(×1.00)으로 들어가고 하루 1번. 기회와 손실폭의 균형.' },
   '수익형': { depth: '하락 기준 ×1.00', day: '최대 3번', exit: '2·3번째 절반', m: 9.7, win: 88.3, ret: 640, mdd: -22.8, star: true,
@@ -911,7 +911,7 @@ var PROFILE_INFO = {
 
 /* ── 진입 조건 (엔진 evaluate_10_truth_gates_signal 과 같은 값 · tests/test_web_gates.py 가 엔진 코드와 대조) ──
    하락 기준 % 에 프로필 배율(k)을 곱하고, RSI 기준에 프로필 이동값(rsi)을 더한다. 10개 중 하나라도 맞으면 진입. */
-var PROFILE_K = /*PROFILE_K*/{"안전형": {"k": 1.75, "rsi": -7.0}, "균형형": {"k": 1.0, "rsi": -7.0}, "수익형": {"k": 1.0, "rsi": -7.0}}/*/PROFILE_K*/;
+var PROFILE_K = /*PROFILE_K*/{"안전형": {"k": 1.5, "rsi": -7.0}, "균형형": {"k": 1.0, "rsi": -7.0}, "수익형": {"k": 1.0, "rsi": -7.0}}/*/PROFILE_K*/;
 var GATES = /*GATES*/[
   {"g": "G1", "rsi": [null, 30.0], "d": [["프리장 시가", -1.50]], "x": "전일 종가 아래"},
   {"g": "G2", "rsi": [null, 45.0], "d": [["VWAP", -2.00]], "x": ""},
@@ -966,13 +966,13 @@ function rulesCard(eng) {
 function gateDetails() {
   var cols = [{ h: '조건', lead: true, f: function (g) { return '<b>' + g.g + '</b>'; } },
               { h: '균형·수익 (×1.00)', wrap: true, f: function (g) { return esc(gateLine(g, '균형형')); } },
-              { h: '안전형 (×1.75)', wrap: true, f: function (g) { return esc(gateLine(g, '안전형')); } }];
+              { h: '안전형 (×1.5)', wrap: true, f: function (g) { return esc(gateLine(g, '안전형')); } }];
   return '<details class="pcmp"><summary>진입 조건 자세히 (10개) ▾</summary>'
     + '<div class="note" style="margin-top:0">프리장 04:07~08:15 ET (한국 18:07~22:15) · 정찰병이 2번째로 나간 뒤부터 판단 · 아래 10개 중 <b>하나라도</b> 맞으면 진입.</div>'
     + tbl(cols, GATES)
     + '<div class="note">RSI = 과매도 정도(14분, 낮을수록 많이 빠짐) · VWAP = 오늘 평균 체결가 · 프리장 시가 = 04:00 첫 가격 · 첫 정찰 = 04:07 기준점. 하락 기준은 그만큼 <b>더</b> 빠져야 걸립니다.</div></details>';
 }
-var PROFILE_COMMON = '모든 프로필 공통 출구: 익절 점화 +0.8% · 단계 +1.70%→보존 +1.50% · 상한 +2% · 안전망(QQQ 급락 시) · 바닥 −12% · 15:00 VWAP 익절 · 장마감 청산 15:58 ET (마감 2분 전).';
+var PROFILE_COMMON = '출구: 익절 점화 수익형 +0.6% · 균형형 +0.8% · 안전형 +1.0% (수익형 2·3차 +0.3%) · 단계 +1.70%→보존 +1.50% · 상한 +2% · 안전망(QQQ 급락 시) · 바닥 −12% · 15:00 VWAP 익절 · 장마감 청산 15:58 ET (마감 2분 전).';
 function pct(v, sign) { return (sign && v > 0 ? '+' : '') + v + '%'; }
 function profileDesc(cur) {
   var p = PROFILE_INFO[cur]; if (!p) return '';
@@ -1564,7 +1564,7 @@ function renderSwingCfg() {
   h += '<div class="card span2"><h2>롱/숏 규칙 <span class="chip">번갈아 · 동시 보유 없음</span></h2><div class="pdesc">'
      + '<b>② 규칙</b> · 04:07~08:14 ET 사이 정방향·인버스 중 <b>먼저 급락 게이트가 걸린 쪽</b>만 진입 → 청산 뒤 반대편도 게이트가 걸리면 진입. 짝끼리 동시 보유 없음(짝 잠금).<br>'
      + '<b>정방향</b> (SOXL · TQQQ) · 균형형 진입 · 하루 1회 · 출구 점화 +0.8% → 캡 +2% (TQQQ 는 x0.8 = 캡 +1.6%)<br>'
-     + '<b>인버스</b> (SOXS · SQQQ) · 안전형 진입(1.75배 깊이 · RSI −7) · 하루 1회 · SOXS 캡 +1% (x0.5) · SQQQ 캡 +2% · <b>−8% 즉시 손절</b> · 08:15~ 안전망은 QQQ <b>상승</b> +1% 때</div>'
+     + '<b>인버스</b> (SOXS · SQQQ) · 안전형 진입(1.5배 깊이 · RSI −7) · 하루 1회 · SOXS 캡 +1% (x0.5) · SQQQ 캡 +2% · <b>−8% 즉시 손절</b> · 08:15~ 안전망은 QQQ <b>상승</b> +1% 때</div>'
      + '<div class="note">같은 계좌를 두 종목 담당이 함께 씁니다(동시에 들지 않으므로 계좌 예수금 하나로 충분).</div></div></div>';
   SW_PAIRS.forEach(function (P) {
     var rows = D.accounts.filter(function (a) { return String(a['종목']).toUpperCase() === P.p; });
@@ -1791,7 +1791,7 @@ function renderCfg13() {
      + '<div class="mut13" style="font-size:12px;margin-bottom:6px">프로필</div><div class="seg13">' + ['안전형', '균형형', '수익형'].map(function (p) { return '<button class="' + (p === prof ? 'on' : '') + '" onclick="setSetting(\'프로필\',\'' + p + '\')">' + p + '</button>'; }).join('') + '</div>'
      + '<div class="set13"><span>모드</span><span class="oo13">' + ['모의', '실전'].map(function (m) { var o = String(st['모드 SOXL']) === m; return '<button class="' + (o ? 'on' + (m === '실전' ? ' dg' : ' off') : '') + '" onclick="setSetting(\'모드 SOXL\',\'' + m + '\')">' + m + '</button>'; }).join('') + '</span></div>'
      + '<div class="set13"><span>신규진입</span><span class="oo13">' + ['허용', '정지'].map(function (m) { var o = (m === '정지') === halt; return '<button class="' + (o ? 'on' + (m === '정지' ? ' dg' : '') : '') + '" onclick="setEntry13(\'' + m + '\')">' + m + '</button>'; }).join('') + '</span></div>'
-     + '<div class="pdesc13">' + ({ '안전형': '🛡️ 안전형 — 더 깊이 빠졌을 때만(하락 기준 ×1.75) · 하루 1회', '균형형': '⚖️ 균형형 — 기본 기준 · 하루 1회 출동', '수익형': '🚀 수익형 — 균형형과 같은 첫 출동 + 2·3차 추가 출동(목표 절반) · 하루 최대 3회' }[prof] || '') + '</div>'
+     + '<div class="pdesc13">' + ({ '안전형': '🛡️ 안전형 — 더 깊이 빠졌을 때만(하락 기준 ×1.5) · 하루 1회 · 점화 +1.0%', '균형형': '⚖️ 균형형 — 기본 기준 · 하루 1회 출동', '수익형': '🚀 수익형 — 균형형과 같은 첫 출동 + 2·3차 추가 출동(목표 절반) · 하루 최대 3회' }[prof] || '') + '</div>'
      + '<div class="note13">바꾼 설정은 장 밖(10:30 KST 이후) · 무보유일 때 반영</div></div>';
   var acs = accts13(), on = acs.filter(function (a) { return String(a['켜기']).toUpperCase() === 'ON'; }).length;
   var rk13 = function (a) { var i = 'KOSCG'.indexOf(String(ak(a)).charAt(0).toUpperCase()); return i < 0 ? 9 : i; };   /* [Case 285] K·O·S·C·G 순 */
@@ -1828,9 +1828,9 @@ function renderCfg13() {
      + '<div class="note13">오른쪽 = 1년 리플레이(균형형) 게이트별 승률 · 진입 횟수</div></div></details>';
   var rs = (D.rules || []).filter(function (r) { return String(r['엔진']) === 'E_ASN' && String(r['종목']) === 'SOXL' && ['청산', '손실', '시간'].indexOf(r['구분']) >= 0; });
   h += '<details open class="c13 d13"><summary>청산 규칙 · <span class="ok13">' + esc(prof) + '</span> ▾</summary><div style="margin-top:10px">'
-     + '<div class="note13" style="margin:0 0 8px">예: $40.00에 사면 → 점화 $40.32(+0.80%) · 스텝 $40.68(+1.70%) 닿으면 보존선 $40.60(+1.50%) · 캡 $40.80(+2.00%)' + (prof === '수익형' ? ' · 2·3차는 모두 절반(점화 +0.50%)' : '') + '</div>'
+     + '<div class="note13" style="margin:0 0 8px">예: $40.00에 사면 → 수익형 점화 $40.24(+0.60%) · 스텝 $40.68(+1.70%) 닿으면 보존선 $40.60(+1.50%) · 캡 $40.80(+2.00%)' + (prof === '수익형' ? ' · 2·3차는 모두 절반(점화 +0.50%)' : '') + '</div>'
      + (rs.length ? rs.map(function (r) { return '<div class="li13" style="font-size:13px;align-items:flex-start"><span class="mut13" style="flex:none">' + esc(r['항목']) + '</span><span style="text-align:right">' + esc(r['값']) + (r['설명'] ? '<div class="mut13" style="font-size:11px">' + esc(r['설명']) + '</div>' : '') + '</span></div>'; }).join('')
-        : [['🔥 익절 점화', '+0.8% 닿으면 보존선 잠금 (12/30 +1.0%→+0.8%)'], ['📈 단계 올림', '+1.70% 닿으면 보존선 +1.50%'], ['🎯 상한', '+2% 즉시 익절'], ['🛡️ 안전망', 'QQQ 급락 시 (08:15 ET 이후)'],
+        : [['🔥 익절 점화', '수익형 +0.6% · 균형형 +0.8% · 안전형 +1.0% 닿으면 보존선 잠금 (12/30)'], ['📈 단계 올림', '+1.70% 닿으면 보존선 +1.50%'], ['🎯 상한', '+2% 즉시 익절'], ['🛡️ 안전망', 'QQQ 급락 시 (08:15 ET 이후)'],
            ['🧱 바닥', '−12% 손절'], ['🕒 15:00 ET', 'VWAP 위면 익절'], ['🔔 장마감', '15:58 ET (05:58 KST) 무조건 청산']].map(function (x) { return '<div class="li13" style="font-size:13px"><span class="mut13">' + x[0] + '</span><span>' + x[1] + '</span></div>'; }).join(''))   // [Case 265] 문단 → 항목
      + (prof === '수익형' ? '<div class="note13">수익형: 2·3차 출동은 출구 ×0.5</div>' : '')
      + (rs.length && rs[0]['갱신(KST)'] ? '<div class="note13">서버가 실제로 쓰는 값 · 갱신 ' + esc(rs[0]['갱신(KST)']) + '</div>' : '') + '</div></details>';
