@@ -400,8 +400,8 @@
 
 <script>
 var D = null, charts = [];
-var BUILD = '2107851bdf14';
-var VERSION = 'v12.30c';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
+var BUILD = '8a6e4a846fb7';
+var VERSION = 'v1.02a';   // [Case 213] 배포 날짜 + 그날 몇 번째(a,b,c…) — push_web.sh 가 넣음
 (function () {
   var v = VERSION.indexOf('__') === 0 ? 'dev' : VERSION, fp = BUILD.indexOf('__') === 0 ? '' : BUILD.slice(0, 4);
   var el = document.getElementById('ver'); el.textContent = document.body.classList.contains('v13') ? v : v + (fp ? ' · ' + fp : '');   // [Case 260] v13: 버전만
@@ -457,6 +457,7 @@ function tbl(cols, rows) {
 var IN_GAS = !!(window.google && google.script && google.script.run);
 function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 function lsSet(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+var AUTH_FAILS = 0;
 function conn() { try { var c = JSON.parse(lsGet('hq_conn') || 'null'); return c && c.u && c.k ? c : null; } catch (e) { return null; } }
 function parseCode(t) {
   t = String(t || '').trim(); var m = t.match(/[#&?]c=([A-Za-z0-9_\-]+)/); if (m) t = m[1];
@@ -469,7 +470,13 @@ function call(fn, args, ok, fail) {
   fetch(c.u, { method: 'POST', body: JSON.stringify({ app: 'hq', token: c.k, sess: lsGet('hq_sess'), dev: devLabel(), fn: fn, args: args || [] }) })
     .then(function (r) { return r.json(); })
     .then(function (d) {
-      if (d && d.auth === false) { lsSet('hq_conn', null); lsSet('hq_dash', null); showConnect(d.error); return; }
+      if (d && d.auth === false) {   /* [Case 305] 1/2: 한 번 거절됐다고 저장된 연결을 바로 지우지 않음 (서버 순간 오류에도 폰 연결이 날아갔음)
+                                          → 30초 간격 3번 다시 시도 · 그래도 거절이면 연결 화면(저장된 연결은 그대로 · 새 코드를 넣을 때만 바뀜) */
+        AUTH_FAILS = (AUTH_FAILS || 0) + 1;
+        if (AUTH_FAILS <= 3) { offline('서버가 연결을 확인하지 못했어요 · ' + AUTH_FAILS + '/3 다시 시도 중'); setTimeout(function () { call(fn, args, ok, fail); }, 30000); return; }
+        showConnect((d.error || '') + ' — 저장된 연결은 지우지 않았어요. 코드를 바꾼 적이 없다면 잠시 뒤 새로고침해 보세요.'); return;
+      }
+      AUTH_FAILS = 0;
       if (d && d.auth === 'totp' && fn !== 'login') { lsSet('hq_sess', null); lsSet('hq_dash', null); showTotpLogin(d.error); return; }
       if (d && d.auth === 'step' && fn !== 'unlock') {   /* 설정 변경: 인증앱 6자리 확인 후 다시 시도 */
         askCode('설정 변경 확인', '인증앱의 ASN사령부 6자리 (10분 동안 유지)', function (code) {
